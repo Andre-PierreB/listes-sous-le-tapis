@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.34 -->
+<!-- Sous le tapis — version AUTONOME 11.35 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2400,14 +2400,16 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 }
 /* 11.34 : petits boutons de ligne à pas égal : chaque bouton a la même largeur, signe centré dedans (avant : 27, 27 et 21 px,
    d'où un écart de 29 px puis 25 entre les signes ; ils flottaient). La croix garde sa place (bord droit compensé). */
-.item .item-controls{ --ctl-w:24px; --ctl-dx:1.55px; gap:1px; right:calc(0.3rem - var(--ctl-dx) - var(--ap-p, 0px)); }
+.item .item-controls{ --ctl-w:24px; --ctl-dx:1.55px; gap:1px; right:calc(0.3rem - var(--ctl-dx) - var(--ap-pr, 0px)); }
 @media (pointer:coarse){ .item .item-controls{ --ctl-w:26px; --ctl-dx:2.55px; gap:0; } }   /* au doigt : un peu plus large pour viser */
 .item .item-controls > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
 .item .item-controls > .delete-spacer{ height:1px; }
 /* 11.34 : les petits boutons de ligne posés sur une capsule blanche bordée (lisible sur un long texte) ; --ap-p = marge
-   intérieure, compensée pour que la croix reste en place. Urgent allumé : sans pastille, le triangle seul, mauve et rempli
+   intérieure à gauche. 11.35 : rien à droite (--ap-pr) : le bord droit de la capsule touchait celui de la rangée qui défile
+   (ul.items, overflow:auto), qui coupait son filet ; il est maintenant 3 px en dedans, la croix n'a pas bougé (le blanc
+   autour de la croix, plus étroite que le triangle, équilibre déjà les deux bouts). Urgent allumé : sans pastille, le triangle seul, mauve et rempli
    (le carré mauve jurait dans la capsule) ; au survol, il se vide et rapetisse comme avant. */
-.item .item-controls{ --ap-p:3px; padding:0 var(--ap-p); border-radius:999px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+.item .item-controls{ --ap-p:3px; --ap-pr:0px; padding:0 var(--ap-pr) 0 var(--ap-p); border-radius:999px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
 .item .urgent-btn.active, :root:root .item .urgent-btn.active:not(.auto):hover{ background:transparent; }
 .item .urgent-btn.active svg .tri{ fill:color-mix(in srgb, currentColor 32%, transparent); }
 #waitingSection .item .item-controls{ --ctl-bg:color-mix(in srgb, var(--wait) 8%, var(--wait-soft)); }
@@ -3008,10 +3010,10 @@ body.has-editing .category:has(.cat-title-input) .cat-head-right{
 #waitingSection.folded #waitingList{ display:none; }
 /* le bouton : à la place de la flèche « pleine page » des listes (même centre, en haut à droite), ouverte ou masquée ;
    masquée, la pastille s'étend vers la gauche depuis la flèche */
-#waitingSection .waiting-fold{ position:absolute; top:6px; right:12px; min-width:18px; height:26px; display:flex; align-items:center; justify-content:flex-end;
+#waitingSection .waiting-fold{ position:absolute; top:10.4px; right:12px; min-width:18px; height:26px; display:flex; align-items:center; justify-content:flex-end;
   appearance:none; border:0; padding:0; border-radius:999px; cursor:pointer; color:var(--ink-faint);
   background-color:transparent; transition:background-color .3s ease, padding .3s ease; }
-@media (hover:none){ #waitingSection .waiting-fold{ top:9px; right:13px; } }   /* centre de la flèche sur l'axe de la flèche pleine page et de la croix des listes (21 px du bord, 22 au téléphone) */
+@media (hover:none){ #waitingSection .waiting-fold{ top:10.2px; right:13px; } }   /* centre de la flèche sur l'axe vertical de la flèche pleine page et de la croix des listes (21 px du bord, 22 au téléphone) ; 11.35 : en hauteur, centré sur la 1re ligne du titre (calé sur la flèche pleine page, 4 px plus haut, il faisait « exposant ») */
 #waitingSection.folded .waiting-fold{ padding:0 4px 0 0; margin-right:-4px; background:color-mix(in srgb, #2E9467 16%, var(--surface)); }
 .waiting-fold svg{ display:block; flex:none; transform:rotate(180deg); transition:transform .25s ease, scale .15s ease; color:color-mix(in srgb, #2E9467 75%, var(--ink)); }   /* toujours verte, ouverte ou masquée */
 .waiting-fold:hover svg{ scale:1.15; }
@@ -4114,7 +4116,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.34</span>
+    <span class="version-tag">v11.35</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>

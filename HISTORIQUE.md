@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.35 : capsule des petits boutons de ligne 3 px en dedans à droite (plus de marge intérieure à droite) : son filet
+    était coupé par la rangée qui défile (ul.items, overflow:auto) ; la croix ne bouge pas. Bouton d'« En cours » centré
+    sur la 1re ligne du titre (calé sur la flèche pleine page, 4 px plus haut, il faisait « exposant »).
   - 11.34 : petits boutons de ligne (urgent, en cours, croix ; crayon et croix des mémos) à pas égal : boutons de même
     largeur (24 px, 26 au doigt), signe centré (avant 27/27/21 px : écarts de 29 puis 25 px entre les signes) ; posés sur
     une capsule blanche bordée (lisible sur un long texte), la croix reste en place. Urgent allumé dans une liste : sans
