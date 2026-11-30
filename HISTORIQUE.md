@@ -3,6 +3,12 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.33 : outil de diagnostic tout en bas du panneau Partage (Diag) : éteint par défaut, réglé par appareil
+    (localStorage « diag »). Allumé, il note en silence (500 lignes, gardées sur l'appareil) les touchers sur l'onglet des
+    signets et leur effet, l'ouverture et la hauteur de la pile, les sauts de défilement (> 300 px) avec le champ actif,
+    les changements de la partie visible de l'écran (clavier), les champs touchés et les passages en arrière-plan ;
+    « Copier le journal » (avec version, icône ou navigateur, durée d'ouverture). Écouteurs passifs ; éteint, aucun.
+    But : comprendre les bugs passagers de l'iPhone (pile coupée, saut en bas, onglet raté) qu'on ne reproduit pas.
   - 11.32 : case longue (mémo ou liste à la hauteur max) quittée à la toute fin de son ouverture : elle restait dépliée,
     marquée fermée (clic ailleurs sans effet) — softHeight et foldSmooth retirent gliding et overflow avec le glissement
     annulé (son done() ne le faisait plus ; défaut présent depuis la 10.68). iPhone : la touche bleue du clavier qui

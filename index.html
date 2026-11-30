@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.32 -->
+<!-- Sous le tapis — version AUTONOME 11.33 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -3313,6 +3313,10 @@ footer:has(#shareLink:not([hidden])) #trashLink{ margin-right:0; }
 .sh-newlink{ margin-top:0.8rem; padding:0.75rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius:12px; }
 .sh-url{ width:100%; box-sizing:border-box; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.78rem; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:0.4rem 0.55rem; margin-bottom:0.55rem; }
 .sh-msg{ font-size:0.8rem; color:var(--ink-soft); margin-top:0.6rem; }
+/* 11.33 : outil de diagnostic, tout en bas de Partage (éteint par défaut, propre à chaque appareil) */
+.sh-diag{ margin-top:1.4rem; padding-top:0.8rem; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem 0.7rem; font-size:0.8rem; color:var(--ink-faint); }
+.sh-diag .sh-sub{ margin:0 auto 0 0; }
+.sh-diag-n{ font-size:0.78rem; }
 .sh-msg:empty{ display:none; }
 
 /* ---------- corbeille : archive neutre, machine à écrire (7.5) ---------- */
@@ -4096,7 +4100,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.32</span>
+    <span class="version-tag">v11.33</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -12412,6 +12416,79 @@ function renderTrash(){
   });
 }
 
+// ---------- 11.33 : outil de diagnostic (Partage, tout en bas) ----------
+// Éteint par défaut, réglé par appareil (localStorage « diag »). Allumé, il note en silence ce qui sert à
+// comprendre les bugs qu'on ne reproduit pas : touchers sur l'onglet des signets et leur effet, ouverture et
+// hauteur de la pile, sauts de défilement, clavier (partie visible de l'écran), champs touchés, mise en arrière-plan.
+// 500 lignes au plus, gardées sur l'appareil ; « Copier le journal » les met dans le presse-papiers.
+// Écouteurs passifs seulement (rien ne retient le défilement) ; éteint, il n'en pose aucun.
+const Diag = (()=>{
+  const KEY = "diag", LKEY = "diagLog", MAX = 500, t0 = Date.now();
+  let on = false, lines = [], saveT = null, bound = false;
+  try{ on = localStorage.getItem(KEY) === "1"; lines = on ? JSON.parse(localStorage.getItem(LKEY) || "[]") : []; }catch(e){ lines = []; }
+  const vv = window.visualViewport;
+  const age = () => { const s = Math.round((Date.now() - t0) / 1000); return s < 120 ? s + " s" : s < 7200 ? Math.round(s / 60) + " min" : Math.round(s / 3600) + " h"; };
+  const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0"); };
+  const ecran = () => vv ? "écran " + Math.round(vv.height) + "/" + innerHeight + " px, décalage " + Math.round(vv.offsetTop) : "écran " + innerHeight + " px";
+  function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem(LKEY, JSON.stringify(lines)); }catch(e){} }, 2000); }
+  const countTxt = () => lines.length + " ligne" + (lines.length > 1 ? "s" : "") + " notée" + (lines.length > 1 ? "s" : "");
+  function log(s){ if(!on) return; lines.push(hhmm() + " (+" + age() + ") " + s); if(lines.length > MAX) lines.splice(0, lines.length - MAX); save();
+    const n = document.querySelector(".sh-diag-n"); if(n) n.textContent = countTxt(); }   // le compte suit en direct
+  const desc = el => { if(!el || !el.tagName) return "rien"; const c = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/)[0] : ""; return el.tagName.toLowerCase() + c; };
+  function bind(){
+    if(bound) return; bound = true;
+    const root = document.getElementById("signets"), tab = root && root.querySelector(".sig-tab"), pile = root && root.querySelector(".sig-pile");
+    let lastY = scrollY, touchDown = false, lastScrollAt = 0;
+    const etatPile = () => root ? (root.classList.contains("open") ? "pile ouverte" : "pile fermée") : "";
+    const nearTab = (x, y) => { if(!tab) return false; const r = tab.getBoundingClientRect(); return r.width && x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24; };
+    document.addEventListener("touchstart", e=>{ if(!on) return; touchDown = true; const p = e.touches[0];
+      if(p && nearTab(p.clientX, p.clientY)){ const before = root.classList.contains("open"), at = Date.now();
+        log("TOUCHER onglet : sous le doigt " + desc(document.elementFromPoint(p.clientX, p.clientY)) + " · " + etatPile() + " · défilement il y a " + Math.min(9999, at - lastScrollAt) + " ms · " + ecran());
+        const end = ev=>{ document.removeEventListener("touchend", end, true); document.removeEventListener("touchcancel", end, true);
+          const q = ev.changedTouches && ev.changedTouches[0], g = q ? Math.round(Math.hypot(q.clientX - p.clientX, q.clientY - p.clientY)) : 0;
+          setTimeout(()=> log("  " + (ev.type === "touchcancel" ? "toucher ANNULÉ par Safari" : "levé après " + (Date.now() - at) + " ms, glissé " + g + " px") + " → " + (root.classList.contains("open") !== before ? "OK" : "RATÉ, rien n'a changé")), 120); };
+        document.addEventListener("touchend", end, true); document.addEventListener("touchcancel", end, true); } }, { capture:true, passive:true });
+    document.addEventListener("touchend", ()=>{ touchDown = false; }, { capture:true, passive:true });
+    if(tab) ["pointerdown", "pointerup", "pointercancel", "click"].forEach(ty => tab.addEventListener(ty, e=>{ if(on && e.pointerType !== "mouse") log("  onglet : " + ty); }, { capture:true, passive:true }));
+    if(root) new MutationObserver(()=>{ if(!on) return; const o = root.classList.contains("open");
+      if(o !== root._diagOpen){ root._diagOpen = o; requestAnimationFrame(()=> log(o ? "pile ouverte : hauteur " + Math.round(pile.getBoundingClientRect().height) + " px (max " + pile.style.maxHeight + "), " + pile.children.length + " signets · onglet à " + Math.round(tab.getBoundingClientRect().top) + " px · " + ecran() : "pile fermée")); } })
+      .observe(root, { attributes:true, attributeFilter:["class"] });
+    addEventListener("scroll", ()=>{ if(!on) return; const y = scrollY, d = y - lastY; lastScrollAt = Date.now();
+      if(Math.abs(d) > 300) log("SAUT de défilement " + Math.round(lastY) + " → " + Math.round(y) + " px" + (touchDown ? " (doigt posé)" : " (sans doigt)") + " · champ actif " + desc(document.activeElement) + " · " + ecran());
+      lastY = y; }, { passive:true });
+    if(vv){ let lh = Math.round(vv.height), lo = Math.round(vv.offsetTop);
+      const vvLog = ()=>{ if(!on) return; const h = Math.round(vv.height), o = Math.round(vv.offsetTop);
+        if(Math.abs(h - lh) > 40 || Math.abs(o - lo) > 40){ log("écran visible " + lh + "→" + h + " px, décalage " + lo + "→" + o + " · champ actif " + desc(document.activeElement)); lh = h; lo = o; } };
+      vv.addEventListener("resize", vvLog); vv.addEventListener("scroll", vvLog); }
+    document.addEventListener("focusin", e=>{ const t = e.target; if(on && t && t.matches && t.matches("input, textarea")) log("champ touché : " + desc(t) + " · défilement " + Math.round(scrollY) + " px · " + ecran()); }, true);
+    document.addEventListener("focusout", e=>{ const t = e.target; if(on && t && t.matches && t.matches("input, textarea")) log("champ quitté : " + desc(t)); }, true);
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", ()=>{ if(!on) return;
+      if(document.hidden){ hiddenAt = Date.now(); log("appli en arrière-plan"); try{ localStorage.setItem(LKEY, JSON.stringify(lines)); }catch(e){} }
+      else log("appli revenue après " + Math.round((Date.now() - hiddenAt) / 1000) + " s · " + ecran()); });
+  }
+  function header(){
+    const v = (document.querySelector(".version-tag") || {}).textContent || "?";
+    const standalone = (window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "icône d'écran d'accueil" : "navigateur";
+    return "Sous le tapis " + v + " · " + standalone + " · ouverte depuis " + age() + " · " + ecran() + " · " + new Date().toLocaleString("fr-BE") + "\n" + navigator.userAgent;
+  }
+  function set(v){ on = v; try{ if(v) localStorage.setItem(KEY, "1"); else { localStorage.removeItem(KEY); localStorage.removeItem(LKEY); lines = []; } }catch(e){}
+    if(v){ bind(); log("diagnostic allumé · " + ecran()); } }
+  if(on) document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ()=>{ bind(); log("appli ouverte · " + ecran()); }) : (bind(), log("appli ouverte · " + ecran()));
+  function mount(panel){
+    const box = document.createElement("div"); box.className = "sh-diag";
+    box.innerHTML = `<div class="sh-sub">Outil de diagnostic</div>` + (on
+      ? `<span class="sh-diag-n">${countTxt()}</span><button type="button" class="sh-btn sh-btn-primary sh-diag-copy">Copier le journal</button><button type="button" class="sh-btn sh-diag-off">Éteindre</button>`
+      : `<button type="button" class="sh-btn sh-diag-on">Allumer</button>`);
+    panel.appendChild(box);
+    const b = sel => box.querySelector(sel);
+    if(b(".sh-diag-on")) b(".sh-diag-on").addEventListener("click", e=>{ e.stopPropagation(); set(true); shareMsg = "Diagnostic allumé sur cet appareil : il note en silence. Quand un bug se montre, revenir ici et copier le journal."; renderAll(); });
+    if(b(".sh-diag-off")) b(".sh-diag-off").addEventListener("click", e=>{ e.stopPropagation(); set(false); shareMsg = "Diagnostic éteint, journal effacé."; renderAll(); });
+    if(b(".sh-diag-copy")) b(".sh-diag-copy").addEventListener("click", async e=>{ e.stopPropagation();
+      shareMsg = (await copyText(header() + "\n" + lines.join("\n"))) ? "Journal copié : le coller dans la conversation avec Claude." : "Copie impossible ici."; renderAll(); });
+  }
+  return { mount, log };
+})();
 // ---------- 10.2 : panneau « Partage » (carnet et invitations) ----------
 // S'ouvre sous le bas de page comme la corbeille (Échap le ferme). On y
 // invite une personne une seule fois, par un lien (copier / WhatsApp) ;
@@ -12616,6 +12693,7 @@ function renderShare(){
       codeIn.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); go(); } });
     }
   }
+  Diag.mount(panel);   // 11.33
   panel.querySelector(".trash-close").addEventListener("click", e=>{ e.stopPropagation(); closeSharePanel(); });
 }
 // une invitation acceptée chez l'autre : la personne entre dans mon carnet
