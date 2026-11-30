@@ -12431,7 +12431,9 @@ const Diag = (()=>{
   const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0"); };
   const ecran = () => vv ? "écran " + Math.round(vv.height) + "/" + innerHeight + " px, décalage " + Math.round(vv.offsetTop) : "écran " + innerHeight + " px";
   function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem(LKEY, JSON.stringify(lines)); }catch(e){} }, 2000); }
-  function log(s){ if(!on) return; lines.push(hhmm() + " (+" + age() + ") " + s); if(lines.length > MAX) lines.splice(0, lines.length - MAX); save(); }
+  const countTxt = () => lines.length + " ligne" + (lines.length > 1 ? "s" : "") + " notée" + (lines.length > 1 ? "s" : "");
+  function log(s){ if(!on) return; lines.push(hhmm() + " (+" + age() + ") " + s); if(lines.length > MAX) lines.splice(0, lines.length - MAX); save();
+    const n = document.querySelector(".sh-diag-n"); if(n) n.textContent = countTxt(); }   // le compte suit en direct
   const desc = el => { if(!el || !el.tagName) return "rien"; const c = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/)[0] : ""; return el.tagName.toLowerCase() + c; };
   function bind(){
     if(bound) return; bound = true;
@@ -12476,7 +12478,7 @@ const Diag = (()=>{
   function mount(panel){
     const box = document.createElement("div"); box.className = "sh-diag";
     box.innerHTML = `<div class="sh-sub">Outil de diagnostic</div>` + (on
-      ? `<span class="sh-diag-n">${lines.length} ligne${lines.length > 1 ? "s" : ""} notée${lines.length > 1 ? "s" : ""}</span><button type="button" class="sh-btn sh-btn-primary sh-diag-copy">Copier le journal</button><button type="button" class="sh-btn sh-diag-off">Éteindre</button>`
+      ? `<span class="sh-diag-n">${countTxt()}</span><button type="button" class="sh-btn sh-btn-primary sh-diag-copy">Copier le journal</button><button type="button" class="sh-btn sh-diag-off">Éteindre</button>`
       : `<button type="button" class="sh-btn sh-diag-on">Allumer</button>`);
     panel.appendChild(box);
     const b = sel => box.querySelector(sel);
