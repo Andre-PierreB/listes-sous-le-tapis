@@ -2400,10 +2400,16 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 }
 /* 11.34 : petits boutons de ligne à pas égal : chaque bouton a la même largeur, signe centré dedans (avant : 27, 27 et 21 px,
    d'où un écart de 29 px puis 25 entre les signes ; ils flottaient). La croix garde sa place (bord droit compensé). */
-.item .item-controls{ --ctl-w:24px; gap:1px; right:calc(0.3rem - 1.55px); }
-@media (pointer:coarse){ .item .item-controls{ --ctl-w:26px; gap:0; right:calc(0.3rem - 2.55px); } }   /* au doigt : un peu plus large pour viser */
+.item .item-controls{ --ctl-w:24px; --ctl-dx:1.55px; gap:1px; right:calc(0.3rem - var(--ctl-dx) - var(--ap-p, 0px)); }
+@media (pointer:coarse){ .item .item-controls{ --ctl-w:26px; --ctl-dx:2.55px; gap:0; } }   /* au doigt : un peu plus large pour viser */
 .item .item-controls > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
 .item .item-controls > .delete-spacer{ height:1px; }
+/* banc 11.34 (essai.html?demo&appui=a|b|c) : un support sous les petits boutons ; --ap-p = marge intérieure, compensée pour que la croix reste en place */
+:root.ap-a .item .item-controls, :root.ap-b .item .item-controls{ --ap-p:3px; padding:0 var(--ap-p); border-radius:999px; }
+:root.ap-a .item .item-controls{ background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+:root.ap-b .item .item-controls{ background:color-mix(in srgb, var(--ink) 6%, var(--ctl-bg, var(--surface-2))); border-radius:8px; }
+:root.ap-c .item .item-controls > :not(:first-child){ background-image:linear-gradient(var(--line), var(--line)); background-size:1px 12px; background-position:left center; background-repeat:no-repeat; }
+:root.ap-voir .item .item-controls{ opacity:1; pointer-events:auto; }
 #waitingSection .item .item-controls{ --ctl-bg:color-mix(in srgb, var(--wait) 8%, var(--wait-soft)); }
 .courses-item .item-controls{ --ctl-bg:color-mix(in srgb, var(--paper-rule) 30%, var(--surface)); top:auto; bottom:0.15rem; }
 .waiting-btn{
@@ -15060,6 +15066,30 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
   const apply = ()=>{ html.classList.toggle("ch-a", v === "a"); if(typeof cfFootRoom === "function") setTimeout(cfFootRoom, 50); };
   box.querySelectorAll("input").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
   const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "champ=" + v;
+  box.querySelector("[data-c]").addEventListener("click", async e=>{
+    try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
+    setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
+  });
+  apply();
+})();
+// ---- banc 11.34 (essai.html?demo&appui=0|a|b|c[&voir]) : support graphique sous les petits boutons de ligne, avec interrupteur
+if(ESSAI && /[?&]appui\b/.test(location.search)) (()=>{
+  const q = new URLSearchParams(location.search), html = document.documentElement;
+  let v = ["a", "b", "c"].includes(q.get("appui")) ? q.get("appui") : "0", voir = q.has("voir");
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:8000;width:17rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
+  document.body.appendChild(box);
+  ["click", "pointerdown"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+  const row = "display:flex;gap:.4rem;align-items:center;margin:.25rem 0;cursor:pointer";
+  box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Support des boutons</div>`
+    + [["0", "Rien (actuel)"], ["a", "A · capsule blanche bordée"], ["b", "B · plateau teinté"], ["c", "C · filets entre les signes"]]
+      .map(([k, l]) => `<label style="${row}"><input type="radio" name="ap" value="${k}"${k === v ? " checked" : ""}>${l}</label>`).join("")
+    + `<label style="${row};margin-top:.5rem"><input type="checkbox" data-v${voir ? " checked" : ""}>Boutons visibles partout</label>`
+    + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
+  const apply = ()=>{ ["a", "b", "c"].forEach(k => html.classList.toggle("ap-" + k, v === k)); html.classList.toggle("ap-voir", voir); };
+  box.querySelectorAll("input[name=ap]").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
+  box.querySelector("[data-v]").addEventListener("change", e=>{ voir = e.target.checked; apply(); });
+  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "appui=" + v + (voir ? "&voir" : "");
   box.querySelector("[data-c]").addEventListener("click", async e=>{
     try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
     setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
