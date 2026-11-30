@@ -3,6 +3,11 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.34 : petits boutons de ligne (urgent, en cours, croix ; crayon et croix des mémos) à pas égal : boutons de même
+    largeur (24 px, 26 au doigt), signe centré (avant 27/27/21 px : écarts de 29 puis 25 px entre les signes) ; posés sur
+    une capsule blanche bordée (lisible sur un long texte), la croix reste en place. Urgent allumé dans une liste : sans
+    pastille, triangle mauve rempli (le carré mauve jurait dans la capsule). « En cours » : titre calé en haut, sur la
+    ligne des titres des listes (16 px), ouvert comme masqué (centré en 11.22).
   - 11.33 : outil de diagnostic tout en bas du panneau Partage (Diag) : éteint par défaut, réglé par appareil
     (localStorage « diag »). Allumé, il note en silence (500 lignes, gardées sur l'appareil) les touchers sur l'onglet des
     signets et leur effet, l'ouverture et la hauteur de la pile, les sauts de défilement (> 300 px) avec le champ actif,

@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.33 -->
+<!-- Sous le tapis — version AUTONOME 11.34 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2398,6 +2398,18 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   padding-left:1.4rem;
   background:linear-gradient(90deg, transparent, var(--ctl-bg, var(--surface-2)) 1.2rem);
 }
+/* 11.34 : petits boutons de ligne à pas égal : chaque bouton a la même largeur, signe centré dedans (avant : 27, 27 et 21 px,
+   d'où un écart de 29 px puis 25 entre les signes ; ils flottaient). La croix garde sa place (bord droit compensé). */
+.item .item-controls{ --ctl-w:24px; --ctl-dx:1.55px; gap:1px; right:calc(0.3rem - var(--ctl-dx) - var(--ap-p, 0px)); }
+@media (pointer:coarse){ .item .item-controls{ --ctl-w:26px; --ctl-dx:2.55px; gap:0; } }   /* au doigt : un peu plus large pour viser */
+.item .item-controls > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
+.item .item-controls > .delete-spacer{ height:1px; }
+/* 11.34 : les petits boutons de ligne posés sur une capsule blanche bordée (lisible sur un long texte) ; --ap-p = marge
+   intérieure, compensée pour que la croix reste en place. Urgent allumé : sans pastille, le triangle seul, mauve et rempli
+   (le carré mauve jurait dans la capsule) ; au survol, il se vide et rapetisse comme avant. */
+.item .item-controls{ --ap-p:3px; padding:0 var(--ap-p); border-radius:999px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+.item .urgent-btn.active, :root:root .item .urgent-btn.active:not(.auto):hover{ background:transparent; }
+.item .urgent-btn.active svg .tri{ fill:color-mix(in srgb, currentColor 32%, transparent); }
 #waitingSection .item .item-controls{ --ctl-bg:color-mix(in srgb, var(--wait) 8%, var(--wait-soft)); }
 .courses-item .item-controls{ --ctl-bg:color-mix(in srgb, var(--paper-rule) 30%, var(--surface)); top:auto; bottom:0.15rem; }
 .waiting-btn{
@@ -2984,9 +2996,11 @@ body.has-editing .category:has(.cat-title-input) .cat-head-right{
 }
 #waitingSection .section-title span{ white-space:nowrap; }
 /* 11.22 : « En cours » se masque (flèche en haut à droite) ; réglage propre à l'appareil. Masquée : même hauteur qu'une
-   case fermée (72 px, 94 au téléphone), titre et bouton centrés en hauteur ; le nombre de tâches et la flèche forment une
+   case fermée (72 px, 94 au téléphone), titre et bouton en haut (11.34 ; centrés en 11.22) ; le nombre de tâches et la flèche forment une
    pastille verte, qui apparaît et disparaît en fondu (le nombre s'élargit depuis la flèche). */
 #waitingSection{ position:relative; }
+#waitingSection{ padding-top:calc(1.4rem - 6px); }   /* 11.34 : titre calé en haut, sur la ligne des titres des listes (16 px du haut), ouvert comme masqué ; le bouton est déjà sur l'axe de leur flèche pleine page */
+@media (hover:none){ #waitingSection{ padding-top:calc(1.4rem - 9.5px); } }   /* téléphone : 16 px aussi (texte agrandi) */
 #waitingSection .section-title{ padding-right:1.5rem; }   /* bord gauche : celui du chiffre des tâches accomplies, en haut (24 px, 27 au téléphone) */
 #waitingSection.folded{ padding-bottom:0; min-height:72px; }   /* le titre ne bouge pas en masquant (même marge du haut) */
 @media (hover:none){ #waitingSection.folded{ min-height:94px; } }
@@ -4100,7 +4114,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.33</span>
+    <span class="version-tag">v11.34</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
