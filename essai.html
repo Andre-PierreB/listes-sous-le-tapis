@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.33 -->
+<!-- Sous le tapis — version AUTONOME 11.34 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2984,9 +2984,11 @@ body.has-editing .category:has(.cat-title-input) .cat-head-right{
 }
 #waitingSection .section-title span{ white-space:nowrap; }
 /* 11.22 : « En cours » se masque (flèche en haut à droite) ; réglage propre à l'appareil. Masquée : même hauteur qu'une
-   case fermée (72 px, 94 au téléphone), titre et bouton centrés en hauteur ; le nombre de tâches et la flèche forment une
+   case fermée (72 px, 94 au téléphone), titre et bouton en haut (11.34 ; centrés en 11.22) ; le nombre de tâches et la flèche forment une
    pastille verte, qui apparaît et disparaît en fondu (le nombre s'élargit depuis la flèche). */
 #waitingSection{ position:relative; }
+#waitingSection{ padding-top:calc(1.4rem - 6px); }   /* 11.34 : titre calé en haut, sur la ligne des titres des listes (16 px du haut), ouvert comme masqué ; le bouton est déjà sur l'axe de leur flèche pleine page */
+@media (hover:none){ #waitingSection{ padding-top:calc(1.4rem - 9.5px); } }   /* téléphone : 16 px aussi (texte agrandi) */
 #waitingSection .section-title{ padding-right:1.5rem; }   /* bord gauche : celui du chiffre des tâches accomplies, en haut (24 px, 27 au téléphone) */
 #waitingSection.folded{ padding-bottom:0; min-height:72px; }   /* le titre ne bouge pas en masquant (même marge du haut) */
 @media (hover:none){ #waitingSection.folded{ min-height:94px; } }
@@ -4100,7 +4102,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.33</span>
+    <span class="version-tag">v11.34</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
