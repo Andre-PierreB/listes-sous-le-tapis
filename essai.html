@@ -2398,6 +2398,12 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   padding-left:1.4rem;
   background:linear-gradient(90deg, transparent, var(--ctl-bg, var(--surface-2)) 1.2rem);
 }
+/* 11.34 : petits boutons de ligne à pas égal : chaque bouton a la même largeur, signe centré dedans (avant : 27, 27 et 21 px,
+   d'où un écart de 29 px puis 25 entre les signes ; ils flottaient). La croix garde sa place (bord droit compensé). */
+.item .item-controls{ --ctl-w:24px; gap:1px; right:calc(0.3rem - 1.55px); }
+@media (pointer:coarse){ .item .item-controls{ --ctl-w:26px; gap:0; right:calc(0.3rem - 2.55px); } }   /* au doigt : un peu plus large pour viser */
+.item .item-controls > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
+.item .item-controls > .delete-spacer{ height:1px; }
 #waitingSection .item .item-controls{ --ctl-bg:color-mix(in srgb, var(--wait) 8%, var(--wait-soft)); }
 .courses-item .item-controls{ --ctl-bg:color-mix(in srgb, var(--paper-rule) 30%, var(--surface)); top:auto; bottom:0.15rem; }
 .waiting-btn{
