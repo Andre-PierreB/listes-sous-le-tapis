@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.35 -->
+<!-- Sous le tapis — version AUTONOME 11.36 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -3151,6 +3151,24 @@ body.cloud #exportBtn, body.cloud #importBtn{ display:none; }
 .sp-backup{ display:flex; justify-content:center; align-items:center; gap:0.4rem; margin-top:0.7rem; padding-top:0.55rem; border-top:1px solid var(--line); font-size:0.74rem; color:var(--ink-faint); }
 .sp-backup button{ appearance:none; border:0; background:none; padding:0; font:inherit; color:var(--ink-soft); cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); }
 .sp-backup button:hover{ color:var(--accent); text-decoration-color:currentColor; }
+/* 11.36 : roue crantée des réglages, à droite de la ligne de la copie de secours ; fenêtre des réglages */
+.sp-backup{ position:relative; }
+.sp-backup .sp-gear{ position:absolute; right:-0.2rem; top:50%; translate:0 calc(-50% + 0.275rem); display:grid; place-items:center; width:26px; height:26px; text-decoration:none; color:var(--ink-faint); }
+.sp-backup .sp-gear svg{ transition:rotate .5s var(--pop-ease, ease); }
+.sp-backup .sp-gear:hover{ color:var(--accent); }
+.sp-backup .sp-gear:hover svg{ rotate:60deg; }
+.settings-pop .st-sec{ margin-top:0.55rem; }
+.settings-pop .st-sec + .st-sec{ margin-top:0.8rem; padding-top:0.7rem; border-top:1px solid var(--line); }
+.settings-pop .st-head{ font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.66rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:0.45rem; }
+.st-tapis{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; }
+.st-tp{ appearance:none; border:0; background:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:0.3rem; font:inherit; color:var(--ink-soft); }
+.st-vig{ display:block; width:100%; aspect-ratio:160/248; border-radius:6px; background:center/cover no-repeat; box-shadow:0 0 0 1px var(--line); transition:box-shadow .15s ease, translate .25s var(--pop-ease, ease); }
+.st-tp:hover .st-vig{ translate:0 -2px; box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--line)), 0 4px 10px -4px rgba(30,40,45,.25); }
+.st-tp.on .st-vig{ box-shadow:0 0 0 2px var(--accent); }
+.st-nom{ font-size:0.76rem; }
+
+.st-tp.on .st-nom{ color:var(--phrase); font-weight:600; }
+.st-tp:focus-visible{ outline:none; } .st-tp:focus-visible .st-vig{ box-shadow:0 0 0 2px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
 .sp-msg{ font-size:0.8rem; color:var(--urgent-ink); margin-top:0.45rem; }
 .sp-msg:empty{ display:none; }
 .sp-who{ font-size:0.9rem; font-weight:600; color:var(--ink); margin:-0.2rem 0 0.25rem; word-break:break-all; }
@@ -4116,7 +4134,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.35</span>
+    <span class="version-tag">v11.36</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -6423,7 +6441,7 @@ function updateWatermark(show){
     watermarkEl.style.top = top + "px";
     watermarkEl.style.width = width + "px";
     watermarkEl.style.height = height + "px";
-    const key = VW + "x" + VH;
+    const key = VW + "x" + VH + (TAPIS.style ? TAPIS.style() : "");
     if(key !== watermarkKey){
       watermarkKey = key;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -13454,7 +13472,143 @@ const TAPIS = (()=>{
   // 10.40 : pxW / pxH = taille en pixels où l'image sera dessinée. Safari
   // pixellise une image SVG à sa taille propre (width / height) avant de
   // l'agrandir : le tapis était flou sur téléphone. Le dessin (viewBox) ne change pas.
-  function build(VW, VH, dark, pxW, pxH){
+  // ---- 11.36 : choix du tapis (roue crantée de la plume) : Original (Orient), Berbère, Graphique. Réglage propre à
+  // l'appareil ; même gabarit pour tous (VW × VH, franges dans les 18 unités du haut et du bas).
+  const STYLE_KEY = (typeof DEMO !== "undefined" && DEMO ? "demo:" : ESSAI ? "essai:" : "") + "sous-le-tapis-tapis";
+  function style(){
+    if(ESSAI){ const q = new URLSearchParams(location.search).get("tapis"); if(q && q in STYLES) return q; }
+    try{ const v = localStorage.getItem(STYLE_KEY); if(v && v in STYLES) return v; }catch(e){}
+    return "orient";
+  }
+  function setStyle(v){ try{ if(v === "orient") localStorage.removeItem(STYLE_KEY); else localStorage.setItem(STYLE_KEY, v); }catch(e){} }
+  function head(VW, VH, pxW, pxH){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(pxW || VW)}" height="${Math.round(pxH || VH)}" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">`; }
+  // laine : bord irrégulier, nœuds (knot = 0 : tissage plat, fil horizontal), usure douce
+  function woolFilter(id, dark, knot, flat){
+    const age = dark ? 'slope="0" intercept="1"' : 'slope="0.08" intercept="0.94"';
+    const kf = flat ? '0.35 2.2' : '1.5 0.95', ks = (0.28*knot).toFixed(2), ki = (1 - 0.2*knot).toFixed(2);
+    return `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="${flat ? 0.6 : 1.2}" xChannelSelector="R" yChannelSelector="G" result="base"/>
+      <feGaussianBlur in="base" stdDeviation="${flat ? 0.2 : 0.35}" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${kf}" numOctaves="1" seed="3" result="kn"/>
+      <feColorMatrix in="kn" type="saturate" values="0" result="kng"/>
+      <feComponentTransfer in="kng" result="knr"><feFuncR type="linear" slope="${ks}" intercept="${ki}"/><feFuncG type="linear" slope="${ks}" intercept="${ki}"/><feFuncB type="linear" slope="${ks}" intercept="${ki}"/></feComponentTransfer>
+      <feBlend in="soft" in2="knr" mode="multiply" result="knotted"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.04" numOctaves="2" seed="11" result="ab"/>
+      <feColorMatrix in="ab" type="saturate" values="0" result="abg"/>
+      <feComponentTransfer in="abg" result="abr"><feFuncR type="linear" ${age}/><feFuncG type="linear" ${age}/><feFuncB type="linear" ${age}/></feComponentTransfer>
+      <feBlend in="knotted" in2="abr" mode="multiply" result="aged"/>
+      <feComponentTransfer in="aged" result="lift"><feFuncR type="linear" slope="1.08" intercept="0.01"/><feFuncG type="linear" slope="1.08" intercept="0.01"/><feFuncB type="linear" slope="1.08" intercept="0.01"/></feComponentTransfer>
+      <feComposite in="lift" in2="soft" operator="in"/></filter>`;
+  }
+  function fringes(X0, Y0, W, H, col, step){
+    let g = `<g stroke-linecap="round" fill="none" stroke="${col}" stroke-width="1.1">`;
+    for(let x = X0 + 4, i = 0; x <= X0 + W - 4; x += step, i++){
+      const lt = 12 + (rnd(i+3) - .5)*1.6, lb = 12 + (rnd(i+9) - .5)*1.6;
+      g += `<path d="M${f1(x)} ${Y0}V${f1(Y0 - lt)}M${f1(x)} ${Y0 + H}V${f1(Y0 + H + lb)}"/>`;
+    }
+    return g + `</g>`;
+  }
+  // trait tracé à la main : quelques points, petit écart aléatoire
+  function wobble(x1, y1, x2, y2, seed, amp){
+    const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(L/9)), nx = -(y2 - y1)/L, ny = (x2 - x1)/L;
+    let d = "", o = 0;
+    for(let i = 0; i <= n; i++){ const t = i/n; o = o*0.6 + (rnd(seed + i*1.7) - .5)*amp; d += (i ? "L" : "M") + f1(x1 + (x2 - x1)*t + nx*o) + " " + f1(y1 + (y2 - y1)*t + ny*o); }
+    return d;
+  }
+
+  // Berbère (esprit Beni Ouarain) : laine écrue à poils longs, losanges tracés à la main en brun-noir,
+  // extrémités en tissage plat, mèches de laine qui accrochent la lumière
+  function berbere(VW, VH, dark, pxW, pxH){
+    const c = dark ? { field:"#2F3639", line:"#8E897F", soft:"#262C2F", hi:"#3B4347", flat:"#353D41", fringe:"#3F474C" }
+                   : { field:"#EFEADF", line:"#3B3734", soft:"#DCD5C7", hi:"#F8F5EE", flat:"#E6E0D3", fringe:"#E4DED2" };
+    const id = "tpb", X0 = 0, Y0 = 18, W = VW, H = VH - 36, E = 16;   // E : extrémités tissées à plat
+    const nCol = VW >= 560 ? 4 : 3, cw = W/nCol, ch = cw*1.55, k = ch/cw;
+    const fy = Y0 + E, fh = H - 2*E, yc = fy + fh/2;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.3)}<clipPath id="${id}-f"><rect x="${X0 + 13}" y="${fy + 5}" width="${W - 26}" height="${fh - 10}"/></clipPath></defs>`;
+    s += fringes(X0, Y0, W, H, c.fringe, 3.5) + `<g filter="url(#${id}-w)">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
+    // extrémités tissées à plat : bande serrée, deux filets et une petite dent
+    [Y0, Y0 + H - E].forEach((y, e)=>{
+      s += `<rect x="${X0}" y="${y}" width="${W}" height="${E}" fill="${c.flat}"/>`;
+      const a = e ? y + 4 : y + E - 6, b = e ? y + E - 6 : y + 4;
+      s += `<rect x="${X0}" y="${a}" width="${W}" height="2" fill="${c.line}" opacity=".85"/><rect x="${X0}" y="${b}" width="${W}" height="1.2" fill="${c.line}" opacity=".6"/>`;
+      for(let x = X0 + 6; x < X0 + W - 6; x += 10) s += `<path d="M${x} ${f1(y + E/2 + 1)}l2.5 -2.5 2.5 2.5 -2.5 2.5Z" fill="${c.line}" opacity=".7"/>`;
+    });
+    // bords : un filet irrégulier de chaque côté
+    [X0 + 7, X0 + W - 7].forEach((x, j)=>{ s += `<path d="${wobble(x, fy + 4, x, fy + fh - 4, 40 + j*9, 1.4)}" fill="none" stroke="${c.line}" stroke-width="2.4" stroke-dasharray="7 1.6" stroke-linecap="round"/>`; });
+    // losanges : deux familles de diagonales tracées à la main, épaisseur inégale, nœuds visibles
+    s += `<g clip-path="url(#${id}-f)" fill="none" stroke="${c.line}" stroke-linecap="round" stroke-linejoin="round">`;
+    const span = fh/k + W; let n = 0;
+    for(let x0 = X0 + W/2 - cw*Math.ceil(span/cw); x0 <= X0 + W/2 + span; x0 += cw){
+      [1, -1].forEach(sg=>{
+        const xa = X0 - 20, xb = X0 + W + 20, ya = yc + sg*k*(xa - x0), yb = yc + sg*k*(xb - x0);
+        if(Math.max(ya, yb) < fy - 20 || Math.min(ya, yb) > fy + fh + 20) return;
+        n++;
+        s += `<path d="${wobble(xa, ya, xb, yb, n*13.7, 2.4)}" stroke-width="${f1(4.2 + rnd(n)*1.8)}" stroke-dasharray="${f1(8 + rnd(n + 2)*5)} ${f1(1.2 + rnd(n + 3))}"/>`;
+        if(rnd(n*3.3) < .35) s += `<path d="${wobble(xa + 7*sg, ya, xb + 7*sg, yb, n*7.1, 1.6)}" stroke-width="1.6" stroke-dasharray="4 2.2" opacity=".8"/>`;   // filet doublé, ici et là
+      });
+    }
+    // dans les losanges : losange concentrique, croix, chevrons, points ; aux croisements, parfois quatre points
+    for(let i = -24; i <= 24; i++) for(let j = -48; j <= 48; j++){
+      const x = X0 + W/2 + i*cw/2, y = yc + j*ch/2;
+      if(x < X0 + 18 || x > X0 + W - 18 || y < fy + 16 || y > fy + fh - 16) continue;
+      const r = rnd(i*31.7 + j*7.3 + 5);
+      if((i + j) % 2 === 0){   // croisement
+        if(r < .3) [[0, -7], [7, 0], [0, 7], [-7, 0]].forEach(([dx, dy])=>{ s += `<circle cx="${f1(x + dx)}" cy="${f1(y + dy)}" r="1.7" fill="${c.line}" stroke="none"/>`; });
+        continue;
+      }
+      const a = cw*.5, b = ch*.5;
+      if(r < .28) s += `<path d="${wobble(x, y - b*.62, x + a*.62, y, i*5 + j, .8)}L${f1(x)} ${f1(y + b*.62)}L${f1(x - a*.62)} ${f1(y)}Z" stroke-width="1.8" stroke-dasharray="5 1.8"/>`
+                    + `<path d="M${f1(x)} ${f1(y - b*.2)}L${f1(x + a*.2)} ${f1(y)}L${f1(x)} ${f1(y + b*.2)}L${f1(x - a*.2)} ${f1(y)}Z" fill="${c.line}" stroke="none" opacity=".9"/>`;
+      else if(r < .48) s += `<path d="${wobble(x - a*.28, y - b*.28, x + a*.28, y + b*.28, i*5 + j, 1)} ${wobble(x + a*.28, y - b*.28, x - a*.28, y + b*.28, i*7 + j, 1)}" stroke-width="3"/>`;
+      else if(r < .62) for(let m = -1; m <= 1; m++) s += `<path d="M${f1(x - a*.22)} ${f1(y + m*9 + 4)}L${f1(x)} ${f1(y + m*9 - 3)}L${f1(x + a*.22)} ${f1(y + m*9 + 4)}" stroke-width="2.2"/>`;
+      else if(r < .72) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.8" fill="${c.line}" stroke="none"/>`;
+    }
+    s += `</g></g></svg>`;
+    return s;
+  }
+
+  // Graphique (tapis d'architecte) : laine tuftée, composition sobre (arcs, aplats, filets), peu de couleurs
+  function archi(VW, VH, dark, pxW, pxH){
+    const c = dark ? { field:"#2A3135", slate:"#5D7781", sauge:"#4F6253", mauve:"#6C5E8A", ocre:"#8A7448", ink:"#B5AFA2" }
+                   : { field:"#F0EDE6", slate:"#5E7680", sauge:"#AFC0AA", mauve:"#8A77A9", ocre:"#D1AF68", ink:"#3E4A50" };
+    const id = "tpa", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}<clipPath id="${id}-f"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="3"/></clipPath></defs><g filter="url(#${id}-w)"><g clip-path="url(#${id}-f)">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
+    const seg = W*1.35, n = Math.max(1, Math.round(H/seg)), sh = H/n;
+    for(let i = 0; i < n; i++){
+      const y = Y0 + i*sh, flip = i % 2, X = v => flip ? X0 + W - v : X0 + v, sx = flip ? -1 : 1;
+      // grand arc sauge depuis le bord
+      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18)}A${f1(W*.46)} ${f1(W*.46)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92)}Z" fill="${c.sauge}"/>`;
+      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18 - 14)}A${f1(W*.46 + 14)} ${f1(W*.46 + 14)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92 + 14)}" fill="none" stroke="${c.ink}" stroke-width="2"/>`;
+      // aplat ardoise
+      s += `<rect x="${f1(flip ? X0 + W*.12 : X0 + W*.58)}" y="${f1(y + sh*.46)}" width="${f1(W*.3)}" height="${f1(sh*.34)}" fill="${c.slate}"/>`;
+      // filets
+      for(let k = 0; k < 5; k++){ const yy = y + sh*.12 + k*7; s += `<rect x="${f1(flip ? X0 + W*.1 : X0 + W*.62)}" y="${f1(yy)}" width="${f1(W*.28)}" height="2" fill="${c.ink}"/>`; }
+      // trait mauve et pastille ocre
+      s += `<rect x="${f1(X(W*.52) - 1.5)}" y="${f1(y + sh*.05)}" width="3" height="${f1(sh*.62)}" fill="${c.mauve}"/>`;
+      s += `<circle cx="${f1(X(W*.78))}" cy="${f1(y + sh*.88)}" r="${f1(W*.055)}" fill="${c.ocre}"/>`;
+      s += `<path d="M${f1(X(W*.08))} ${f1(y + sh*.95)}H${f1(X(W*.45))}" stroke="${c.ink}" stroke-width="2"/>`;
+    }
+    s += `</g><rect x="${X0 + 9}" y="${Y0 + 9}" width="${W - 18}" height="${H - 18}" fill="none" stroke="${c.ink}" stroke-width="1.4" opacity=".55"/></g></svg>`;
+    return s;
+  }
+
+  const STYLES = { orient:null, berbere, archi };
+
+  // 11.36 : texture de la laine, la même pour tous les tapis : « laine légère ». Le filtre d'origine de chaque tapis
+  // (bord tremblé, flou, nœuds, marbrures d'usure : en petit, un effet « .jpg ») est remplacé par : nœuds deux fois
+  // plus doux, bord à peine tremblé, ni flou ni marbrures ; luminosité calée sur celle d'un grain fin (choix du 30/11).
+  const grain = (slope, icpt) => `<feFuncR type="linear" slope="${slope}" intercept="${icpt}"/><feFuncG type="linear" slope="${slope}" intercept="${icpt}"/><feFuncB type="linear" slope="${slope}" intercept="${icpt}"/>`;
+  function applyTexture(svg){
+    return svg.replace(/<filter id="(tp[a-z0-9]*-w(?:ool)?)"[\s\S]*?<\/filter>/, (m, fid)=>
+      `<filter id="${fid}" x="-1%" y="-1%" width="102%" height="102%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="wob"/><feDisplacementMap in="SourceGraphic" in2="wob" scale="0.5" xChannelSelector="R" yChannelSelector="G" result="base"/><feTurbulence type="fractalNoise" baseFrequency="1.5 0.95" numOctaves="1" seed="3" result="kn"/><feColorMatrix in="kn" type="saturate" values="0" result="kng"/><feComponentTransfer in="kng" result="knr">${grain(0.14, 0.9)}</feComponentTransfer><feBlend in="base" in2="knr" mode="multiply" result="k"/><feComponentTransfer in="k" result="lift">${grain(1.015, 0)}</feComponentTransfer><feComposite in="lift" in2="base" operator="in"/></filter>`);
+  }
+
+  function build(VW, VH, dark, pxW, pxH){ return buildAs(style(), VW, VH, dark, pxW, pxH); }
+  function buildAs(st, VW, VH, dark, pxW, pxH){ return applyTexture(STYLES[st] ? STYLES[st](VW, VH, dark, pxW, pxH) : buildOrient(VW, VH, dark, pxW, pxH)); }
+  function buildOrient(VW, VH, dark, pxW, pxH){
     C = dark ? DARK : LIGHT;
     // 10.40 : en sombre, ni lustre (dégradé clair → foncé) ni marbrures
     // d'usure : sur ces teintes foncées, elles faisaient de grosses taches
@@ -13566,7 +13720,7 @@ const TAPIS = (()=>{
     s+=`</g></svg>`;
     return s;
   }
-  return { build };
+  return { build, buildAs, style, setStyle, styles: Object.keys(STYLES) };
 })();
 
 // ---------- tapis : déroulé / enroulé au clic sur le titre (5.22) ----------
@@ -13612,7 +13766,7 @@ const TAPIS = (()=>{
     return { left, width, top: bodyTop - fringe, height: bodyH + 2*fringe, VW, VH: Math.round(bodyH/scale) + 36 };
   }
 
-  const buildKey = m => [Math.round(m.width), Math.round(m.height), isDarkTheme() ? "d" : "l"].join("x");
+  const buildKey = m => [Math.round(m.width), Math.round(m.height), isDarkTheme() ? "d" : "l", TAPIS.style ? TAPIS.style() : ""].join("x");
   const ready = m => !!(built && built.key === buildKey(m));   // 11.1 : déjà dessiné à cette taille ?
   function build(m){
     const dark = isDarkTheme();
@@ -13810,6 +13964,18 @@ const TAPIS = (()=>{
     if(target === 1) run(1);
   }
 
+  // 11.36 : pour les signets : savoir si le tapis est posé, et l'enrouler (la promesse se tient quand il est presque
+  // enroulé : la page peut alors glisser vers la liste sans attendre la toute fin du rouleau)
+  window.Tapis = {
+    pose: ()=> target === 1 || p > 0.0005,
+    redessiner: async ()=>{ built = null; if(target === 1){ const m = measure(); place(m); await build(m); apply(); } },   // banc 11.36 : autre motif
+    enrouler: ()=> new Promise(res=>{
+      if(p <= 0.0005){ target = 0; res(); return; }
+      run(0);
+      const wait = ()=>{ if(target === 1 || p < 0.15) res(); else requestAnimationFrame(wait); };
+      requestAnimationFrame(wait);
+    })
+  };
   title.addEventListener("click", (e)=>{ e.stopPropagation(); toggle(); });
   title.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
   box.addEventListener("click", (e)=>{ e.stopPropagation(); if(target === 1) run(0); });
@@ -14782,9 +14948,43 @@ const Sync = (()=>{
     bk.className = "sp-backup";
     const canExport = hasAnyList();
     bk.innerHTML = (canExport ? `<button type="button" class="sp-export">Copie de secours</button><span aria-hidden="true">·</span>` : "") + `<button type="button" class="sp-import">Restaurer</button>`;
+    // 11.36 : roue crantée, à droite sur la même ligne : les réglages (le tapis, d'autres choses plus tard)
+    bk.insertAdjacentHTML("beforeend", `<button type="button" class="sp-gear" aria-label="Réglages" data-tip="Réglages"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>`);
+    bk.querySelector(".sp-gear").addEventListener("click", e=>{ e.stopPropagation(); openSettings(anchor); });
     if(canExport) bk.querySelector(".sp-export").addEventListener("click", e=>{ e.stopPropagation(); closeRelancePop(); document.getElementById("exportBtn").click(); });
     bk.querySelector(".sp-import").addEventListener("click", e=>{ e.stopPropagation(); closeRelancePop(); document.getElementById("importFile").click(); });
     pop.appendChild(bk);
+    openPopAt(pop, anchor);
+  }
+  // 11.36 : fenêtre des réglages (roue crantée de la plume). Une rubrique par sujet : pour en ajouter une, une section
+  // .st-sec de plus (titre en petites capitales, contenu dessous). Pour l'instant : le tapis (réglage de l'appareil).
+  const TAPIS_NOMS = { orient:"Original", berbere:"Berbère", archi:"Graphique" };
+  function openSettings(anchor){
+    closeRelancePop();
+    const pop = document.createElement("div");
+    pop.className = "relance-pop sync-pop settings-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Réglages");
+    const cur = TAPIS.style();
+    pop.innerHTML = `<div class="rp-title">Réglages</div>
+      <div class="st-sec"><div class="st-head">Tapis</div>
+        <div class="st-tapis" role="radiogroup" aria-label="Tapis">${TAPIS.styles.map(k => `<button type="button" role="radio" class="st-tp${k === cur ? " on" : ""}" aria-checked="${k === cur}" data-k="${k}"><span class="st-vig"></span><span class="st-nom">${TAPIS_NOMS[k] || k}</span></button>`).join("")}</div>
+      </div>`;
+    // vignettes : chaque tapis en petit (dessiné à l'ouverture, une seule fois par thème)
+    const dark = isDarkTheme(), urls = [];
+    pop.querySelectorAll(".st-tp").forEach(b=>{
+      const url = URL.createObjectURL(new Blob([TAPIS.buildAs(b.dataset.k, 400, 620, dark, 160, 248)], { type:"image/svg+xml" }));
+      urls.push(url); b.querySelector(".st-vig").style.backgroundImage = `url("${url}")`;
+      b.addEventListener("click", e=>{
+        e.stopPropagation();
+        TAPIS.setStyle(b.dataset.k);
+        if(ESSAI) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]tapis=[^&]*/, "").replace(/^&/, "?"));
+        pop.querySelectorAll(".st-tp").forEach(x=>{ const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+        if(window.Tapis && Tapis.redessiner) Tapis.redessiner();
+        if(typeof watermarkEl !== "undefined" && watermarkEl) updateWatermark(true);
+      });
+    });
+    setTimeout(()=> urls.forEach(u => URL.revokeObjectURL(u)), 4000);
     openPopAt(pop, anchor);
   }
   openLoginAt = open;
@@ -15314,8 +15514,13 @@ const Signets = (()=>{
     document.removeEventListener("keydown", onKey, true);
   }
   // fait glisser la page jusqu'à la case, l'entrouvre si elle est fermée (sans la punaiser) et la cerne un instant à sa couleur
+  // 11.36 : tapis posé : il s'enroule d'abord, puis la page glisse jusqu'à la liste
   function go(id){
     close();
+    if(window.Tapis && Tapis.pose()){ Tapis.enrouler().then(()=> aller(id)); return; }
+    aller(id);
+  }
+  function aller(id){
     const card = document.getElementById("cat-" + id);
     if(!card) return;
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
