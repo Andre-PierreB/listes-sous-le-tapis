@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.35 -->
+<!-- Sous le tapis — version AUTONOME 11.36 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4116,7 +4116,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.35</span>
+    <span class="version-tag">v11.36</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -6423,7 +6423,7 @@ function updateWatermark(show){
     watermarkEl.style.top = top + "px";
     watermarkEl.style.width = width + "px";
     watermarkEl.style.height = height + "px";
-    const key = VW + "x" + VH;
+    const key = VW + "x" + VH + (TAPIS.style ? TAPIS.style() : "");
     if(key !== watermarkKey){
       watermarkKey = key;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -13454,7 +13454,182 @@ const TAPIS = (()=>{
   // 10.40 : pxW / pxH = taille en pixels où l'image sera dessinée. Safari
   // pixellise une image SVG à sa taille propre (width / height) avant de
   // l'agrandir : le tapis était flou sur téléphone. Le dessin (viewBox) ne change pas.
+  // ---- 11.36 (banc) : d'autres tapis, même gabarit (VW × VH, franges dans les 18 unités du haut et du bas) ----
+  // Choix au banc (essai.html?tapis=…, gardé sur l'appareil) ; l'appli publiée garde le tapis d'Orient.
+  const STYLE_KEY = "essai:sous-le-tapis-style";
+  function style(){
+    if(!ESSAI) return "orient";
+    const q = new URLSearchParams(location.search).get("tapis");
+    if(q && STYLES[q]) return q;
+    try{ const v = localStorage.getItem(STYLE_KEY); if(v && STYLES[v]) return v; }catch(e){}
+    return "orient";
+  }
+  function setStyle(v){ try{ localStorage.setItem(STYLE_KEY, v); }catch(e){} }
+  function head(VW, VH, pxW, pxH){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(pxW || VW)}" height="${Math.round(pxH || VH)}" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">`; }
+  // laine : bord irrégulier, nœuds (knot = 0 : tissage plat, fil horizontal), usure douce
+  function woolFilter(id, dark, knot, flat){
+    const age = dark ? 'slope="0" intercept="1"' : 'slope="0.08" intercept="0.94"';
+    const kf = flat ? '0.35 2.2' : '1.5 0.95', ks = (0.28*knot).toFixed(2), ki = (1 - 0.2*knot).toFixed(2);
+    return `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="${flat ? 0.6 : 1.2}" xChannelSelector="R" yChannelSelector="G" result="base"/>
+      <feGaussianBlur in="base" stdDeviation="${flat ? 0.2 : 0.35}" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${kf}" numOctaves="1" seed="3" result="kn"/>
+      <feColorMatrix in="kn" type="saturate" values="0" result="kng"/>
+      <feComponentTransfer in="kng" result="knr"><feFuncR type="linear" slope="${ks}" intercept="${ki}"/><feFuncG type="linear" slope="${ks}" intercept="${ki}"/><feFuncB type="linear" slope="${ks}" intercept="${ki}"/></feComponentTransfer>
+      <feBlend in="soft" in2="knr" mode="multiply" result="knotted"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.04" numOctaves="2" seed="11" result="ab"/>
+      <feColorMatrix in="ab" type="saturate" values="0" result="abg"/>
+      <feComponentTransfer in="abg" result="abr"><feFuncR type="linear" ${age}/><feFuncG type="linear" ${age}/><feFuncB type="linear" ${age}/></feComponentTransfer>
+      <feBlend in="knotted" in2="abr" mode="multiply" result="aged"/>
+      <feComponentTransfer in="aged" result="lift"><feFuncR type="linear" slope="1.08" intercept="0.01"/><feFuncG type="linear" slope="1.08" intercept="0.01"/><feFuncB type="linear" slope="1.08" intercept="0.01"/></feComponentTransfer>
+      <feComposite in="lift" in2="soft" operator="in"/></filter>`;
+  }
+  function fringes(X0, Y0, W, H, col, step){
+    let g = `<g stroke-linecap="round" fill="none" stroke="${col}" stroke-width="1.1">`;
+    for(let x = X0 + 4, i = 0; x <= X0 + W - 4; x += step, i++){
+      const lt = 12 + (rnd(i+3) - .5)*1.6, lb = 12 + (rnd(i+9) - .5)*1.6;
+      g += `<path d="M${f1(x)} ${Y0}V${f1(Y0 - lt)}M${f1(x)} ${Y0 + H}V${f1(Y0 + H + lb)}"/>`;
+    }
+    return g + `</g>`;
+  }
+  // trait tracé à la main : quelques points, petit écart aléatoire
+  function wobble(x1, y1, x2, y2, seed, amp){
+    const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(L/9)), nx = -(y2 - y1)/L, ny = (x2 - x1)/L;
+    let d = "", o = 0;
+    for(let i = 0; i <= n; i++){ const t = i/n; o = o*0.6 + (rnd(seed + i*1.7) - .5)*amp; d += (i ? "L" : "M") + f1(x1 + (x2 - x1)*t + nx*o) + " " + f1(y1 + (y2 - y1)*t + ny*o); }
+    return d;
+  }
+
+  // Berbère (esprit Beni Ouarain) : laine écrue à poils longs, losanges tracés à la main en anthracite
+  function berbere(VW, VH, dark, pxW, pxH){
+    const c = dark ? { field:"#2E3539", line:"#A49F93", soft:"#3A4247", fringe:"#3F474C" } : { field:"#EFEBE2", line:"#3E4447", soft:"#E2DDD2", fringe:"#E4E0D6" };
+    const id = "tpb", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    const nCol = VW >= 560 ? 4 : 3, cw = W/nCol, ch = cw*1.55, k = ch/cw;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.25)}<clipPath id="${id}-f"><rect x="${X0 + 14}" y="${Y0 + 14}" width="${W - 28}" height="${H - 28}"/></clipPath></defs>`;
+    s += fringes(X0, Y0, W, H, c.fringe, 3.5) + `<g filter="url(#${id}-w)">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
+    // nuages de laine (poils couchés dans des sens différents)
+    for(let i = 0; i < Math.round(W*H/2600); i++){ const x = X0 + rnd(i*2.3)*W, y = Y0 + rnd(i*5.1 + 2)*H; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(14 + rnd(i)*22)}" ry="${f1(6 + rnd(i + 1)*10)}" fill="${c.soft}" opacity=".28" transform="rotate(${f1(rnd(i + 4)*180)} ${f1(x)} ${f1(y)})"/>`; }
+    // bord : deux filets irréguliers
+    [6, 11].forEach((m, j)=>{ s += `<path d="${wobble(X0 + m, Y0 + m, X0 + W - m, Y0 + m, 50 + j, 1.2)} ${wobble(X0 + W - m, Y0 + m, X0 + W - m, Y0 + H - m, 60 + j, 1.2).replace("M", "L")} ${wobble(X0 + W - m, Y0 + H - m, X0 + m, Y0 + H - m, 70 + j, 1.2).replace("M", "L")} ${wobble(X0 + m, Y0 + H - m, X0 + m, Y0 + m, 80 + j, 1.2).replace("M", "L")}" fill="none" stroke="${c.line}" stroke-width="${j ? 1.6 : 2.6}" stroke-dasharray="${j ? "5 2.5" : "9 1.6"}" stroke-linejoin="round"/>`; });
+    // losanges : deux familles de diagonales, centrées sur la hauteur
+    const yc = Y0 + H/2, span = H/k + W;
+    s += `<g clip-path="url(#${id}-f)" fill="none" stroke="${c.line}" stroke-linecap="round" stroke-linejoin="round">`;
+    let n = 0;
+    for(let x0 = X0 + W/2 - cw*Math.ceil((span)/cw); x0 <= X0 + W/2 + span; x0 += cw){
+      [1, -1].forEach(sg=>{
+        // droite passant par (x0, yc) de pente sg*k
+        const xa = X0 - 20, xb = X0 + W + 20, ya = yc + sg*k*(xa - x0), yb = yc + sg*k*(xb - x0);
+        if(Math.max(ya, yb) < Y0 - 20 || Math.min(ya, yb) > Y0 + H + 20) return;
+        n++;
+        s += `<path d="${wobble(xa, ya, xb, yb, n*13.7, 2.2)}" stroke-width="${f1(4 + rnd(n)*1.6)}" stroke-dasharray="${f1(8 + rnd(n + 2)*5)} ${f1(1.2 + rnd(n + 3))}"/>`;
+      });
+    }
+    // un motif dans certains losanges : croix, petit losange, points
+    for(let i = -20; i <= 20; i++) for(let j = -40; j <= 40; j++){
+      if((i + j) % 2 === 0) continue;   // centres des losanges (l'autre parité : les croisements)
+      const x = X0 + W/2 + i*cw/2, y = yc + j*ch/2;
+      if(x < X0 + 20 || x > X0 + W - 20 || y < Y0 + 24 || y > Y0 + H - 24) continue;
+      const r = rnd(i*31.7 + j*7.3);
+      if(r < .3) s += `<path d="${wobble(x - cw*.14, y - ch*.14, x + cw*.14, y + ch*.14, i*5 + j, 1)} ${wobble(x + cw*.14, y - ch*.14, x - cw*.14, y + ch*.14, i*7 + j, 1)}" stroke-width="3.2"/>`;
+      else if(r < .5) s += `<path d="M${f1(x)} ${f1(y - ch*.13)}L${f1(x + cw*.1)} ${f1(y)}L${f1(x)} ${f1(y + ch*.13)}L${f1(x - cw*.1)} ${f1(y)}Z" stroke-width="2.6"/>`;
+      else if(r < .6) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="${c.line}" stroke="none"/>`;
+    }
+    s += `</g></g></svg>`;
+    return s;
+  }
+
+  // Kilim : tissage plat, losanges en escalier et dents, aux couleurs de l'appli (ardoise, sauge, mauve, ocre)
+  function kilim(VW, VH, dark, pxW, pxH){
+    const c = dark ? { ground:"#2C3337", slate:"#7F98A1", sauge:"#64796A", mauve:"#7C6A9B", ocre:"#94794A", ink:"#BDB7AA", fringe:"#3A4247" }
+                   : { ground:"#ECE6DA", slate:"#58717B", sauge:"#9DB29B", mauve:"#7B669C", ocre:"#C8A25E", ink:"#3F4A50", fringe:"#DDD7CB" };
+    const id = "tpk", X0 = 0, Y0 = 18, W = VW, H = VH - 36, st = 4;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 0.9, true)}</defs>`;
+    s += fringes(X0, Y0, W, H, c.fringe, 4) + `<g filter="url(#${id}-w)" shape-rendering="crispEdges">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.ground}"/>`;
+    const stair = (cx, cy, n, col)=>{ let g = ""; for(let k = 0; k < n; k++){ const w = (n - k)*2*st; g += `<rect x="${cx - w/2}" y="${cy - (k + 1)*st}" width="${w}" height="${st}" fill="${col}"/><rect x="${cx - w/2}" y="${cy + k*st}" width="${w}" height="${st}" fill="${col}"/>`; } return g; };
+    const teeth = (y, col, up)=>{ let g = ""; for(let x = X0 + 18; x < X0 + W - 18; x += st*4){ for(let k = 0; k < 2; k++) g += `<rect x="${x + k*st}" y="${up ? y - (k + 1)*st : y + k*st}" width="${st*(4 - 2*k)}" height="${st}" fill="${col}"/>`; } return g; };
+    // lisières : bande ardoise avec petits crans
+    s += `<rect x="${X0}" y="${Y0}" width="10" height="${H}" fill="${c.slate}"/><rect x="${X0 + W - 10}" y="${Y0}" width="10" height="${H}" fill="${c.slate}"/>`;
+    for(let y = Y0 + 4; y < Y0 + H - 4; y += st*3) s += `<rect x="${X0 + 10}" y="${y}" width="${st}" height="${st}" fill="${c.slate}"/><rect x="${X0 + W - 10 - st}" y="${y}" width="${st}" height="${st}" fill="${c.slate}"/>`;
+    // extrémités : rayures
+    const ends = [[0, 3, c.ink], [6, 8, c.ocre], [17, 3, c.ink]];
+    ends.forEach(([o, h, col])=>{ s += `<rect x="${X0}" y="${Y0 + o}" width="${W}" height="${h}" fill="${col}"/><rect x="${X0}" y="${Y0 + H - o - h}" width="${W}" height="${h}" fill="${col}"/>`; });
+    // champ : rangées de losanges, séparées par des dents
+    const top = Y0 + 34, bot = Y0 + H - 34, n = VW >= 560 ? 5 : 3, cell = (W - 36)/n, rowH = cell*1.15;
+    const rows = Math.max(1, Math.floor((bot - top)/rowH)), y0 = top + ((bot - top) - rows*rowH)/2;
+    const cols = [c.mauve, c.slate, c.ocre, c.sauge];
+    for(let r = 0; r < rows; r++){
+      const cy = y0 + rowH*(r + .5), a = cols[r % 4], b = cols[(r + 2) % 4];
+      if(r) s += teeth(y0 + rowH*r + 1, c.ink, false);
+      for(let i = 0; i < n; i++){
+        const cx = X0 + 18 + cell*(i + .5), big = Math.max(4, Math.floor(cell/(2*st)) - 1);
+        s += stair(cx, cy, big, (i + r) % 2 ? a : b) + stair(cx, cy, Math.max(2, big - 2), c.ground) + stair(cx, cy, Math.max(2, big - 4), (i + r) % 2 ? b : a) + stair(cx, cy, 2, c.ink);
+      }
+      if(r) s += `<rect x="${X0 + 18}" y="${f1(y0 + rowH*r - 1)}" width="${W - 36}" height="2" fill="${c.ink}"/>`;
+    }
+    s += `</g></svg>`;
+    return s;
+  }
+
+  // Tapis d'architecte : laine tuftée, composition sobre (arcs, aplats, filets), peu de couleurs
+  function archi(VW, VH, dark, pxW, pxH){
+    const c = dark ? { field:"#2A3135", slate:"#5D7781", sauge:"#4F6253", mauve:"#6C5E8A", ocre:"#8A7448", ink:"#B5AFA2" }
+                   : { field:"#F0EDE6", slate:"#5E7680", sauge:"#AFC0AA", mauve:"#8A77A9", ocre:"#D1AF68", ink:"#3E4A50" };
+    const id = "tpa", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}<clipPath id="${id}-f"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="3"/></clipPath></defs><g filter="url(#${id}-w)"><g clip-path="url(#${id}-f)">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
+    const seg = W*1.35, n = Math.max(1, Math.round(H/seg)), sh = H/n;
+    for(let i = 0; i < n; i++){
+      const y = Y0 + i*sh, flip = i % 2, X = v => flip ? X0 + W - v : X0 + v, sx = flip ? -1 : 1;
+      // grand arc sauge depuis le bord
+      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18)}A${f1(W*.46)} ${f1(W*.46)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92)}Z" fill="${c.sauge}"/>`;
+      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18 - 14)}A${f1(W*.46 + 14)} ${f1(W*.46 + 14)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92 + 14)}" fill="none" stroke="${c.ink}" stroke-width="2"/>`;
+      // aplat ardoise
+      s += `<rect x="${f1(flip ? X0 + W*.12 : X0 + W*.58)}" y="${f1(y + sh*.46)}" width="${f1(W*.3)}" height="${f1(sh*.34)}" fill="${c.slate}"/>`;
+      // filets
+      for(let k = 0; k < 5; k++){ const yy = y + sh*.12 + k*7; s += `<rect x="${f1(flip ? X0 + W*.1 : X0 + W*.62)}" y="${f1(yy)}" width="${f1(W*.28)}" height="2" fill="${c.ink}"/>`; }
+      // trait mauve et pastille ocre
+      s += `<rect x="${f1(X(W*.52) - 1.5)}" y="${f1(y + sh*.05)}" width="3" height="${f1(sh*.62)}" fill="${c.mauve}"/>`;
+      s += `<circle cx="${f1(X(W*.78))}" cy="${f1(y + sh*.88)}" r="${f1(W*.055)}" fill="${c.ocre}"/>`;
+      s += `<path d="M${f1(X(W*.08))} ${f1(y + sh*.95)}H${f1(X(W*.45))}" stroke="${c.ink}" stroke-width="2"/>`;
+    }
+    s += `</g><rect x="${X0 + 9}" y="${Y0 + 9}" width="${W - 18}" height="${H - 18}" fill="none" stroke="${c.ink}" stroke-width="1.4" opacity=".55"/></g></svg>`;
+    return s;
+  }
+
+  // Rayures (esprit tapis de lirette) : tissage plat, bandes irrégulières aux tons doux, fils chinés
+  function rayures(VW, VH, dark, pxW, pxH){
+    const pal = dark ? ["#2E3539", "#3B474D", "#55666C", "#4C5B4E", "#5F5578", "#6E6046", "#262C30"]
+                     : ["#EDE8DE", "#D9DED9", "#8FA3AA", "#AFC0AA", "#9C8DBB", "#D3B677", "#4A5A61"];
+    const base = pal[0], id = "tpr", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.1, true)}</defs>`;
+    s += fringes(X0, Y0, W, H, dark ? "#3A4247" : "#E0DBD0", 4) + `<g filter="url(#${id}-w)">`;
+    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${base}"/>`;
+    // motif d'une moitié, reflété en bas (symétrie des tapis tissés)
+    const half = H/2; let y = 0, i = 0, bands = "";
+    while(y < half){
+      const r = rnd(i*3.7 + 1), h = r < .55 ? 3 + rnd(i)*5 : r < .85 ? 10 + rnd(i + 1)*18 : 28 + rnd(i + 2)*26;
+      const col = r < .4 ? pal[0] : pal[1 + Math.floor(rnd(i*5.3)*6)];
+      const hh = Math.min(h, half - y);
+      bands += `<rect x="${X0}" y="${f1(y)}" width="${W}" height="${f1(hh)}" fill="${col}"/>`;
+      // fils chinés : petits traits d'une teinte voisine
+      if(hh > 6) for(let k = 0; k < Math.round(W*hh/90); k++){ const xx = X0 + rnd(i*11 + k*1.3)*W, yy = y + rnd(i*13 + k*2.1)*hh; bands += `<rect x="${f1(xx)}" y="${f1(yy)}" width="${f1(4 + rnd(k)*10)}" height="1.2" fill="${pal[(i + k) % 7]}" opacity=".35"/>`; }
+      y += h; i++;
+    }
+    s += `<g transform="translate(0 ${Y0})">${bands}</g><g transform="translate(0 ${Y0 + H}) scale(1 -1)">${bands}</g>`;
+    s += `</g></svg>`;
+    return s;
+  }
+  const STYLES = { orient:null, berbere, kilim, archi, rayures };
+
   function build(VW, VH, dark, pxW, pxH){
+    const st = style();
+    if(STYLES[st]) return STYLES[st](VW, VH, dark, pxW, pxH);
+    return buildOrient(VW, VH, dark, pxW, pxH);
+  }
+  function buildOrient(VW, VH, dark, pxW, pxH){
     C = dark ? DARK : LIGHT;
     // 10.40 : en sombre, ni lustre (dégradé clair → foncé) ni marbrures
     // d'usure : sur ces teintes foncées, elles faisaient de grosses taches
@@ -13566,7 +13741,7 @@ const TAPIS = (()=>{
     s+=`</g></svg>`;
     return s;
   }
-  return { build };
+  return { build, style, setStyle, styles: Object.keys(STYLES) };
 })();
 
 // ---------- tapis : déroulé / enroulé au clic sur le titre (5.22) ----------
@@ -13612,7 +13787,7 @@ const TAPIS = (()=>{
     return { left, width, top: bodyTop - fringe, height: bodyH + 2*fringe, VW, VH: Math.round(bodyH/scale) + 36 };
   }
 
-  const buildKey = m => [Math.round(m.width), Math.round(m.height), isDarkTheme() ? "d" : "l"].join("x");
+  const buildKey = m => [Math.round(m.width), Math.round(m.height), isDarkTheme() ? "d" : "l", TAPIS.style ? TAPIS.style() : ""].join("x");
   const ready = m => !!(built && built.key === buildKey(m));   // 11.1 : déjà dessiné à cette taille ?
   function build(m){
     const dark = isDarkTheme();
@@ -13810,6 +13985,18 @@ const TAPIS = (()=>{
     if(target === 1) run(1);
   }
 
+  // 11.36 : pour les signets : savoir si le tapis est posé, et l'enrouler (la promesse se tient quand il est presque
+  // enroulé : la page peut alors glisser vers la liste sans attendre la toute fin du rouleau)
+  window.Tapis = {
+    pose: ()=> target === 1 || p > 0.0005,
+    redessiner: async ()=>{ built = null; if(target === 1){ const m = measure(); place(m); await build(m); apply(); } },   // banc 11.36 : autre motif
+    enrouler: ()=> new Promise(res=>{
+      if(p <= 0.0005){ target = 0; res(); return; }
+      run(0);
+      const wait = ()=>{ if(target === 1 || p < 0.15) res(); else requestAnimationFrame(wait); };
+      requestAnimationFrame(wait);
+    })
+  };
   title.addEventListener("click", (e)=>{ e.stopPropagation(); toggle(); });
   title.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
   box.addEventListener("click", (e)=>{ e.stopPropagation(); if(target === 1) run(0); });
@@ -15074,6 +15261,32 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
   });
   apply();
 })();
+// ---- banc 11.36 (essai.html?demo&tapis=orient|berbere|kilim|archi|rayures) : choix du tapis, avec interrupteur
+if(ESSAI && /[?&]tapis\b/.test(location.search) && typeof TAPIS !== "undefined") (()=>{
+  const q = new URLSearchParams(location.search);
+  let v = TAPIS.style(); TAPIS.setStyle(v);
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:1rem;bottom:1rem;z-index:8000;width:16rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
+  document.body.appendChild(box);
+  ["click", "pointerdown"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+  const row = "display:flex;gap:.4rem;align-items:center;margin:.25rem 0;cursor:pointer";
+  box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Tapis</div>`
+    + [["orient", "Orient (actuel)"], ["berbere", "Berbère, losanges à la main"], ["kilim", "Kilim, tissage plat"], ["archi", "Tapis d'architecte"], ["rayures", "Rayures, lirette"]]
+      .map(([k, l]) => `<label style="${row}"><input type="radio" name="tp" value="${k}"${k === v ? " checked" : ""}>${l}</label>`).join("")
+    + `<div style="color:var(--ink-faint);font-size:.78rem;margin-top:.4rem">Clic sur le titre pour le dérouler.</div>`
+    + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
+  box.querySelectorAll("input[name=tp]").forEach(i => i.addEventListener("change", ()=>{
+    v = i.value; TAPIS.setStyle(v);
+    history.replaceState(null, "", location.pathname + location.search.replace(/([?&]tapis)(=[^&]*)?/, "$1=" + v));
+    if(window.Tapis && Tapis.redessiner) Tapis.redessiner();
+    if(typeof updateWatermark === "function" && watermarkEl) updateWatermark(true);
+  }));
+  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "tapis=" + v;
+  box.querySelector("[data-c]").addEventListener("click", async e=>{
+    try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
+    setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
+  });
+})();
 // ---- banc 11.21 (essai.html?demo&clavier) : petit journal à l'écran (touchers, dblclick, curseur), pour le téléphone
 if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
   const box = document.createElement("pre");
@@ -15314,8 +15527,13 @@ const Signets = (()=>{
     document.removeEventListener("keydown", onKey, true);
   }
   // fait glisser la page jusqu'à la case, l'entrouvre si elle est fermée (sans la punaiser) et la cerne un instant à sa couleur
+  // 11.36 : tapis posé : il s'enroule d'abord, puis la page glisse jusqu'à la liste
   function go(id){
     close();
+    if(window.Tapis && Tapis.pose()){ Tapis.enrouler().then(()=> aller(id)); return; }
+    aller(id);
+  }
+  function aller(id){
     const card = document.getElementById("cat-" + id);
     if(!card) return;
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
