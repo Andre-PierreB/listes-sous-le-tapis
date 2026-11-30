@@ -13572,99 +13572,11 @@ const TAPIS = (()=>{
     return s;
   }
 
-  // Graphique : laine tuftée, carreaux d'un jeu de formes simples (quarts de cercle, demi-lunes, disques, triangles,
-  // filets), bordure à damier fin. Peu de couleurs, celles de l'appli, en sourdine.
+  // Graphique (tapis d'architecte) : laine tuftée, composition sobre (arcs, aplats, filets), peu de couleurs
   function archi(VW, VH, dark, pxW, pxH){
-    const c = dark ? { field:"#2B3236", sand:"#323A3D", sauge:"#435347", slate:"#4B626B", mauve:"#564D6E", ocre:"#6E5F43", ink:"#8E8A80", fringe:"#3A4247" }
-                   : { field:"#F2EFE8", sand:"#E7E0D2", sauge:"#C2CFBD", slate:"#8FA4AC", mauve:"#B5A9CB", ocre:"#DDC690", ink:"#5B676C", fringe:"#E2DDD2" };
-    const id = "tpg", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}</defs>`;
-    s += fringes(X0, Y0, W, H, c.fringe, 4) + `<g filter="url(#${id}-w)">`;
-    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
-    // bordure : filet, damier fin, filet
-    const B = 16;
-    s += `<rect x="${X0 + 3}" y="${Y0 + 3}" width="${W - 6}" height="${H - 6}" fill="none" stroke="${c.ink}" stroke-width="1.6"/>`;
-    for(let x = X0 + 8, i = 0; x < X0 + W - 12; x += 6, i++){ if(i % 2) continue; s += `<rect x="${x}" y="${Y0 + 7}" width="6" height="5" fill="${c.ink}"/><rect x="${x}" y="${Y0 + H - 12}" width="6" height="5" fill="${c.ink}"/>`; }
-    for(let y = Y0 + 14, i = 0; y < Y0 + H - 18; y += 6, i++){ if(i % 2) continue; s += `<rect x="${X0 + 7}" y="${y}" width="5" height="6" fill="${c.ink}"/><rect x="${X0 + W - 12}" y="${y}" width="5" height="6" fill="${c.ink}"/>`; }
-    s += `<rect x="${X0 + B - 1}" y="${Y0 + B - 1}" width="${W - 2*B + 2}" height="${H - 2*B + 2}" fill="none" stroke="${c.ink}" stroke-width="1.2"/>`;
-    // champ : grille de carreaux
-    const fx = X0 + B + 4, fw = W - 2*(B + 4), cols = VW >= 560 ? 5 : 4, cs = fw/cols;
-    const rows = Math.max(1, Math.round((H - 2*(B + 4))/cs)), csy = (H - 2*(B + 4))/rows, fy = Y0 + B + 4;
-    const bgs = [c.field, c.field, c.field, c.sand, c.sand, c.sauge, c.slate], fgs = [c.slate, c.ocre, c.mauve, c.sauge, c.slate, c.ink, c.sand];
-    let clips = "";
-    for(let r = 0; r < rows; r++) for(let q = 0; q < cols; q++){
-      const x = fx + q*cs, y = fy + r*csy, w = cs, h = csy, cx = x + w/2, cy = y + h/2, R = Math.min(w, h);
-      const seed = r*17.3 + q*5.9 + 3, bg = bgs[Math.floor(rnd(seed)*bgs.length)];
-      let fg = fgs[Math.floor(rnd(seed + 1)*fgs.length)]; if(fg === bg) fg = c.ink;
-      const kind = Math.floor(rnd(seed + 2)*8), rot = Math.floor(rnd(seed + 3)*4)*90;
-      clips += `<clipPath id="${id}-c${r}-${q}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w + .4)}" height="${f1(h + .4)}"/></clipPath>`;
-      s += `<g clip-path="url(#${id}-c${r}-${q})"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w + .4)}" height="${f1(h + .4)}" fill="${bg}"/>`;
-      s += `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(w)/100} ${f1(h)/100}) rotate(${rot})">`;
-      // formes dessinées dans un carré de 100 centré
-      if(kind === 0) s += `<path d="M-50 -50H50A100 100 0 0 1 -50 50Z" fill="${fg}"/>`;                                   // quart de cercle
-      else if(kind === 1) s += `<path d="M-50 -50A50 50 0 0 0 50 -50Z" fill="${fg}"/><path d="M-50 50A50 50 0 0 1 50 50Z" fill="${fg}" opacity=".55"/>`;   // demi-lunes
-      else if(kind === 2) s += `<circle r="30" fill="${fg}"/><circle r="12" fill="${bg}"/>`;                           // anneau
-      else if(kind === 3) s += `<path d="M-50 -50H50V50Z" fill="${fg}"/>`;                                              // triangle
-      else if(kind === 4) for(let m = 0; m < 5; m++) s += `<rect x="-50" y="${-42 + m*19}" width="100" height="6" fill="${fg}"/>`;   // filets
-      else if(kind === 5) s += `<path d="M-50 50V0A50 50 0 0 1 50 0V50Z" fill="${fg}"/><circle cy="0" r="14" fill="${bg}"/>`;   // arche
-      else if(kind === 6) s += `<circle cx="-50" cy="-50" r="50" fill="${fg}"/><circle cx="50" cy="50" r="50" fill="${fg}"/>`;   // deux quarts opposés
-      else s += `<circle r="9" fill="${fg}"/>`;                                                                         // point
-      s += `</g></g>`;
-    }
-    // joints très fins entre les carreaux
-    let grid = "";
-    for(let q = 1; q < cols; q++) grid += `<path d="M${f1(fx + q*cs)} ${f1(fy)}V${f1(fy + rows*csy)}"/>`;
-    for(let r = 1; r < rows; r++) grid += `<path d="M${f1(fx)} ${f1(fy + r*csy)}H${f1(fx + fw)}"/>`;
-    s += `<g stroke="${c.field}" stroke-width="1.2" opacity=".7">${grid}</g>`;
-    s += `</g></svg>`;
-    s = s.replace("</defs>", clips + "</defs>");
-    return s;
-  }
-  // ---- banc : premières versions (30/11, 15 h), pour comparer ----
-  // Berbère (esprit Beni Ouarain) : laine écrue à poils longs, losanges tracés à la main en anthracite
-  function berbere1(VW, VH, dark, pxW, pxH){
-    const c = dark ? { field:"#2E3539", line:"#A49F93", soft:"#3A4247", fringe:"#3F474C" } : { field:"#EFEBE2", line:"#3E4447", soft:"#E2DDD2", fringe:"#E4E0D6" };
-    const id = "tpb1", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
-    const nCol = VW >= 560 ? 4 : 3, cw = W/nCol, ch = cw*1.55, k = ch/cw;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.25)}<clipPath id="${id}-f"><rect x="${X0 + 14}" y="${Y0 + 14}" width="${W - 28}" height="${H - 28}"/></clipPath></defs>`;
-    s += fringes(X0, Y0, W, H, c.fringe, 3.5) + `<g filter="url(#${id}-w)">`;
-    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
-    // nuages de laine (poils couchés dans des sens différents)
-    for(let i = 0; i < Math.round(W*H/2600); i++){ const x = X0 + rnd(i*2.3)*W, y = Y0 + rnd(i*5.1 + 2)*H; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(14 + rnd(i)*22)}" ry="${f1(6 + rnd(i + 1)*10)}" fill="${c.soft}" opacity=".28" transform="rotate(${f1(rnd(i + 4)*180)} ${f1(x)} ${f1(y)})"/>`; }
-    // bord : deux filets irréguliers
-    [6, 11].forEach((m, j)=>{ s += `<path d="${wobble(X0 + m, Y0 + m, X0 + W - m, Y0 + m, 50 + j, 1.2)} ${wobble(X0 + W - m, Y0 + m, X0 + W - m, Y0 + H - m, 60 + j, 1.2).replace("M", "L")} ${wobble(X0 + W - m, Y0 + H - m, X0 + m, Y0 + H - m, 70 + j, 1.2).replace("M", "L")} ${wobble(X0 + m, Y0 + H - m, X0 + m, Y0 + m, 80 + j, 1.2).replace("M", "L")}" fill="none" stroke="${c.line}" stroke-width="${j ? 1.6 : 2.6}" stroke-dasharray="${j ? "5 2.5" : "9 1.6"}" stroke-linejoin="round"/>`; });
-    // losanges : deux familles de diagonales, centrées sur la hauteur
-    const yc = Y0 + H/2, span = H/k + W;
-    s += `<g clip-path="url(#${id}-f)" fill="none" stroke="${c.line}" stroke-linecap="round" stroke-linejoin="round">`;
-    let n = 0;
-    for(let x0 = X0 + W/2 - cw*Math.ceil((span)/cw); x0 <= X0 + W/2 + span; x0 += cw){
-      [1, -1].forEach(sg=>{
-        // droite passant par (x0, yc) de pente sg*k
-        const xa = X0 - 20, xb = X0 + W + 20, ya = yc + sg*k*(xa - x0), yb = yc + sg*k*(xb - x0);
-        if(Math.max(ya, yb) < Y0 - 20 || Math.min(ya, yb) > Y0 + H + 20) return;
-        n++;
-        s += `<path d="${wobble(xa, ya, xb, yb, n*13.7, 2.2)}" stroke-width="${f1(4 + rnd(n)*1.6)}" stroke-dasharray="${f1(8 + rnd(n + 2)*5)} ${f1(1.2 + rnd(n + 3))}"/>`;
-      });
-    }
-    // un motif dans certains losanges : croix, petit losange, points
-    for(let i = -20; i <= 20; i++) for(let j = -40; j <= 40; j++){
-      if((i + j) % 2 === 0) continue;   // centres des losanges (l'autre parité : les croisements)
-      const x = X0 + W/2 + i*cw/2, y = yc + j*ch/2;
-      if(x < X0 + 20 || x > X0 + W - 20 || y < Y0 + 24 || y > Y0 + H - 24) continue;
-      const r = rnd(i*31.7 + j*7.3);
-      if(r < .3) s += `<path d="${wobble(x - cw*.14, y - ch*.14, x + cw*.14, y + ch*.14, i*5 + j, 1)} ${wobble(x + cw*.14, y - ch*.14, x - cw*.14, y + ch*.14, i*7 + j, 1)}" stroke-width="3.2"/>`;
-      else if(r < .5) s += `<path d="M${f1(x)} ${f1(y - ch*.13)}L${f1(x + cw*.1)} ${f1(y)}L${f1(x)} ${f1(y + ch*.13)}L${f1(x - cw*.1)} ${f1(y)}Z" stroke-width="2.6"/>`;
-      else if(r < .6) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="${c.line}" stroke="none"/>`;
-    }
-    s += `</g></g></svg>`;
-    return s;
-  }
-
-  // Tapis d'architecte : laine tuftée, composition sobre (arcs, aplats, filets), peu de couleurs
-  function archi1(VW, VH, dark, pxW, pxH){
     const c = dark ? { field:"#2A3135", slate:"#5D7781", sauge:"#4F6253", mauve:"#6C5E8A", ocre:"#8A7448", ink:"#B5AFA2" }
                    : { field:"#F0EDE6", slate:"#5E7680", sauge:"#AFC0AA", mauve:"#8A77A9", ocre:"#D1AF68", ink:"#3E4A50" };
-    const id = "tpa1", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    const id = "tpa", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
     let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}<clipPath id="${id}-f"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="3"/></clipPath></defs><g filter="url(#${id}-w)"><g clip-path="url(#${id}-f)">`;
     s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
     const seg = W*1.35, n = Math.max(1, Math.round(H/seg)), sh = H/n;
@@ -13687,24 +13599,26 @@ const TAPIS = (()=>{
   }
 
   const STYLES = { orient:null, berbere, archi };
-  if(ESSAI){ STYLES.berbere1 = berbere1; STYLES.archi1 = archi1; }   // banc seulement : premières versions
 
-  // banc 11.36 : texture de la laine, pour tous les tapis. « laine » = l'actuelle (bord irrégulier, nœuds, usure) ;
-  // « fine » = un grain très fin, sans flou ni bavure ; « nette » = aucun traitement (dessin vectoriel pur).
+  // banc 11.36 : texture, pour tous les tapis. « laine » = l'actuelle (bord tremblé, flou, nœuds, marbrures d'usure :
+  // vu en petit, effet « .jpg ») ; « legere » = nœuds deux fois plus doux, bord à peine tremblé, ni flou ni marbrures ;
+  // « fine » = un grain très fin seulement.
+  const TEX = ["laine", "legere", "fine"];
   const TEX_KEY = "essai:sous-le-tapis-texture";
   function texture(){
     if(!ESSAI) return "laine";
-    const q = new URLSearchParams(location.search).get("tex"); if(q === "fine" || q === "nette" || q === "laine") return q;
-    try{ const v = localStorage.getItem(TEX_KEY); if(v === "fine" || v === "nette") return v; }catch(e){}
-    return "laine";
+    const q = new URLSearchParams(location.search).get("tex"); if(TEX.includes(q)) return q;
+    try{ const v = localStorage.getItem(TEX_KEY); if(TEX.includes(v)) return v; }catch(e){}
+    return "legere";
   }
-  function setTexture(v){ try{ if(v === "laine") localStorage.removeItem(TEX_KEY); else localStorage.setItem(TEX_KEY, v); }catch(e){} }
+  function setTexture(v){ try{ localStorage.setItem(TEX_KEY, v); }catch(e){} }
+  const grain = (slope, icpt) => `<feFuncR type="linear" slope="${slope}" intercept="${icpt}"/><feFuncG type="linear" slope="${slope}" intercept="${icpt}"/><feFuncB type="linear" slope="${slope}" intercept="${icpt}"/>`;
   function applyTexture(svg){
     const t = texture();
     if(t === "laine") return svg;
-    return svg.replace(/<filter id="(tp[a-z0-9]*-w(?:ool)?)"[\s\S]*?<\/filter>/, (m, fid)=> t === "nette"
-      ? `<filter id="${fid}"><feOffset/></filter>`
-      : `<filter id="${fid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="r"><feFuncR type="linear" slope="0.1" intercept="0.95"/><feFuncG type="linear" slope="0.1" intercept="0.95"/><feFuncB type="linear" slope="0.1" intercept="0.95"/></feComponentTransfer><feBlend in="SourceGraphic" in2="r" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter>`);
+    return svg.replace(/<filter id="(tp[a-z0-9]*-w(?:ool)?)"[\s\S]*?<\/filter>/, (m, fid)=> t === "legere"
+      ? `<filter id="${fid}" x="-1%" y="-1%" width="102%" height="102%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="wob"/><feDisplacementMap in="SourceGraphic" in2="wob" scale="0.5" xChannelSelector="R" yChannelSelector="G" result="base"/><feTurbulence type="fractalNoise" baseFrequency="1.5 0.95" numOctaves="1" seed="3" result="kn"/><feColorMatrix in="kn" type="saturate" values="0" result="kng"/><feComponentTransfer in="kng" result="knr">${grain(0.14, 0.9)}</feComponentTransfer><feBlend in="base" in2="knr" mode="multiply" result="k"/><feComponentTransfer in="k" result="lift">${grain(1.05, 0.01)}</feComponentTransfer><feComposite in="lift" in2="base" operator="in"/></filter>`
+      : `<filter id="${fid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="r">${grain(0.1, 0.95)}</feComponentTransfer><feBlend in="SourceGraphic" in2="r" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter>`);
   }
 
   function build(VW, VH, dark, pxW, pxH){ return buildAs(style(), VW, VH, dark, pxW, pxH); }
@@ -15059,7 +14973,7 @@ const Sync = (()=>{
   }
   // 11.36 : fenêtre des réglages (roue crantée de la plume). Une rubrique par sujet : pour en ajouter une, une section
   // .st-sec de plus (titre en petites capitales, contenu dessous). Pour l'instant : le tapis (réglage de l'appareil).
-  const TAPIS_NOMS = { orient:"Original", berbere:"Berbère", archi:"Graphique", berbere1:"Berbère (1er)", archi1:"Graphique (1er)" };
+  const TAPIS_NOMS = { orient:"Original", berbere:"Berbère", archi:"Graphique" };
   function openSettings(anchor){
     closeRelancePop();
     const pop = document.createElement("div");
@@ -15070,7 +14984,7 @@ const Sync = (()=>{
     pop.innerHTML = `<div class="rp-title">Réglages</div>
       <div class="st-sec"><div class="st-head">Tapis</div>
         <div class="st-tapis" role="radiogroup" aria-label="Tapis">${TAPIS.styles.map(k => `<button type="button" role="radio" class="st-tp${k === cur ? " on" : ""}" aria-checked="${k === cur}" data-k="${k}"><span class="st-vig"></span><span class="st-nom">${TAPIS_NOMS[k] || k}</span></button>`).join("")}</div>
-      </div>${ESSAI ? `<div class="st-sec"><div class="st-head">Texture (banc)</div><div class="st-tex">${[["laine", "Laine"], ["fine", "Grain fin"], ["nette", "Nette"]].map(([k, l]) => `<button type="button" class="st-tx${k === TAPIS.texture() ? " on" : ""}" data-t="${k}">${l}</button>`).join("")}</div>
+      </div>${ESSAI ? `<div class="st-sec"><div class="st-head">Texture (banc)</div><div class="st-tex">${[["laine", "Laine"], ["legere", "Laine légère"], ["fine", "Grain fin"]].map(([k, l]) => `<button type="button" class="st-tx${k === TAPIS.texture() ? " on" : ""}" data-t="${k}">${l}</button>`).join("")}</div>
         <button type="button" class="st-link">Copier le lien des réglages</button></div>` : ""}`;
     // vignettes : chaque tapis en petit (dessiné à l'ouverture, une seule fois par thème)
     const dark = isDarkTheme(), urls = [];
