@@ -2409,6 +2409,9 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 :root.ap-a .item .item-controls{ background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
 :root.ap-b .item .item-controls{ background:color-mix(in srgb, var(--ink) 6%, var(--ctl-bg, var(--surface-2))); border-radius:8px; }
 :root.ap-c .item .item-controls > :not(:first-child){ background-image:linear-gradient(var(--line), var(--line)); background-size:1px 12px; background-position:left center; background-repeat:no-repeat; }
+:root.uf-rond .item .urgent-btn.active{ border-radius:999px; height:22px; width:22px; margin-inline:1px; }   /* banc : urgent actif, pastille ronde (actuel : carré arrondi 4 px) */
+:root.uf-nu .item .urgent-btn.active, :root:root.uf-nu .item .urgent-btn.active:not(.auto):hover{ background:transparent; }   /* banc : sans pastille, le triangle seul, mauve et rempli */
+:root.uf-nu .item .urgent-btn.active svg .tri{ fill:color-mix(in srgb, currentColor 32%, transparent); }
 :root.ap-voir .item .item-controls{ opacity:1; pointer-events:auto; }
 #waitingSection .item .item-controls{ --ctl-bg:color-mix(in srgb, var(--wait) 8%, var(--wait-soft)); }
 .courses-item .item-controls{ --ctl-bg:color-mix(in srgb, var(--paper-rule) 30%, var(--surface)); top:auto; bottom:0.15rem; }
@@ -15075,7 +15078,7 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
 // ---- banc 11.34 (essai.html?demo&appui=0|a|b|c[&voir]) : support graphique sous les petits boutons de ligne, avec interrupteur
 if(ESSAI && /[?&]appui\b/.test(location.search)) (()=>{
   const q = new URLSearchParams(location.search), html = document.documentElement;
-  let v = ["a", "b", "c"].includes(q.get("appui")) ? q.get("appui") : "0", voir = q.has("voir");
+  let v = ["a", "b", "c"].includes(q.get("appui")) ? q.get("appui") : "0", voir = q.has("voir"), uf = ["rond", "nu"].includes(q.get("urg")) ? q.get("urg") : "carre";
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:8000;width:17rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
   document.body.appendChild(box);
@@ -15084,12 +15087,16 @@ if(ESSAI && /[?&]appui\b/.test(location.search)) (()=>{
   box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Support des boutons</div>`
     + [["0", "Rien (actuel)"], ["a", "A · capsule blanche bordée"], ["b", "B · plateau teinté"], ["c", "C · filets entre les signes"]]
       .map(([k, l]) => `<label style="${row}"><input type="radio" name="ap" value="${k}"${k === v ? " checked" : ""}>${l}</label>`).join("")
+    + `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:.6rem 0 .3rem">Urgent allumé</div>`
+    + [["carre", "Carré arrondi (actuel)"], ["rond", "Rond"], ["nu", "Sans pastille, triangle rempli"]]
+      .map(([k, l]) => `<label style="${row}"><input type="radio" name="uf" value="${k}"${k === uf ? " checked" : ""}>${l}</label>`).join("")
     + `<label style="${row};margin-top:.5rem"><input type="checkbox" data-v${voir ? " checked" : ""}>Boutons visibles partout</label>`
     + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
-  const apply = ()=>{ ["a", "b", "c"].forEach(k => html.classList.toggle("ap-" + k, v === k)); html.classList.toggle("ap-voir", voir); };
+  const apply = ()=>{ ["a", "b", "c"].forEach(k => html.classList.toggle("ap-" + k, v === k)); ["rond", "nu"].forEach(k => html.classList.toggle("uf-" + k, uf === k)); html.classList.toggle("ap-voir", voir); };
   box.querySelectorAll("input[name=ap]").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
+  box.querySelectorAll("input[name=uf]").forEach(i => i.addEventListener("change", ()=>{ uf = i.value; apply(); }));
   box.querySelector("[data-v]").addEventListener("change", e=>{ voir = e.target.checked; apply(); });
-  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "appui=" + v + (voir ? "&voir" : "");
+  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "appui=" + v + (uf !== "carre" ? "&urg=" + uf : "") + (voir ? "&voir" : "");
   box.querySelector("[data-c]").addEventListener("click", async e=>{
     try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
     setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
