@@ -3151,6 +3151,23 @@ body.cloud #exportBtn, body.cloud #importBtn{ display:none; }
 .sp-backup{ display:flex; justify-content:center; align-items:center; gap:0.4rem; margin-top:0.7rem; padding-top:0.55rem; border-top:1px solid var(--line); font-size:0.74rem; color:var(--ink-faint); }
 .sp-backup button{ appearance:none; border:0; background:none; padding:0; font:inherit; color:var(--ink-soft); cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); }
 .sp-backup button:hover{ color:var(--accent); text-decoration-color:currentColor; }
+/* 11.36 : roue crantée des réglages, à droite de la ligne de la copie de secours ; fenêtre des réglages */
+.sp-backup{ position:relative; }
+.sp-backup .sp-gear{ position:absolute; right:-0.2rem; top:50%; translate:0 calc(-50% + 0.275rem); display:grid; place-items:center; width:26px; height:26px; text-decoration:none; color:var(--ink-faint); }
+.sp-backup .sp-gear svg{ transition:rotate .5s var(--pop-ease, ease); }
+.sp-backup .sp-gear:hover{ color:var(--accent); }
+.sp-backup .sp-gear:hover svg{ rotate:60deg; }
+.settings-pop .st-sec{ margin-top:0.55rem; }
+.settings-pop .st-sec + .st-sec{ margin-top:0.8rem; padding-top:0.7rem; border-top:1px solid var(--line); }
+.settings-pop .st-head{ font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.66rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:0.45rem; }
+.st-tapis{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; }
+.st-tp{ appearance:none; border:0; background:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:0.3rem; font:inherit; color:var(--ink-soft); }
+.st-vig{ display:block; width:100%; aspect-ratio:160/248; border-radius:6px; background:center/cover no-repeat; box-shadow:0 0 0 1px var(--line); transition:box-shadow .15s ease, translate .25s var(--pop-ease, ease); }
+.st-tp:hover .st-vig{ translate:0 -2px; box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--line)), 0 4px 10px -4px rgba(30,40,45,.25); }
+.st-tp.on .st-vig{ box-shadow:0 0 0 2px var(--accent); }
+.st-nom{ font-size:0.76rem; }
+.st-tp.on .st-nom{ color:var(--phrase); font-weight:600; }
+.st-tp:focus-visible{ outline:none; } .st-tp:focus-visible .st-vig{ box-shadow:0 0 0 2px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
 .sp-msg{ font-size:0.8rem; color:var(--urgent-ink); margin-top:0.45rem; }
 .sp-msg:empty{ display:none; }
 .sp-who{ font-size:0.9rem; font-weight:600; color:var(--ink); margin:-0.2rem 0 0.25rem; word-break:break-all; }
@@ -13454,17 +13471,15 @@ const TAPIS = (()=>{
   // 10.40 : pxW / pxH = taille en pixels où l'image sera dessinée. Safari
   // pixellise une image SVG à sa taille propre (width / height) avant de
   // l'agrandir : le tapis était flou sur téléphone. Le dessin (viewBox) ne change pas.
-  // ---- 11.36 (banc) : d'autres tapis, même gabarit (VW × VH, franges dans les 18 unités du haut et du bas) ----
-  // Choix au banc (essai.html?tapis=…, gardé sur l'appareil) ; l'appli publiée garde le tapis d'Orient.
-  const STYLE_KEY = "essai:sous-le-tapis-style";
+  // ---- 11.36 : choix du tapis (roue crantée de la plume) : Original (Orient), Berbère, Graphique. Réglage propre à
+  // l'appareil ; même gabarit pour tous (VW × VH, franges dans les 18 unités du haut et du bas).
+  const STYLE_KEY = (typeof DEMO !== "undefined" && DEMO ? "demo:" : ESSAI ? "essai:" : "") + "sous-le-tapis-tapis";
   function style(){
-    if(!ESSAI) return "orient";
-    const q = new URLSearchParams(location.search).get("tapis");
-    if(q && STYLES[q]) return q;
-    try{ const v = localStorage.getItem(STYLE_KEY); if(v && STYLES[v]) return v; }catch(e){}
+    if(ESSAI){ const q = new URLSearchParams(location.search).get("tapis"); if(q && q in STYLES) return q; }
+    try{ const v = localStorage.getItem(STYLE_KEY); if(v && v in STYLES) return v; }catch(e){}
     return "orient";
   }
-  function setStyle(v){ try{ localStorage.setItem(STYLE_KEY, v); }catch(e){} }
+  function setStyle(v){ try{ if(v === "orient") localStorage.removeItem(STYLE_KEY); else localStorage.setItem(STYLE_KEY, v); }catch(e){} }
   function head(VW, VH, pxW, pxH){ return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(pxW || VW)}" height="${Math.round(pxH || VH)}" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none">`; }
   // laine : bord irrégulier, nœuds (knot = 0 : tissage plat, fil horizontal), usure douce
   function woolFilter(id, dark, knot, flat){
@@ -13501,134 +13516,117 @@ const TAPIS = (()=>{
     return d;
   }
 
-  // Berbère (esprit Beni Ouarain) : laine écrue à poils longs, losanges tracés à la main en anthracite
+  // Berbère (esprit Beni Ouarain) : laine écrue à poils longs, losanges tracés à la main en brun-noir,
+  // extrémités en tissage plat, mèches de laine qui accrochent la lumière
   function berbere(VW, VH, dark, pxW, pxH){
-    const c = dark ? { field:"#2E3539", line:"#A49F93", soft:"#3A4247", fringe:"#3F474C" } : { field:"#EFEBE2", line:"#3E4447", soft:"#E2DDD2", fringe:"#E4E0D6" };
-    const id = "tpb", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    const c = dark ? { field:"#2F3639", line:"#8E897F", soft:"#262C2F", hi:"#3B4347", flat:"#353D41", fringe:"#3F474C" }
+                   : { field:"#EFEADF", line:"#3B3734", soft:"#DCD5C7", hi:"#F8F5EE", flat:"#E6E0D3", fringe:"#E4DED2" };
+    const id = "tpb", X0 = 0, Y0 = 18, W = VW, H = VH - 36, E = 16;   // E : extrémités tissées à plat
     const nCol = VW >= 560 ? 4 : 3, cw = W/nCol, ch = cw*1.55, k = ch/cw;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.25)}<clipPath id="${id}-f"><rect x="${X0 + 14}" y="${Y0 + 14}" width="${W - 28}" height="${H - 28}"/></clipPath></defs>`;
+    const fy = Y0 + E, fh = H - 2*E, yc = fy + fh/2;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.3)}<clipPath id="${id}-f"><rect x="${X0 + 13}" y="${fy + 5}" width="${W - 26}" height="${fh - 10}"/></clipPath></defs>`;
     s += fringes(X0, Y0, W, H, c.fringe, 3.5) + `<g filter="url(#${id}-w)">`;
     s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
-    // nuages de laine (poils couchés dans des sens différents)
-    for(let i = 0; i < Math.round(W*H/2600); i++){ const x = X0 + rnd(i*2.3)*W, y = Y0 + rnd(i*5.1 + 2)*H; s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(14 + rnd(i)*22)}" ry="${f1(6 + rnd(i + 1)*10)}" fill="${c.soft}" opacity=".28" transform="rotate(${f1(rnd(i + 4)*180)} ${f1(x)} ${f1(y)})"/>`; }
-    // bord : deux filets irréguliers
-    [6, 11].forEach((m, j)=>{ s += `<path d="${wobble(X0 + m, Y0 + m, X0 + W - m, Y0 + m, 50 + j, 1.2)} ${wobble(X0 + W - m, Y0 + m, X0 + W - m, Y0 + H - m, 60 + j, 1.2).replace("M", "L")} ${wobble(X0 + W - m, Y0 + H - m, X0 + m, Y0 + H - m, 70 + j, 1.2).replace("M", "L")} ${wobble(X0 + m, Y0 + H - m, X0 + m, Y0 + m, 80 + j, 1.2).replace("M", "L")}" fill="none" stroke="${c.line}" stroke-width="${j ? 1.6 : 2.6}" stroke-dasharray="${j ? "5 2.5" : "9 1.6"}" stroke-linejoin="round"/>`; });
-    // losanges : deux familles de diagonales, centrées sur la hauteur
-    const yc = Y0 + H/2, span = H/k + W;
+    // extrémités tissées à plat : bande serrée, deux filets et une petite dent
+    [Y0, Y0 + H - E].forEach((y, e)=>{
+      s += `<rect x="${X0}" y="${y}" width="${W}" height="${E}" fill="${c.flat}"/>`;
+      const a = e ? y + 4 : y + E - 6, b = e ? y + E - 6 : y + 4;
+      s += `<rect x="${X0}" y="${a}" width="${W}" height="2" fill="${c.line}" opacity=".85"/><rect x="${X0}" y="${b}" width="${W}" height="1.2" fill="${c.line}" opacity=".6"/>`;
+      for(let x = X0 + 6; x < X0 + W - 6; x += 10) s += `<path d="M${x} ${f1(y + E/2 + 1)}l2.5 -2.5 2.5 2.5 -2.5 2.5Z" fill="${c.line}" opacity=".7"/>`;
+    });
+    // mèches : ombres et reflets du poil, en tous sens
+    let tufts = "";
+    for(let i = 0; i < Math.round(W*fh/55); i++){
+      const x = X0 + rnd(i*2.31)*W, y = fy + rnd(i*5.13 + 2)*fh, a = rnd(i + 4)*Math.PI, L = 3 + rnd(i + 1)*5;
+      tufts += `<path d="M${f1(x)} ${f1(y)}q${f1(Math.cos(a)*L*.5 + 1)} ${f1(Math.sin(a)*L*.5 - 1)} ${f1(Math.cos(a)*L)} ${f1(Math.sin(a)*L)}" stroke="${i % 3 ? c.soft : c.hi}" stroke-width="1.3" fill="none" opacity="${i % 3 ? .55 : .8}"/>`;
+    }
+    s += `<g stroke-linecap="round">${tufts}</g>`;
+    // bords : un filet irrégulier de chaque côté
+    [X0 + 7, X0 + W - 7].forEach((x, j)=>{ s += `<path d="${wobble(x, fy + 4, x, fy + fh - 4, 40 + j*9, 1.4)}" fill="none" stroke="${c.line}" stroke-width="2.4" stroke-dasharray="7 1.6" stroke-linecap="round"/>`; });
+    // losanges : deux familles de diagonales tracées à la main, épaisseur inégale, nœuds visibles
     s += `<g clip-path="url(#${id}-f)" fill="none" stroke="${c.line}" stroke-linecap="round" stroke-linejoin="round">`;
-    let n = 0;
-    for(let x0 = X0 + W/2 - cw*Math.ceil((span)/cw); x0 <= X0 + W/2 + span; x0 += cw){
+    const span = fh/k + W; let n = 0;
+    for(let x0 = X0 + W/2 - cw*Math.ceil(span/cw); x0 <= X0 + W/2 + span; x0 += cw){
       [1, -1].forEach(sg=>{
-        // droite passant par (x0, yc) de pente sg*k
         const xa = X0 - 20, xb = X0 + W + 20, ya = yc + sg*k*(xa - x0), yb = yc + sg*k*(xb - x0);
-        if(Math.max(ya, yb) < Y0 - 20 || Math.min(ya, yb) > Y0 + H + 20) return;
+        if(Math.max(ya, yb) < fy - 20 || Math.min(ya, yb) > fy + fh + 20) return;
         n++;
-        s += `<path d="${wobble(xa, ya, xb, yb, n*13.7, 2.2)}" stroke-width="${f1(4 + rnd(n)*1.6)}" stroke-dasharray="${f1(8 + rnd(n + 2)*5)} ${f1(1.2 + rnd(n + 3))}"/>`;
+        s += `<path d="${wobble(xa, ya, xb, yb, n*13.7, 2.4)}" stroke-width="${f1(4.2 + rnd(n)*1.8)}" stroke-dasharray="${f1(8 + rnd(n + 2)*5)} ${f1(1.2 + rnd(n + 3))}"/>`;
+        if(rnd(n*3.3) < .35) s += `<path d="${wobble(xa + 7*sg, ya, xb + 7*sg, yb, n*7.1, 1.6)}" stroke-width="1.6" stroke-dasharray="4 2.2" opacity=".8"/>`;   // filet doublé, ici et là
       });
     }
-    // un motif dans certains losanges : croix, petit losange, points
-    for(let i = -20; i <= 20; i++) for(let j = -40; j <= 40; j++){
-      if((i + j) % 2 === 0) continue;   // centres des losanges (l'autre parité : les croisements)
+    // dans les losanges : losange concentrique, croix, chevrons, points ; aux croisements, parfois quatre points
+    for(let i = -24; i <= 24; i++) for(let j = -48; j <= 48; j++){
       const x = X0 + W/2 + i*cw/2, y = yc + j*ch/2;
-      if(x < X0 + 20 || x > X0 + W - 20 || y < Y0 + 24 || y > Y0 + H - 24) continue;
-      const r = rnd(i*31.7 + j*7.3);
-      if(r < .3) s += `<path d="${wobble(x - cw*.14, y - ch*.14, x + cw*.14, y + ch*.14, i*5 + j, 1)} ${wobble(x + cw*.14, y - ch*.14, x - cw*.14, y + ch*.14, i*7 + j, 1)}" stroke-width="3.2"/>`;
-      else if(r < .5) s += `<path d="M${f1(x)} ${f1(y - ch*.13)}L${f1(x + cw*.1)} ${f1(y)}L${f1(x)} ${f1(y + ch*.13)}L${f1(x - cw*.1)} ${f1(y)}Z" stroke-width="2.6"/>`;
-      else if(r < .6) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="${c.line}" stroke="none"/>`;
+      if(x < X0 + 18 || x > X0 + W - 18 || y < fy + 16 || y > fy + fh - 16) continue;
+      const r = rnd(i*31.7 + j*7.3 + 5);
+      if((i + j) % 2 === 0){   // croisement
+        if(r < .3) [[0, -7], [7, 0], [0, 7], [-7, 0]].forEach(([dx, dy])=>{ s += `<circle cx="${f1(x + dx)}" cy="${f1(y + dy)}" r="1.7" fill="${c.line}" stroke="none"/>`; });
+        continue;
+      }
+      const a = cw*.5, b = ch*.5;
+      if(r < .28) s += `<path d="${wobble(x, y - b*.62, x + a*.62, y, i*5 + j, .8)}L${f1(x)} ${f1(y + b*.62)}L${f1(x - a*.62)} ${f1(y)}Z" stroke-width="1.8" stroke-dasharray="5 1.8"/>`
+                    + `<path d="M${f1(x)} ${f1(y - b*.2)}L${f1(x + a*.2)} ${f1(y)}L${f1(x)} ${f1(y + b*.2)}L${f1(x - a*.2)} ${f1(y)}Z" fill="${c.line}" stroke="none" opacity=".9"/>`;
+      else if(r < .48) s += `<path d="${wobble(x - a*.28, y - b*.28, x + a*.28, y + b*.28, i*5 + j, 1)} ${wobble(x + a*.28, y - b*.28, x - a*.28, y + b*.28, i*7 + j, 1)}" stroke-width="3"/>`;
+      else if(r < .62) for(let m = -1; m <= 1; m++) s += `<path d="M${f1(x - a*.22)} ${f1(y + m*9 + 4)}L${f1(x)} ${f1(y + m*9 - 3)}L${f1(x + a*.22)} ${f1(y + m*9 + 4)}" stroke-width="2.2"/>`;
+      else if(r < .72) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.8" fill="${c.line}" stroke="none"/>`;
     }
     s += `</g></g></svg>`;
     return s;
   }
 
-  // Kilim : tissage plat, losanges en escalier et dents, aux couleurs de l'appli (ardoise, sauge, mauve, ocre)
-  function kilim(VW, VH, dark, pxW, pxH){
-    const c = dark ? { ground:"#2C3337", slate:"#7F98A1", sauge:"#64796A", mauve:"#7C6A9B", ocre:"#94794A", ink:"#BDB7AA", fringe:"#3A4247" }
-                   : { ground:"#ECE6DA", slate:"#58717B", sauge:"#9DB29B", mauve:"#7B669C", ocre:"#C8A25E", ink:"#3F4A50", fringe:"#DDD7CB" };
-    const id = "tpk", X0 = 0, Y0 = 18, W = VW, H = VH - 36, st = 4;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 0.9, true)}</defs>`;
-    s += fringes(X0, Y0, W, H, c.fringe, 4) + `<g filter="url(#${id}-w)" shape-rendering="crispEdges">`;
-    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.ground}"/>`;
-    const stair = (cx, cy, n, col)=>{ let g = ""; for(let k = 0; k < n; k++){ const w = (n - k)*2*st; g += `<rect x="${cx - w/2}" y="${cy - (k + 1)*st}" width="${w}" height="${st}" fill="${col}"/><rect x="${cx - w/2}" y="${cy + k*st}" width="${w}" height="${st}" fill="${col}"/>`; } return g; };
-    const teeth = (y, col, up)=>{ let g = ""; for(let x = X0 + 18; x < X0 + W - 18; x += st*4){ for(let k = 0; k < 2; k++) g += `<rect x="${x + k*st}" y="${up ? y - (k + 1)*st : y + k*st}" width="${st*(4 - 2*k)}" height="${st}" fill="${col}"/>`; } return g; };
-    // lisières : bande ardoise avec petits crans
-    s += `<rect x="${X0}" y="${Y0}" width="10" height="${H}" fill="${c.slate}"/><rect x="${X0 + W - 10}" y="${Y0}" width="10" height="${H}" fill="${c.slate}"/>`;
-    for(let y = Y0 + 4; y < Y0 + H - 4; y += st*3) s += `<rect x="${X0 + 10}" y="${y}" width="${st}" height="${st}" fill="${c.slate}"/><rect x="${X0 + W - 10 - st}" y="${y}" width="${st}" height="${st}" fill="${c.slate}"/>`;
-    // extrémités : rayures
-    const ends = [[0, 3, c.ink], [6, 8, c.ocre], [17, 3, c.ink]];
-    ends.forEach(([o, h, col])=>{ s += `<rect x="${X0}" y="${Y0 + o}" width="${W}" height="${h}" fill="${col}"/><rect x="${X0}" y="${Y0 + H - o - h}" width="${W}" height="${h}" fill="${col}"/>`; });
-    // champ : rangées de losanges, séparées par des dents
-    const top = Y0 + 34, bot = Y0 + H - 34, n = VW >= 560 ? 5 : 3, cell = (W - 36)/n, rowH = cell*1.15;
-    const rows = Math.max(1, Math.floor((bot - top)/rowH)), y0 = top + ((bot - top) - rows*rowH)/2;
-    const cols = [c.mauve, c.slate, c.ocre, c.sauge];
-    for(let r = 0; r < rows; r++){
-      const cy = y0 + rowH*(r + .5), a = cols[r % 4], b = cols[(r + 2) % 4];
-      if(r) s += teeth(y0 + rowH*r + 1, c.ink, false);
-      for(let i = 0; i < n; i++){
-        const cx = X0 + 18 + cell*(i + .5), big = Math.max(4, Math.floor(cell/(2*st)) - 1);
-        s += stair(cx, cy, big, (i + r) % 2 ? a : b) + stair(cx, cy, Math.max(2, big - 2), c.ground) + stair(cx, cy, Math.max(2, big - 4), (i + r) % 2 ? b : a) + stair(cx, cy, 2, c.ink);
-      }
-      if(r) s += `<rect x="${X0 + 18}" y="${f1(y0 + rowH*r - 1)}" width="${W - 36}" height="2" fill="${c.ink}"/>`;
-    }
-    s += `</g></svg>`;
-    return s;
-  }
-
-  // Tapis d'architecte : laine tuftée, composition sobre (arcs, aplats, filets), peu de couleurs
+  // Graphique : laine tuftée, carreaux d'un jeu de formes simples (quarts de cercle, demi-lunes, disques, triangles,
+  // filets), bordure à damier fin. Peu de couleurs, celles de l'appli, en sourdine.
   function archi(VW, VH, dark, pxW, pxH){
-    const c = dark ? { field:"#2A3135", slate:"#5D7781", sauge:"#4F6253", mauve:"#6C5E8A", ocre:"#8A7448", ink:"#B5AFA2" }
-                   : { field:"#F0EDE6", slate:"#5E7680", sauge:"#AFC0AA", mauve:"#8A77A9", ocre:"#D1AF68", ink:"#3E4A50" };
-    const id = "tpa", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}<clipPath id="${id}-f"><rect x="${X0}" y="${Y0}" width="${W}" height="${H}" rx="3"/></clipPath></defs><g filter="url(#${id}-w)"><g clip-path="url(#${id}-f)">`;
+    const c = dark ? { field:"#2B3236", sand:"#323A3D", sauge:"#435347", slate:"#4B626B", mauve:"#564D6E", ocre:"#6E5F43", ink:"#8E8A80", fringe:"#3A4247" }
+                   : { field:"#F2EFE8", sand:"#E7E0D2", sauge:"#C2CFBD", slate:"#8FA4AC", mauve:"#B5A9CB", ocre:"#DDC690", ink:"#5B676C", fringe:"#E2DDD2" };
+    const id = "tpg", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
+    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1)}</defs>`;
+    s += fringes(X0, Y0, W, H, c.fringe, 4) + `<g filter="url(#${id}-w)">`;
     s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${c.field}"/>`;
-    const seg = W*1.35, n = Math.max(1, Math.round(H/seg)), sh = H/n;
-    for(let i = 0; i < n; i++){
-      const y = Y0 + i*sh, flip = i % 2, X = v => flip ? X0 + W - v : X0 + v, sx = flip ? -1 : 1;
-      // grand arc sauge depuis le bord
-      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18)}A${f1(W*.46)} ${f1(W*.46)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92)}Z" fill="${c.sauge}"/>`;
-      s += `<path d="M${f1(X(0))} ${f1(y + sh*.18 - 14)}A${f1(W*.46 + 14)} ${f1(W*.46 + 14)} 0 0 ${flip ? 0 : 1} ${f1(X(0))} ${f1(y + sh*.18 + W*.92 + 14)}" fill="none" stroke="${c.ink}" stroke-width="2"/>`;
-      // aplat ardoise
-      s += `<rect x="${f1(flip ? X0 + W*.12 : X0 + W*.58)}" y="${f1(y + sh*.46)}" width="${f1(W*.3)}" height="${f1(sh*.34)}" fill="${c.slate}"/>`;
-      // filets
-      for(let k = 0; k < 5; k++){ const yy = y + sh*.12 + k*7; s += `<rect x="${f1(flip ? X0 + W*.1 : X0 + W*.62)}" y="${f1(yy)}" width="${f1(W*.28)}" height="2" fill="${c.ink}"/>`; }
-      // trait mauve et pastille ocre
-      s += `<rect x="${f1(X(W*.52) - 1.5)}" y="${f1(y + sh*.05)}" width="3" height="${f1(sh*.62)}" fill="${c.mauve}"/>`;
-      s += `<circle cx="${f1(X(W*.78))}" cy="${f1(y + sh*.88)}" r="${f1(W*.055)}" fill="${c.ocre}"/>`;
-      s += `<path d="M${f1(X(W*.08))} ${f1(y + sh*.95)}H${f1(X(W*.45))}" stroke="${c.ink}" stroke-width="2"/>`;
+    // bordure : filet, damier fin, filet
+    const B = 16;
+    s += `<rect x="${X0 + 3}" y="${Y0 + 3}" width="${W - 6}" height="${H - 6}" fill="none" stroke="${c.ink}" stroke-width="1.6"/>`;
+    for(let x = X0 + 8, i = 0; x < X0 + W - 12; x += 6, i++){ if(i % 2) continue; s += `<rect x="${x}" y="${Y0 + 7}" width="6" height="5" fill="${c.ink}"/><rect x="${x}" y="${Y0 + H - 12}" width="6" height="5" fill="${c.ink}"/>`; }
+    for(let y = Y0 + 14, i = 0; y < Y0 + H - 18; y += 6, i++){ if(i % 2) continue; s += `<rect x="${X0 + 7}" y="${y}" width="5" height="6" fill="${c.ink}"/><rect x="${X0 + W - 12}" y="${y}" width="5" height="6" fill="${c.ink}"/>`; }
+    s += `<rect x="${X0 + B - 1}" y="${Y0 + B - 1}" width="${W - 2*B + 2}" height="${H - 2*B + 2}" fill="none" stroke="${c.ink}" stroke-width="1.2"/>`;
+    // champ : grille de carreaux
+    const fx = X0 + B + 4, fw = W - 2*(B + 4), cols = VW >= 560 ? 5 : 4, cs = fw/cols;
+    const rows = Math.max(1, Math.round((H - 2*(B + 4))/cs)), csy = (H - 2*(B + 4))/rows, fy = Y0 + B + 4;
+    const bgs = [c.field, c.field, c.field, c.sand, c.sand, c.sauge, c.slate], fgs = [c.slate, c.ocre, c.mauve, c.sauge, c.slate, c.ink, c.sand];
+    let clips = "";
+    for(let r = 0; r < rows; r++) for(let q = 0; q < cols; q++){
+      const x = fx + q*cs, y = fy + r*csy, w = cs, h = csy, cx = x + w/2, cy = y + h/2, R = Math.min(w, h);
+      const seed = r*17.3 + q*5.9 + 3, bg = bgs[Math.floor(rnd(seed)*bgs.length)];
+      let fg = fgs[Math.floor(rnd(seed + 1)*fgs.length)]; if(fg === bg) fg = c.ink;
+      const kind = Math.floor(rnd(seed + 2)*8), rot = Math.floor(rnd(seed + 3)*4)*90;
+      clips += `<clipPath id="${id}-c${r}-${q}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w + .4)}" height="${f1(h + .4)}"/></clipPath>`;
+      s += `<g clip-path="url(#${id}-c${r}-${q})"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w + .4)}" height="${f1(h + .4)}" fill="${bg}"/>`;
+      s += `<g transform="translate(${f1(cx)} ${f1(cy)}) scale(${f1(w)/100} ${f1(h)/100}) rotate(${rot})">`;
+      // formes dessinées dans un carré de 100 centré
+      if(kind === 0) s += `<path d="M-50 -50H50A100 100 0 0 1 -50 50Z" fill="${fg}"/>`;                                   // quart de cercle
+      else if(kind === 1) s += `<path d="M-50 -50A50 50 0 0 0 50 -50Z" fill="${fg}"/><path d="M-50 50A50 50 0 0 1 50 50Z" fill="${fg}" opacity=".55"/>`;   // demi-lunes
+      else if(kind === 2) s += `<circle r="30" fill="${fg}"/><circle r="12" fill="${bg}"/>`;                           // anneau
+      else if(kind === 3) s += `<path d="M-50 -50H50V50Z" fill="${fg}"/>`;                                              // triangle
+      else if(kind === 4) for(let m = 0; m < 5; m++) s += `<rect x="-50" y="${-42 + m*19}" width="100" height="6" fill="${fg}"/>`;   // filets
+      else if(kind === 5) s += `<path d="M-50 50V0A50 50 0 0 1 50 0V50Z" fill="${fg}"/><circle cy="0" r="14" fill="${bg}"/>`;   // arche
+      else if(kind === 6) s += `<circle cx="-50" cy="-50" r="50" fill="${fg}"/><circle cx="50" cy="50" r="50" fill="${fg}"/>`;   // deux quarts opposés
+      else s += `<circle r="9" fill="${fg}"/>`;                                                                         // point
+      s += `</g></g>`;
     }
-    s += `</g><rect x="${X0 + 9}" y="${Y0 + 9}" width="${W - 18}" height="${H - 18}" fill="none" stroke="${c.ink}" stroke-width="1.4" opacity=".55"/></g></svg>`;
-    return s;
-  }
-
-  // Rayures (esprit tapis de lirette) : tissage plat, bandes irrégulières aux tons doux, fils chinés
-  function rayures(VW, VH, dark, pxW, pxH){
-    const pal = dark ? ["#2E3539", "#3B474D", "#55666C", "#4C5B4E", "#5F5578", "#6E6046", "#262C30"]
-                     : ["#EDE8DE", "#D9DED9", "#8FA3AA", "#AFC0AA", "#9C8DBB", "#D3B677", "#4A5A61"];
-    const base = pal[0], id = "tpr", X0 = 0, Y0 = 18, W = VW, H = VH - 36;
-    let s = head(VW, VH, pxW, pxH) + `<defs>${woolFilter(id + "-w", dark, 1.1, true)}</defs>`;
-    s += fringes(X0, Y0, W, H, dark ? "#3A4247" : "#E0DBD0", 4) + `<g filter="url(#${id}-w)">`;
-    s += `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${base}"/>`;
-    // motif d'une moitié, reflété en bas (symétrie des tapis tissés)
-    const half = H/2; let y = 0, i = 0, bands = "";
-    while(y < half){
-      const r = rnd(i*3.7 + 1), h = r < .55 ? 3 + rnd(i)*5 : r < .85 ? 10 + rnd(i + 1)*18 : 28 + rnd(i + 2)*26;
-      const col = r < .4 ? pal[0] : pal[1 + Math.floor(rnd(i*5.3)*6)];
-      const hh = Math.min(h, half - y);
-      bands += `<rect x="${X0}" y="${f1(y)}" width="${W}" height="${f1(hh)}" fill="${col}"/>`;
-      // fils chinés : petits traits d'une teinte voisine
-      if(hh > 6) for(let k = 0; k < Math.round(W*hh/90); k++){ const xx = X0 + rnd(i*11 + k*1.3)*W, yy = y + rnd(i*13 + k*2.1)*hh; bands += `<rect x="${f1(xx)}" y="${f1(yy)}" width="${f1(4 + rnd(k)*10)}" height="1.2" fill="${pal[(i + k) % 7]}" opacity=".35"/>`; }
-      y += h; i++;
-    }
-    s += `<g transform="translate(0 ${Y0})">${bands}</g><g transform="translate(0 ${Y0 + H}) scale(1 -1)">${bands}</g>`;
+    // joints très fins entre les carreaux
+    let grid = "";
+    for(let q = 1; q < cols; q++) grid += `<path d="M${f1(fx + q*cs)} ${f1(fy)}V${f1(fy + rows*csy)}"/>`;
+    for(let r = 1; r < rows; r++) grid += `<path d="M${f1(fx)} ${f1(fy + r*csy)}H${f1(fx + fw)}"/>`;
+    s += `<g stroke="${c.field}" stroke-width="1.2" opacity=".7">${grid}</g>`;
     s += `</g></svg>`;
+    s = s.replace("</defs>", clips + "</defs>");
     return s;
   }
-  const STYLES = { orient:null, berbere, kilim, archi, rayures };
+  const STYLES = { orient:null, berbere, archi };
 
-  function build(VW, VH, dark, pxW, pxH){
-    const st = style();
-    if(STYLES[st]) return STYLES[st](VW, VH, dark, pxW, pxH);
-    return buildOrient(VW, VH, dark, pxW, pxH);
-  }
+  function build(VW, VH, dark, pxW, pxH){ return buildAs(style(), VW, VH, dark, pxW, pxH); }
+  function buildAs(st, VW, VH, dark, pxW, pxH){ return STYLES[st] ? STYLES[st](VW, VH, dark, pxW, pxH) : buildOrient(VW, VH, dark, pxW, pxH); }
   function buildOrient(VW, VH, dark, pxW, pxH){
     C = dark ? DARK : LIGHT;
     // 10.40 : en sombre, ni lustre (dégradé clair → foncé) ni marbrures
@@ -13741,7 +13739,7 @@ const TAPIS = (()=>{
     s+=`</g></svg>`;
     return s;
   }
-  return { build, style, setStyle, styles: Object.keys(STYLES) };
+  return { build, buildAs, style, setStyle, styles: Object.keys(STYLES) };
 })();
 
 // ---------- tapis : déroulé / enroulé au clic sur le titre (5.22) ----------
@@ -14969,9 +14967,42 @@ const Sync = (()=>{
     bk.className = "sp-backup";
     const canExport = hasAnyList();
     bk.innerHTML = (canExport ? `<button type="button" class="sp-export">Copie de secours</button><span aria-hidden="true">·</span>` : "") + `<button type="button" class="sp-import">Restaurer</button>`;
+    // 11.36 : roue crantée, à droite sur la même ligne : les réglages (le tapis, d'autres choses plus tard)
+    bk.insertAdjacentHTML("beforeend", `<button type="button" class="sp-gear" aria-label="Réglages" data-tip="Réglages"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>`);
+    bk.querySelector(".sp-gear").addEventListener("click", e=>{ e.stopPropagation(); openSettings(anchor); });
     if(canExport) bk.querySelector(".sp-export").addEventListener("click", e=>{ e.stopPropagation(); closeRelancePop(); document.getElementById("exportBtn").click(); });
     bk.querySelector(".sp-import").addEventListener("click", e=>{ e.stopPropagation(); closeRelancePop(); document.getElementById("importFile").click(); });
     pop.appendChild(bk);
+    openPopAt(pop, anchor);
+  }
+  // 11.36 : fenêtre des réglages (roue crantée de la plume). Une rubrique par sujet : pour en ajouter une, une section
+  // .st-sec de plus (titre en petites capitales, contenu dessous). Pour l'instant : le tapis (réglage de l'appareil).
+  const TAPIS_NOMS = { orient:"Original", berbere:"Berbère", archi:"Graphique" };
+  function openSettings(anchor){
+    closeRelancePop();
+    const pop = document.createElement("div");
+    pop.className = "relance-pop sync-pop settings-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Réglages");
+    const cur = TAPIS.style();
+    pop.innerHTML = `<div class="rp-title">Réglages</div>
+      <div class="st-sec"><div class="st-head">Tapis</div>
+        <div class="st-tapis" role="radiogroup" aria-label="Tapis">${TAPIS.styles.map(k => `<button type="button" role="radio" class="st-tp${k === cur ? " on" : ""}" aria-checked="${k === cur}" data-k="${k}"><span class="st-vig"></span><span class="st-nom">${TAPIS_NOMS[k] || k}</span></button>`).join("")}</div>
+      </div>`;
+    // vignettes : chaque tapis en petit (dessiné à l'ouverture, une seule fois par thème)
+    const dark = isDarkTheme(), urls = [];
+    pop.querySelectorAll(".st-tp").forEach(b=>{
+      const url = URL.createObjectURL(new Blob([TAPIS.buildAs(b.dataset.k, 400, 620, dark, 160, 248)], { type:"image/svg+xml" }));
+      urls.push(url); b.querySelector(".st-vig").style.backgroundImage = `url("${url}")`;
+      b.addEventListener("click", e=>{
+        e.stopPropagation();
+        TAPIS.setStyle(b.dataset.k);
+        pop.querySelectorAll(".st-tp").forEach(x=>{ const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+        if(window.Tapis && Tapis.redessiner) Tapis.redessiner();
+        if(typeof watermarkEl !== "undefined" && watermarkEl) updateWatermark(true);
+      });
+    });
+    setTimeout(()=> urls.forEach(u => URL.revokeObjectURL(u)), 4000);
     openPopAt(pop, anchor);
   }
   openLoginAt = open;
@@ -15260,32 +15291,6 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
     setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
   });
   apply();
-})();
-// ---- banc 11.36 (essai.html?demo&tapis=orient|berbere|kilim|archi|rayures) : choix du tapis, avec interrupteur
-if(ESSAI && /[?&]tapis\b/.test(location.search) && typeof TAPIS !== "undefined") (()=>{
-  const q = new URLSearchParams(location.search);
-  let v = TAPIS.style(); TAPIS.setStyle(v);
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;left:1rem;bottom:1rem;z-index:8000;width:16rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
-  document.body.appendChild(box);
-  ["click", "pointerdown"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
-  const row = "display:flex;gap:.4rem;align-items:center;margin:.25rem 0;cursor:pointer";
-  box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Tapis</div>`
-    + [["orient", "Orient (actuel)"], ["berbere", "Berbère, losanges à la main"], ["kilim", "Kilim, tissage plat"], ["archi", "Tapis d'architecte"], ["rayures", "Rayures, lirette"]]
-      .map(([k, l]) => `<label style="${row}"><input type="radio" name="tp" value="${k}"${k === v ? " checked" : ""}>${l}</label>`).join("")
-    + `<div style="color:var(--ink-faint);font-size:.78rem;margin-top:.4rem">Clic sur le titre pour le dérouler.</div>`
-    + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
-  box.querySelectorAll("input[name=tp]").forEach(i => i.addEventListener("change", ()=>{
-    v = i.value; TAPIS.setStyle(v);
-    history.replaceState(null, "", location.pathname + location.search.replace(/([?&]tapis)(=[^&]*)?/, "$1=" + v));
-    if(window.Tapis && Tapis.redessiner) Tapis.redessiner();
-    if(typeof updateWatermark === "function" && watermarkEl) updateWatermark(true);
-  }));
-  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "tapis=" + v;
-  box.querySelector("[data-c]").addEventListener("click", async e=>{
-    try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
-    setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
-  });
 })();
 // ---- banc 11.21 (essai.html?demo&clavier) : petit journal à l'écran (touchers, dblclick, curseur), pour le téléphone
 if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
