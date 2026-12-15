@@ -3,6 +3,11 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.37 : tâche urgente par sa date (J-2) : son triangle, dans sa liste comme dans la case urgente, est cliquable
+    (« Ne plus marquer urgent ») au lieu d'être inerte (11.3). Il retient l'échéance (noDueUrg) et le jour du clic
+    (noDueUrgOn) : plus urgente tant que l'échéance ne change pas, jusqu'au jour de l'échéance ; échéance du jour ou
+    dépassée : pour le jour du clic seulement. Changer la date efface le retrait (isDueUrgentEff remplace isDueUrgent
+    pour les tâches). Signalé : une tâche restait urgente après un report de la date à J+1 ou J+2.
   - 11.36 : signet touché tapis posé : le tapis s'enroule d'abord (window.Tapis.enrouler), puis la page glisse vers la
     liste. Roue crantée à droite de « Copie de secours · Restaurer » dans la plume → fenêtre « Réglages » (une rubrique
     par section .st-sec, pour en ajouter plus tard) : choix du tapis par vignettes, Original (Orient), Berbère (losanges
