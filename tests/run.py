@@ -85,6 +85,31 @@ async def t_urgent_date_retire(pg):
         overrides[k].due = todayISO(); saveOverrides(overrides); renderAll(); }""", [c])
     check(any("Payer eau" in t for t in await texts(pg, URGENT)), "changer la date devrait recalculer l'urgence")
 
+async def t_programme_demain(pg):
+    """11.37 : « Au programme de demain » : 2 tâches au plus, en tête de la case urgente le lendemain, gardées si pas faites."""
+    c = await new_list(pg, "Maison")
+    await add_tasks(pg, c, "Tondre", "Repeindre", "Ranger la cave", "Vider le grenier")
+    await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(200)
+    for q in ("tond", "repein"):
+        await pg.locator("#luckyLine .prog-input").fill(q); await pg.wait_for_timeout(100)
+        await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
+    check(await pg.locator("#luckyLine .prog-slot.filled").count() == 2, "les deux tâches ne sont pas au programme")
+    check(await pg.locator("#luckyLine .prog-input").count() == 0, "on peut en choisir plus de deux")
+    check(len(await texts(pg, URGENT)) == 0, "le programme de demain ne doit pas être urgent aujourd'hui")
+    lucky = await js(pg, "collectLuckyPicks().map(p=>p.text)")
+    check(not set(lucky) & {"Tondre", "Repeindre"}, "le trèfle propose une tâche au programme")
+    # lendemain
+    await js(pg, "() => { const r = todayISO; todayISO = () => addDaysISO(r(), 1); renderAll(); }")
+    u = await texts(pg, URGENT)
+    check(len(u) == 2 and "Tondre" in u[0] + u[1] and "Repeindre" in u[0] + u[1], "le programme n'arrive pas dans la case urgente")
+    check("item-urgent" in await pg.locator(f"#cat-{c} .item", has_text="Tondre").get_attribute("class"), "la tâche du programme n'est pas marquée urgente dans sa liste")
+    # surlendemain, pas faites : toujours là ; une retirée par son triangle
+    await js(pg, "() => { const r = todayISO; todayISO = () => addDaysISO(r(), 1); renderAll(); }")
+    check(len(await texts(pg, URGENT)) == 2, "une tâche du programme pas faite doit rester")
+    li = pg.locator(URGENT, has_text="Tondre")
+    await li.hover(); await li.locator(".urgent-actions .urgent-btn").click(force=True); await pg.wait_for_timeout(200)
+    check(len(await texts(pg, URGENT)) == 1, "le triangle ne retire pas la tâche du programme")
+
 async def t_urgent_triangle(pg):
     c = await new_list(pg, "Boulot")
     await add_tasks(pg, c, "Appeler le notaire")
