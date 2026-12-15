@@ -57,6 +57,34 @@ async def t_cocher_compte(pg):
     await pg.reload(); await pg.wait_for_timeout(800)
     check(await js(pg, "getWeekDoneCount()") == avant + 1, "la coche est perdue au rechargement")
 
+async def t_urgent_date_retire(pg):
+    """11.37 : le triangle d'une tâche urgente par sa date la sort de l'urgence, tant que la date ne change pas."""
+    c = await new_list(pg, "Factures")
+    await add_tasks(pg, c, "Payer eau", "Payer gaz")
+    await js(pg, """([id]) => { overrides = loadOverrides(); const d = addDaysISO(todayISO(), 1);
+        [0,1].forEach(i => { const k = itemKey(id, i); overrides[k] = Object.assign(overrides[k] || {}, { due: d }); });
+        saveOverrides(overrides); renderAll(); }""", [c])
+    check(len(await texts(pg, URGENT)) == 2, "les deux tâches à J+1 devraient être urgentes")
+    # depuis la liste
+    li = pg.locator(f"#cat-{c} .item", has_text="Payer eau")
+    await li.hover(); await li.locator(".urgent-btn").click(force=True); await pg.wait_for_timeout(300)
+    check(not any("Payer eau" in t for t in await texts(pg, URGENT)), "le triangle de la liste ne retire pas l'urgence")
+    check("item-urgent" not in await li.get_attribute("class"), "la tâche reste marquée urgente dans sa liste")
+    # depuis la case urgente
+    u = pg.locator(URGENT, has_text="Payer gaz")
+    await u.hover(); await u.locator(".urgent-actions .urgent-btn").click(force=True); await pg.wait_for_timeout(300)
+    check(len(await texts(pg, URGENT)) == 0, "le triangle de la case urgente ne retire pas l'urgence")
+    await pg.reload(); await pg.wait_for_timeout(800)
+    check(len(await texts(pg, URGENT)) == 0, "l'urgence revient au rechargement")
+    # le jour de l'échéance, elle redevient urgente
+    back = await js(pg, """([id]) => { const real = todayISO; todayISO = () => addDaysISO(real(), 1);
+        const r = collectUrgentItems().length; todayISO = real; return r; }""", [c])
+    check(back == 2, "le jour de l'échéance, les tâches devraient redevenir urgentes")
+    # une nouvelle date proche la rend de nouveau urgente
+    await js(pg, """([id]) => { overrides = loadOverrides(); const k = itemKey(id, 0);
+        overrides[k].due = todayISO(); saveOverrides(overrides); renderAll(); }""", [c])
+    check(any("Payer eau" in t for t in await texts(pg, URGENT)), "changer la date devrait recalculer l'urgence")
+
 async def t_urgent_triangle(pg):
     c = await new_list(pg, "Boulot")
     await add_tasks(pg, c, "Appeler le notaire")

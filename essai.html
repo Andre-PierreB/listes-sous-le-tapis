@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.36 -->
+<!-- Sous le tapis — version AUTONOME 11.37 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4134,7 +4134,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.36</span>
+    <span class="version-tag">v11.37</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -6639,7 +6639,8 @@ function getEffective(key, base){
     urgent: o.urgent !== undefined ? !!o.urgent : !!base.urgent,
     due,                       // échéance (masquée tant que la tâche est en cours)
     relance: waiting ? (relance || "") : "", // relance (n'existe qu'en cours)
-    relanced: !waiting ? (o.relanced || "") : "",   // 10.81 : revenue dans sa liste à sa date de relance (date)
+    relanced: !waiting ? (o.relanced || "") : "",   // 10.81
+    noDueUrg: o.noDueUrg || "", noDueUrgOn: o.noDueUrgOn || "",   // 11.37 : urgence par la date retirée à la main : revenue dans sa liste à sa date de relance (date)
     who: o.who !== undefined ? o.who : (base.who || ""),
     waiting,
     egg: o.egg !== undefined ? !!o.egg : !!base.egg,
@@ -6691,6 +6692,24 @@ function isDueUrgent(due){
   if(!due) return false;
   const {date} = splitDue(due);
   return date <= addDaysISO(todayISO(), DUE_URGENT_DAYS);
+}
+// 11.37 : « Ne plus marquer urgent » sur une tâche urgente par sa date. On
+// retient l'échéance telle quelle (noDueUrg) et le jour du clic (noDueUrgOn) :
+// la tâche n'est plus urgente tant que l'échéance ne change pas, jusqu'au jour
+// de l'échéance (non compris). Échéance du jour ou dépassée : pour le jour du
+// clic seulement. Changer la date annule tout (la nouvelle date décide).
+function isDueUrgentEff(eff){
+  if(!isDueUrgent(eff.due)) return false;
+  if(!eff.noDueUrg || eff.noDueUrg !== eff.due) return true;
+  const today = todayISO();
+  return !(splitDue(eff.due).date > today || eff.noDueUrgOn === today);
+}
+function snoozeDueUrgent(key, due){
+  overrides = loadOverrides();
+  overrides[key] = overrides[key] || {};
+  overrides[key].noDueUrg = due;
+  overrides[key].noDueUrgOn = todayISO();
+  saveOverrides(overrides);
 }
 
 // « Relance » (5.21) : une tâche en cours dont la date est arrivée (jour J
@@ -7583,7 +7602,7 @@ function collectUrgentItems(){
       if(eff.waiting && !relance) return;
       const shown = eff.waiting ? eff.relance : eff.due; // en cours : seule la relance compte
       const status = dueStatus(shown);
-      const dueUrgent = !eff.waiting && isDueUrgent(eff.due);
+      const dueUrgent = !eff.waiting && isDueUrgentEff(eff);
       if(relance || eff.urgent || dueUrgent){
         out.push({ key, catId: cat.id, catTitle: cat.title, text: eff.t, note: eff.note || "", due: shown, status, isRdv: isRdvTitle(eff.t), manual: !!eff.urgent, relance, relanced: eff.urgent ? eff.relanced : "" });
       }
@@ -8238,7 +8257,7 @@ function renderUrgentBannerNow(){
       <button type="button" class="urgent-check" aria-label="Marquer cette tâche comme faite"></button>
       <button type="button" class="urgent-jump"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${entry.note ? titleWithToggle(entry.text, noteToggleHtml(false)) : escapeAttr(entry.text)}<span class="urgent-jump-cat">${escapeAttr(entry.catTitle)}</span>${badge}${entry.note ? noteFoldHtml(entry.note, "urgent-note") : ""}</button>
       <span class="urgent-actions">
-        ${entry.manual ? `<button type="button" class="urgent-btn active" aria-label="Ne plus marquer urgent" data-tip="Ne plus marquer urgent">${triangleSvg(15)}</button>`
+        ${entry.manual || !entry.relance ? `<button type="button" class="urgent-btn active" aria-label="Ne plus marquer urgent" data-tip="Ne plus marquer urgent">${triangleSvg(15)}</button>`
           : `<span class="urgent-btn active auto" role="img" aria-label="Urgent à cause de la date" data-tip="Urgent à cause de la date">${triangleSvg(15)}</span>`}
         ${entry.relance
           ? `<button type="button" class="waiting-btn postpone-btn" aria-label="Reporter la relance" data-tip="Reporter la relance"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2.5h6"/></svg></button><button type="button" class="waiting-btn back-btn" aria-label="Sortir de « En cours »" data-tip="Sortir de « En cours »">${hookArrowSvg(15, true)}</button>`
@@ -8272,6 +8291,7 @@ function renderUrgentBannerNow(){
     const unUrgent = li.querySelector(".urgent-actions .urgent-btn");
     if(unUrgent) unUrgent.addEventListener("click", (e)=>{
       e.stopPropagation();
+      if(!entry.manual){ snoozeDueUrgent(entry.key, entry.due); currentProgressMsg = null; renderAll(); return; }   // 11.37 : urgente par sa date
       overrides = loadOverrides();
       overrides[entry.key] = overrides[entry.key] || {};
       overrides[entry.key].urgent = false;
@@ -8323,7 +8343,7 @@ function drawLuckyKeys(reroll, exclude){
       if(isDeleted(key) || state[key]) return;
       const eff = getEffective(key, base);
       if(eff.waiting || eff.urgent || eff.egg || isRdvTitle(eff.t)) return;
-      if(isDueUrgent(eff.due)) return;
+      if(isDueUrgentEff(eff)) return;
       const age = n > 1 ? i / (n - 1) : 0; // 0 = la plus ancienne de sa case
       const score = (hashStr(salt + "|" + key) / 4294967296) * (0.5 + age);
       pool.push({ key, score, skip: skip.has(key) });
@@ -8366,7 +8386,7 @@ function luckyStillEligible(key){
   const base = getEffectiveItems(cat)[parseInt(key.slice(sep + 1), 10)];
   if(!base) return false;
   const eff = getEffective(key, base);
-  return !(eff.waiting || eff.urgent || eff.egg || isRdvTitle(eff.t) || isDueUrgent(eff.due));
+  return !(eff.waiting || eff.urgent || eff.egg || isRdvTitle(eff.t) || isDueUrgentEff(eff));
 }
 function collectLuckyPicks(){
   const today = todayISO();
@@ -8922,6 +8942,7 @@ function buildItemLi(cat, idx, base, key, opts){
             overrides[key].relance = newDue;
             delete overrides[key].dueBeforeWaiting;
           }else{
+            if(newDue !== (eff.due || "")){ delete overrides[key].noDueUrg; delete overrides[key].noDueUrgOn; }   // 11.37 : nouvelle date, l'urgence se recalcule
             overrides[key].due = newDue;
           }
           overrides[key].who = newWho;
@@ -9107,7 +9128,7 @@ function buildItemLi(cat, idx, base, key, opts){
   // apparaître dans le bandeau urgent tout en haut (voir collectUrgentItems),
   // donc elle doit avoir le même style ici, dans sa case, pour rester cohérente.
   const dueStatusNow = (eff.due && !checked && !eff.waiting) ? dueStatus(eff.due) : null;
-  const isDueUrgentNow = !!dueStatusNow && isDueUrgent(eff.due);
+  const isDueUrgentNow = !!dueStatusNow && isDueUrgentEff(eff);
   // « En cours » : l'échéance ne rend plus urgent (on attend les autres) ;
   // seul un marquage manuel donne l'aspect urgent.
   const isUrgent = !eff.egg && (eff.urgent || (!eff.waiting && isDueUrgentNow));
@@ -9146,7 +9167,7 @@ function buildItemLi(cat, idx, base, key, opts){
     ${isEgg ? `<span class="egg-dot" title="En couvaison">${eggSvg(20)}</span>` : `<input type="checkbox" ${checked ? "checked" : ""} aria-label="${escapeAttr(eff.t)}">`}
     ${isNewHere ? newTagHtml(cat, base) : isEditedHere ? editTagHtml(cat, key) : ""}<span class="item-text">${checkerTag}${whoTag}${personTag}<span class="item-title">${eff.note ? titleWithToggle(eff.t, noteToggleHtml(true, isNoteOpen(key))) : escapeAttr(eff.t)}</span>${originTag}${dueBadgeHtml}${eff.note ? noteFoldHtml(eff.note, "note") : ""}</span>
     <span class="item-controls">
-      ${isEgg ? `<button type="button" class="hatch-btn" aria-label="Faire éclore" data-tip="Faire éclore"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="chick" cx="12" cy="8.2" r="3.6"/><path class="beak" d="M15.5 8.1l2 .7-2 .7"/><circle cx="13.1" cy="7.3" r=".55" fill="currentColor" stroke="none"/><path class="shell" d="M5.2 13.6c0 4.3 3 7.6 6.8 7.6s6.8-3.3 6.8-7.6l-2.3 1.5-2.2-1.7-2.3 1.7-2.3-1.7-2.2 1.7z"/></svg></button>` : isUrgent && !eff.urgent && !checked ? `<span class="urgent-btn active auto" role="img" aria-label="Urgent à cause de la date" data-tip="Urgent à cause de la date">${triangleSvg(15)}</span>` /* 11.3 : urgente par sa date : triangle allumé et inerte, comme dans la case urgente (avant : gris, « Marquer comme urgent ») */ : `<button type="button" class="urgent-btn${eff.urgent ? " active" : ""}" ${checked ? 'disabled tabindex="-1" aria-hidden="true"' : ""} aria-label="${eff.urgent ? "Ne plus marquer urgent" : "Marquer comme urgent"}" data-tip="${eff.urgent ? "Ne plus marquer urgent" : "Marquer comme urgent"}">${triangleSvg(15)}</button>`}
+      ${isEgg ? `<button type="button" class="hatch-btn" aria-label="Faire éclore" data-tip="Faire éclore"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="chick" cx="12" cy="8.2" r="3.6"/><path class="beak" d="M15.5 8.1l2 .7-2 .7"/><circle cx="13.1" cy="7.3" r=".55" fill="currentColor" stroke="none"/><path class="shell" d="M5.2 13.6c0 4.3 3 7.6 6.8 7.6s6.8-3.3 6.8-7.6l-2.3 1.5-2.2-1.7-2.3 1.7-2.3-1.7-2.2 1.7z"/></svg></button>` : isUrgent && !eff.urgent && !checked ? `<button type="button" class="urgent-btn active" aria-label="Ne plus marquer urgent" data-tip="Ne plus marquer urgent">${triangleSvg(15)}</button>` /* 11.3 : urgente par sa date : triangle allumé ; 11.37 : cliquable, retire l'urgence due à la date (snoozeDueUrgent) */ : `<button type="button" class="urgent-btn${eff.urgent ? " active" : ""}" ${checked ? 'disabled tabindex="-1" aria-hidden="true"' : ""} aria-label="${eff.urgent ? "Ne plus marquer urgent" : "Marquer comme urgent"}" data-tip="${eff.urgent ? "Ne plus marquer urgent" : "Marquer comme urgent"}">${triangleSvg(15)}</button>`}
       <button type="button" class="waiting-btn${eff.waiting ? " active" : ""}" ${checked ? 'disabled tabindex="-1" aria-hidden="true"' : ""} aria-label="${waitingBtnTitle}" data-tip="${waitingBtnTitle}">${waitingBtnIcon}</button>
       ${!canRemove ? `<span class="delete-spacer" aria-hidden="true"></span>` : checked
         ? `<button type="button" class="delete-btn" aria-label="Mettre à la corbeille des tâches accomplies" data-tip="Mettre à la corbeille"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`
@@ -9192,6 +9213,12 @@ function buildItemLi(cat, idx, base, key, opts){
   const urgentBtnEl = li.querySelector(".urgent-btn:not(.auto)");
   if(urgentBtnEl) urgentBtnEl.addEventListener("click",(e)=>{
     e.stopPropagation();
+    if(!eff.urgent && isUrgent){   // 11.37 : urgente par sa date seulement
+      snoozeDueUrgent(key, eff.due);
+      actionToast("urgentOff");
+      renderAll();
+      return;
+    }
     overrides = loadOverrides(); // toujours repartir d'une copie fraîche, voir le commentaire sur la case à cocher
     overrides[key] = overrides[key] || {};
     const nowUrgent = !eff.urgent;
