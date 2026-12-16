@@ -3,6 +3,18 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.38 : « Au programme de demain », dans la bande du trèfle (à gauche de « Une petite en passant ? » sur ordi,
+    au-dessus au téléphone ; picto soleil levant, même blanc picto/titre que le trèfle). Un clic l'ouvre en douceur
+    (progGlide, courbe du trèfle) : deux emplacements de base (PROG_BASE), + sous la dernière carte pour en ajouter
+    (jusqu'à 6). Champ « Choisir une tâche urgente… » : propositions tirées de la case urgente seulement. Cartes
+    comme la tâche retenue du trèfle, à la largeur d'une de ses propositions sur ordi (toute la largeur au
+    téléphone), case à cocher à gauche ; clic dans la carte = menu pour changer ou « Retirer du programme ».
+    Données : prog (jour visé) et progBy (qui) dans les overrides de la tâche ; le jour venu, en tête de la case
+    urgente (petit soleil), triangle allumé dans sa liste ; pas faite, elle reste ; triangle = retirer. Le trèfle
+    ne propose pas une tâche au programme. Bande visible pour le programme seul quand le trèfle n'a rien à proposer.
+    Trèfle : le « ou » garde sa place (masqué) après le choix, titres centrés, case à cocher posée à gauche sans
+    pousser le titre (écart mini case → titre = celui des listes). Entrée / espace dans le champ n'ouvrent plus le
+    trèfle fermé.
   - 11.37 : tâche urgente par sa date (J-2) : son triangle, dans sa liste comme dans la case urgente, est cliquable
     (« Ne plus marquer urgent ») au lieu d'être inerte (11.3). Il retient l'échéance (noDueUrg) et le jour du clic
     (noDueUrgOn) : plus urgente tant que l'échéance ne change pas, jusqu'au jour de l'échéance ; échéance du jour ou
