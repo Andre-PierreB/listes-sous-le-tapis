@@ -1158,19 +1158,22 @@ header{
 }
 .lucky-line > .prog-panel{ grid-column:1 / -1; grid-row:2; }
 .lucky-line > .lucky-opts{ grid-column:1 / -1; grid-row:3; }
+.lucky-line.prog-open > .lucky-head{ grid-column:1 / -1; grid-row:3; justify-self:end; }
+.lucky-line.prog-open > .lucky-opts{ grid-row:4; }
 .prog-head{
   appearance:none; border:none; background:transparent; cursor:pointer;
-  display:inline-flex; align-items:center; gap:0.55rem; padding:3px 6px; margin:-3px 0 0 -6px;
+  /* 11.38 : même blanc entre picto et titre que le trèfle (mesuré au pixel : 35 px de blanc des deux côtés) */
+  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 -6px;
   border-radius:8px; color:var(--phrase); line-height:1; justify-self:start;
   transition:background .15s ease;
 }
-.prog-ico{ line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
+.prog-ico{ margin-right:calc(0.9rem + 18px); line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
 .prog-lead{
   font-family:'Courier Prime', 'Courier New', Courier, monospace;
   font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
 }
 .prog-count{
-  font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;
+  margin-left:0.55rem; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;
   min-width:1.25rem; height:1.25rem; padding:0 0.3rem; border-radius:0.7rem; display:inline-flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--lucky-lemon) 35%, var(--surface)); color:var(--phrase);
 }
@@ -1183,33 +1186,34 @@ header{
 .lucky-line.closed:has(.prog-head:hover, .prog-panel:hover) .lucky-clover{ transform:none; }
 .prog-head:focus-visible{ outline:2px solid var(--lucky-lemon); outline-offset:1px; }
 .prog-head.open .prog-ico{ transform:translateY(-2px); }
-.prog-panel{ display:flex; flex-direction:column; gap:0.4rem; margin:0.75rem 0 0.2rem; cursor:default; }
-.lucky-line:not(.closed) > .prog-panel{ margin-bottom:0.75rem; }
-.prog-slot{ position:relative; display:flex; align-items:center; gap:0.6rem; min-height:2.1rem; }
-.prog-num{
-  flex:none; width:1.4rem; text-align:center; color:var(--phrase); opacity:0.7;
-  font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.8rem; font-weight:700;
-}
-.prog-slot.filled .prog-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
-.prog-cat{
-  flex:none; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.68rem; font-weight:700;
-  letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-faint);
-}
+.prog-panel{ display:flex; flex-direction:column; gap:0.55rem; margin:0.75rem 0 0.2rem; cursor:default; }
+.lucky-line.prog-open > .prog-panel{ margin-bottom:0.9rem; }
+/* 11.38 : chaque tâche du programme est une carte comme la tâche retenue du
+   trèfle, à la largeur d'une de ses propositions (même rangée : carte,
+   « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
+.prog-row{ display:flex; align-items:center; gap:0.9rem; }
+.prog-row > .lucky-or{ visibility:hidden; }
+.prog-fill{ flex:1 1 0; min-width:0; }
+.prog-card{ flex:1 1 0; min-width:0; position:relative; }
+.lucky-pick.prog-card{ cursor:default; padding-right:2rem; padding-left:2rem; }
+/* pas de « s'illumine par l'arrière » : la carte n'est pas un bouton (comme la tâche retenue une fois cochable) */
+.lucky-pick.prog-card:hover{ transform:none; border-color:var(--lucky-lemon) !important; box-shadow:0 0 0 1px var(--lucky-lemon); }
+.lucky-line.done .lucky-pick.prog-card{ color:var(--ink); }
+.prog-card .prog-del{ position:absolute; right:0.35rem; top:50%; transform:translateY(-50%); }
 .prog-del{
-  appearance:none; border:none; background:transparent; cursor:pointer; margin-left:auto;
-  color:var(--ink-faint); font-size:1.15rem; line-height:1; padding:2px 6px; border-radius:6px;
+  appearance:none; border:none; background:transparent; cursor:pointer;
+  color:var(--ink-faint); font-size:1.1rem; line-height:1; padding:2px 6px; border-radius:6px;
 }
 .prog-del:hover{ color:var(--ink); background:color-mix(in srgb, var(--lucky-lemon) 22%, var(--surface)); }
 .prog-input{
-  flex:1; min-width:0; max-width:24rem; font:inherit; font-size:0.95rem; color:var(--ink);
-  background:var(--surface); border:1px solid color-mix(in srgb, var(--lucky-lemon) 55%, var(--line, #ddd)); border-radius:8px;
-  padding:0.35rem 0.6rem;
+  width:100%; box-sizing:border-box; font-family:'Public Sans', system-ui, sans-serif; font-size:0.9rem; color:var(--ink);
+  background:var(--surface); border:1px dashed color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); border-radius:8px;
+  padding:0.5rem 0.9rem; text-align:center;
 }
-.prog-input:focus{ outline:none; border-color:var(--lucky-lemon); box-shadow:0 0 0 3px color-mix(in srgb, var(--lucky-lemon) 30%, transparent); }
-.prog-slot.wait{ opacity:0.45; }
-.prog-slot.wait::after{ content:""; flex:1; max-width:24rem; height:1.9rem; border:1px dashed color-mix(in srgb, var(--lucky-lemon) 70%, var(--ink-faint)); border-radius:8px; }
+.prog-input:focus{ outline:none; border-style:solid; border-color:var(--lucky-lemon); box-shadow:0 0 0 1px var(--lucky-lemon); text-align:left; }
+.prog-wait{ height:2.2rem; border:1px dashed color-mix(in srgb, var(--lucky-lemon) 70%, var(--ink-faint)); border-radius:8px; opacity:0.45; }
 .prog-sugg{
-  display:none; position:absolute; z-index:30; left:2rem; top:calc(100% + 4px); width:min(30rem, calc(100% - 2rem));
+  display:none; position:absolute; z-index:30; left:0; top:calc(100% + 4px); width:max(100%, min(30rem, 80vw));
   background:var(--surface); border-radius:10px; box-shadow:var(--shadow), 0 8px 24px -8px rgba(0,0,0,.25); padding:0.3rem;
 }
 .prog-sugg.on{ display:block; }
@@ -1218,7 +1222,7 @@ header{
   display:flex; align-items:baseline; gap:0.6rem; padding:0.45rem 0.6rem; border-radius:7px; font:inherit; color:var(--ink);
 }
 .prog-opt-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.prog-opt .prog-cat{ margin-left:auto; }
+.prog-opt .prog-cat{ margin-left:auto; white-space:nowrap; }
 .prog-opt:hover, .prog-opt.sel{ background:color-mix(in srgb, var(--lucky-lemon) 25%, var(--surface)); }
 .prog-none{ display:block; padding:0.45rem 0.6rem; color:var(--ink-faint); font-size:0.9rem; }
 /* dans la case urgente : petit soleil levant à côté de la liste */
@@ -1228,10 +1232,15 @@ header{
   .lucky-line > .prog-head{ grid-column:1; grid-row:1; margin-bottom:0.55rem; }
   .lucky-line > .lucky-head{ grid-column:1; grid-row:3; }
   .lucky-line > .prog-panel{ grid-column:1; grid-row:2; margin:0 0 0.8rem; }
+  .prog-row{ gap:0.5rem; }
+  /* au téléphone, la demi-largeur coupe les titres sur 4 lignes : pleine largeur */
+  .prog-row > .lucky-or, .prog-fill{ display:none; }
+  .lucky-pick.prog-card{ padding-left:0.7rem; justify-content:flex-start; }
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
-  .prog-lead{ font-size:0.8rem; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
+  .prog-ico{ margin-right:calc(0.9rem + 19.5px); }   /* même blanc que le trèfle, mesuré (38 px) */
   .prog-sugg{ left:0; width:100%; }
+  .lucky-pick.prog-card .lucky-pick-text{ text-align:left; }
 }
 
 /* ---------- listes ---------- */
@@ -6808,20 +6817,21 @@ function setProg(key, day){
   saveOverrides(overrides);
 }
 // les tâches de toutes les listes (hors mémos, chats, duels), pas faites
-function progEachTask(fn){
+function progEachTask(fn, withDone){
   getCategoryOrder().forEach(catIdx=>{
     const cat = DATA[catIdx];
     if(!cat || isCategoryDeleted(cat.id) || isSideList(cat.id)) return;
     getEffectiveItems(cat).forEach((base, i)=>{
       const key = itemKey(cat.id, i);
-      if(isDeleted(key) || state[key]) return;
+      if(isDeleted(key) || (state[key] && !withDone)) return;
       fn(key, cat, getEffective(key, base));
     });
   });
 }
 function progTomorrow(){
   const day = addDaysISO(todayISO(), 1), out = [];
-  progEachTask((key, cat, eff)=>{ if(progMine(eff) && eff.prog === day && !eff.waiting && !eff.egg) out.push({ key, cat, text: eff.t }); });
+  // les tâches déjà cochées restent affichées (barrées), comme dans le trèfle
+  progEachTask((key, cat, eff)=>{ if(progMine(eff) && eff.prog === day && !eff.waiting && !eff.egg) out.push({ key, cat, text: eff.t, done: !!state[key] }); }, true);
   return out;
 }
 function snoozeDueUrgent(key, due){
@@ -8457,37 +8467,37 @@ function progZoneHtml(){
     `<span class="prog-ico">${progSvg(18)}</span><span class="prog-lead">Au programme de demain</span>` +
     (n ? `<span class="prog-count">${n}</span>` : "") + `</button>`;
   if(!progOpen) return html;
+  const row = inner => `<div class="prog-row">${inner}<span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
   let slots = "";
   for(let i = 0; i < PROG_MAX; i++){
     const p = picks[i];
     if(p){
-      slots += `<div class="prog-slot filled" data-key="${escapeAttr(p.key)}"><span class="prog-num">${i + 1}</span>` +
-        `<span class="prog-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span>` +
-        `<button type="button" class="prog-del" aria-label="Retirer du programme" data-tip="Retirer du programme">&times;</button></div>`;
+      slots += row(`<div class="lucky-pick chosen prog-card${p.done ? " won" : ""}" data-key="${escapeAttr(p.key)}" title="${escapeAttr(p.cat.title)}">` +
+        `<input type="checkbox" class="lucky-check prog-check" aria-label="Cocher la tâche"${p.done ? " checked" : ""}>` +
+        `<span class="lucky-pick-text">${escapeAttr(p.text)}</span>` +
+        `<button type="button" class="prog-del" aria-label="Retirer du programme" data-tip="Retirer du programme">&times;</button></div>`);
     }else if(i === n){
-      slots += `<div class="prog-slot empty"><span class="prog-num">${i + 1}</span>` +
-        `<input type="text" class="prog-input" placeholder="Choisir une tâche…" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
-        `<div class="prog-sugg" role="listbox"></div></div>`;
+      slots += row(`<div class="prog-card prog-empty"><input type="text" class="prog-input" placeholder="Choisir une tâche urgente…" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
+        `<div class="prog-sugg" role="listbox"></div></div>`);
     }else{
-      slots += `<div class="prog-slot wait"><span class="prog-num">${i + 1}</span></div>`;
+      slots += row(`<div class="prog-card prog-wait"></div>`);
     }
   }
   return html + `<div class="prog-panel">${slots}</div>`;
 }
-// propositions : tâches dont le titre contient le texte tapé (sans accents) ;
-// champ vide : d'abord celles qui ont une échéance, la plus proche en tête
+// propositions : les tâches de la case urgente seulement (choix du 15/12 :
+// c'est là qu'on pioche), dans son ordre ; le texte tapé filtre (sans accents)
 function progSuggestions(q){
-  const day = addDaysISO(todayISO(), 1);
   const nq = coursesNorm(q);
   const out = [];
-  progEachTask((key, cat, eff)=>{
-    if(eff.waiting || eff.egg) return;
-    if(progMine(eff) && eff.prog === day) return;
-    if(nq && !coursesNorm(eff.t).includes(nq)) return;
-    out.push({ key, cat, text: eff.t, due: eff.due ? splitDue(eff.due).date : "" });
+  collectUrgentItems().forEach(e=>{
+    if(e.relance) return;                      // en attente d'un tiers
+    const o = overrides[e.key] || {};
+    if(progMine({ prog: o.prog || "", progBy: o.progBy || "" }) && o.prog > todayISO()) return;   // déjà au programme de demain
+    if(nq && !coursesNorm(e.text).includes(nq)) return;
+    out.push({ key: e.key, cat: { title: e.catTitle }, text: e.text });
   });
-  if(!nq) out.sort((a, b)=> (a.due ? 0 : 1) - (b.due ? 0 : 1) || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
-  return out.slice(0, 6);
+  return out.slice(0, 8);
 }
 function wireProg(el){
   const head = el.querySelector(".prog-head");
@@ -8503,9 +8513,13 @@ function wireProg(el){
   const panel = el.querySelector(".prog-panel");
   if(!panel) return;
   panel.addEventListener("click", e=> e.stopPropagation());
+  panel.querySelectorAll(".prog-check").forEach(c=>{
+    c.addEventListener("change", ()=>{ setDone(c.closest(".prog-card").dataset.key, c.checked); renderAll(); });
+    haptic.attach(c);
+  });
   panel.querySelectorAll(".prog-del").forEach(b=>{
     b.addEventListener("click", ()=>{
-      setProg(b.closest(".prog-slot").dataset.key, "");
+      setProg(b.closest(".prog-card").dataset.key, "");
       renderAll();
     });
   });
@@ -8525,7 +8539,7 @@ function wireProg(el){
     sel = -1;
     box.innerHTML = list.length
       ? list.map((p, i)=> `<button type="button" class="prog-opt" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`).join("")
-      : `<span class="prog-none">Aucune tâche trouvée</span>`;
+      : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche urgente trouvée" : "Aucune tâche urgente"}</span>`;
     box.classList.add("on");
     box.querySelectorAll(".prog-opt").forEach(b=>{
       b.addEventListener("mousedown", e=> e.preventDefault());   // le champ garde le curseur
@@ -8760,7 +8774,7 @@ function tickAlongReel(anim, strip, H){
 }
 function spinLuckyReels(el, mode){
   if(luckyReduceMotion()) return;
-  const picks = [...el.querySelectorAll(".lucky-pick")];
+  const picks = [...el.querySelectorAll(".lucky-opts .lucky-pick")];   // 11.38 : pas les cartes du programme
   const keys = picks.map(p => p.dataset.key);
   let fillers = luckyFillerTexts(keys);
   if(!fillers.length) fillers = ["…"];
@@ -8897,6 +8911,7 @@ function renderLuckyLine(){
         `<span class="lucky-pick-text">${escapeAttr(p.text)}</span></button>`;
     }).join("") +
     `</div>`;
+  el.classList.toggle("prog-open", progOpen);   // 11.38 : « Une petite en passant ? » glisse sous le programme
   wireProg(el);   // 11.37
   if(closed){
     el.querySelector(".lucky-opts").remove();
@@ -8949,7 +8964,7 @@ function renderLuckyLine(){
   const cloverBtn = el.querySelector(".lucky-clover-btn");
   if(cloverBtn) cloverBtn.addEventListener("click", (e)=>{ e.stopPropagation(); closeLucky(); });
   haptic.attach(cloverBtn);
-  const check = el.querySelector(".lucky-check");
+  const check = el.querySelector(".lucky-opts .lucky-check");
   if(check){
     check.addEventListener("change", (e)=>{
       e.stopPropagation();

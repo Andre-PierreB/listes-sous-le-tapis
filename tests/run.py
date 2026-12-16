@@ -89,13 +89,28 @@ async def t_programme_demain(pg):
     """11.37 : « Au programme de demain » : 2 tâches au plus, en tête de la case urgente le lendemain, gardées si pas faites."""
     c = await new_list(pg, "Maison")
     await add_tasks(pg, c, "Tondre", "Repeindre", "Ranger la cave", "Vider le grenier")
+    # le menu ne propose que les tâches urgentes (11.38)
+    await js(pg, """([id]) => { overrides = loadOverrides(); [0,1,2].forEach(i => { const k = itemKey(id, i);
+        overrides[k] = Object.assign(overrides[k] || {}, { urgent: true }); }); saveOverrides(overrides); renderAll(); }""", [c])
     await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(200)
+    await pg.locator("#luckyLine .prog-input").focus(); await pg.wait_for_timeout(150)
+    offre = await js(pg, "[...document.querySelectorAll('#luckyLine .prog-opt-text')].map(e=>e.textContent)")
+    check("Vider le grenier" not in offre and "Tondre" in offre, f"le menu devrait ne proposer que les urgentes : {offre}")
     for q in ("tond", "repein"):
         await pg.locator("#luckyLine .prog-input").fill(q); await pg.wait_for_timeout(100)
         await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
-    check(await pg.locator("#luckyLine .prog-slot.filled").count() == 2, "les deux tâches ne sont pas au programme")
+    check(await pg.locator("#luckyLine .prog-card[data-key]").count() == 2, "les deux tâches ne sont pas au programme")
+    lead = await js(pg, "(()=>{ const l=document.getElementById('luckyLine'); const p=l.querySelector('.prog-panel').getBoundingClientRect(); const h=l.querySelector('.lucky-head').getBoundingClientRect(); return h.top >= p.bottom - 1; })()")
+    check(lead, "« Une petite en passant ? » devrait glisser sous le programme ouvert")
     check(await pg.locator("#luckyLine .prog-input").count() == 0, "on peut en choisir plus de deux")
+    # retirées de l'urgent à la main : plus rien d'urgent aujourd'hui
+    await js(pg, """([id]) => { overrides = loadOverrides(); [0,1,2].forEach(i => { overrides[itemKey(id, i)].urgent = false; }); saveOverrides(overrides); renderAll(); }""", [c])
     check(len(await texts(pg, URGENT)) == 0, "le programme de demain ne doit pas être urgent aujourd'hui")
+    # cocher depuis le programme
+    await pg.locator("#luckyLine .prog-card", has_text="Repeindre").locator(".prog-check").check(); await pg.wait_for_timeout(250)
+    check(await js(pg, "([id]) => !!loadState()[itemKey(id,1)]", [c]), "la case du programme ne coche pas la tâche")
+    check("won" in await pg.locator("#luckyLine .prog-card", has_text="Repeindre").get_attribute("class"), "la tâche cochée devrait rester barrée dans le programme")
+    await pg.locator("#luckyLine .prog-card", has_text="Repeindre").locator(".prog-check").uncheck(); await pg.wait_for_timeout(250)
     lucky = await js(pg, "collectLuckyPicks().map(p=>p.text)")
     check(not set(lucky) & {"Tondre", "Repeindre"}, "le trèfle propose une tâche au programme")
     # lendemain
