@@ -163,6 +163,28 @@ async def t_urgent_manuel_date(pg):
     await pg.locator(f"#cat-{c} .edit-save").click(); await pg.wait_for_timeout(250)
     check(len(await texts(pg, URGENT)) == 1, "re-marquée à la main puis date changée, elle disparaît")
 
+async def t_programme_plus(pg):
+    """16/12 : deux emplacements de base ; le + sous la dernière carte en ajoute un, seulement quand tout est rempli."""
+    c = await new_list(pg, "Jardin")
+    await add_tasks(pg, c, "Tailler la haie", "Ratisser", "Semer", "Arroser")
+    await js(pg, """([id]) => { overrides = loadOverrides(); [0,1,2,3].forEach(i => { const k = itemKey(id, i);
+        overrides[k] = Object.assign(overrides[k] || {}, { urgent: true }); }); saveOverrides(overrides); renderAll(); }""", [c])
+    await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(600)
+    check(await pg.locator("#luckyLine .prog-more").count() == 0, "le + ne devrait pas apparaître tant qu'un emplacement est vide")
+    for q in ("taill", "ratis"):
+        await pg.locator("#luckyLine .prog-input").fill(q); await pg.wait_for_timeout(100)
+        await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
+    check(await pg.locator("#luckyLine .prog-input").count() == 0, "base de deux : pas de 3e champ d'office")
+    check(await pg.locator("#luckyLine .prog-more").count() == 1, "le + manque sous la dernière carte")
+    await pg.locator("#luckyLine .prog-more").click(); await pg.wait_for_timeout(600)
+    await pg.locator("#luckyLine .prog-input").fill("semer"); await pg.wait_for_timeout(100)
+    await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
+    check(await pg.locator("#luckyLine .prog-card[data-key]").count() == 3, "le + n'a pas permis une 3e tâche")
+    check(await pg.locator("#luckyLine .prog-more").count() == 1, "le + devrait revenir après la 3e")
+    r = await js(pg, """(() => { const cards = [...document.querySelectorAll('#luckyLine .prog-card[data-key]')]; const last = cards[cards.length-1].getBoundingClientRect();
+        const p = document.querySelector('#luckyLine .prog-more').getBoundingClientRect(); return [Math.round(last.right - p.right), Math.round(p.top - last.bottom)]; })()""")
+    check(abs(r[0]) <= 1 and 0 <= r[1] <= 12, f"le + n'est pas en bas à droite de la dernière carte : {r}")
+
 async def t_urgent_triangle(pg):
     c = await new_list(pg, "Boulot")
     await add_tasks(pg, c, "Appeler le notaire")

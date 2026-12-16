@@ -1128,7 +1128,7 @@ header{
 .lucky-check{flex:none; width:15px; height:15px; margin:0; accent-color:var(--wait); cursor:pointer;}
 /* 11.38 : titre toujours centré ; la case à cocher arrive à gauche, toujours au même endroit, sans
    pousser le titre (place réservée des deux côtés, dans toutes les cartes du trèfle et du programme) */
-.lucky-pick{ position:relative; padding-left:calc(0.9rem + 15px + 0.5rem); padding-right:calc(0.9rem + 15px + 0.5rem); }
+.lucky-pick{ position:relative; padding-left:calc(0.9rem + 15px + 13.4px); padding-right:calc(0.9rem + 15px + 13.4px); }   /* écart mini case → titre = celui des listes (13,4 px mesuré) */
 .lucky-pick > .lucky-check{ position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); }
 .lucky-line.can-reset{cursor:pointer;}
 .lucky-pick.dim{opacity:0.45; filter:grayscale(1);}
@@ -1147,8 +1147,8 @@ header{
 .lucky-pick.won .lucky-pick-text{text-decoration:line-through; text-decoration-thickness:1px;}
 @media (max-width:560px){
   .lucky-opts{gap:0.5rem;}
-  .lucky-pick{ white-space:normal; padding:0.45rem 0.6rem 0.45rem calc(0.6rem + 15px + 0.45rem); } /* sur deux lignes plutôt que coupées ; 11.38 : place de la case à gauche seulement (cartes étroites : « bibliothèque » ne tenait plus) */
-  .lucky-pick > .lucky-check{ left:0.6rem; }
+  .lucky-pick{ white-space:normal; padding:0.45rem 0.35rem 0.45rem calc(0.5rem + 15px + 14.7px); }   /* listes au téléphone : 14,7 px */ /* sur deux lignes plutôt que coupées ; 11.38 : place de la case à gauche seulement (cartes étroites : « bibliothèque » ne tenait plus) */
+  .lucky-pick > .lucky-check{ left:0.5rem; }
   .lucky-pick-text{ white-space:normal; }
 }
 
@@ -1198,7 +1198,14 @@ header{
    « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
 .prog-row{ display:flex; align-items:center; gap:0.9rem; }
 .prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
-.prog-fill{ flex:1 1 0; min-width:0; padding:0 calc(0.9rem + 15px + 0.5rem); border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
+.prog-more-row{ margin-top:-0.3rem; }
+.lucky-line.prog-only{ padding-bottom:0.7rem; }
+.lucky-line.prog-only:not(.prog-open) > .prog-panel{ display:none; }
+.lucky-line.prog-only.prog-open > .prog-panel{ margin-bottom:0.2rem; }
+.prog-more-wrap{ flex:1 1 0; min-width:0; display:flex; justify-content:flex-end; padding:0 calc(0.9rem + 15px + 13.4px); border:1px solid transparent; }   /* même marges qu'une carte : même largeur */
+.prog-more-wrap > .prog-more{ margin-right:calc(-0.9rem - 15px - 13.4px - 1px); }
+.prog-more{ width:22px; height:22px; border-radius:7px; font-size:0.95rem; border-color:color-mix(in srgb, var(--lucky-lemon) 70%, var(--line)); }
+.prog-fill{ flex:1 1 0; min-width:0; padding:0 calc(0.9rem + 15px + 13.4px); border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
 .prog-card{ flex:1 1 0; min-width:0; position:relative; }
 .lucky-pick.prog-card{ cursor:pointer; }
 /* titre = bouton qui rouvre le menu (changer de tâche) */
@@ -1241,6 +1248,9 @@ header{
   .prog-row{ gap:0.5rem; }
   /* téléphone : les tâches de demain sur toute la largeur (choix du 16/12) */
   .prog-row > .lucky-or, .prog-fill{ display:none; }
+  .prog-more{ width:30px; height:30px; border-radius:8px; font-size:1.1rem; }
+  .prog-more-wrap{ padding:0; border:0; }
+  .prog-more-wrap > .prog-more{ margin-right:0; }
 
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
@@ -6811,8 +6821,10 @@ function isDueUrgentEff(eff){
 // jour visé (prog) et qui l'a choisie (progBy : sur une liste partagée, le
 // programme reste celui de la personne). Ce jour-là, elle arrive en tête de
 // la case urgente ; pas faite, elle y reste les jours suivants.
-// PROG_MAX : nombre de tâches par jour (réglable plus tard dans les Réglages).
-const PROG_MAX = 2;
+// PROG_BASE : nombre d'emplacements de base (réglable plus tard dans les Réglages) ;
+// le petit + sous la dernière carte en ajoute un (16/12).
+const PROG_BASE = 2;
+const PROG_LIMIT = 6;   // garde-fou
 function progMine(eff){ return !!eff.prog && (!eff.progBy || eff.progBy === (myUid() || "")); }
 function isProgActive(eff){ return progMine(eff) && !eff.waiting && !eff.egg && eff.prog <= todayISO(); }
 function setProg(key, day){
@@ -8463,10 +8475,11 @@ function renderUrgentBannerNow(){
 // ---------- 11.37 : « Au programme de demain », dans la bande du trèfle ----------
 // À gauche de « Une petite en passant ? » (sur ordi, même ligne ; au téléphone,
 // une ligne au-dessus). Un clic déplie de quoi choisir les tâches de demain
-// (PROG_MAX), sous la tête ; le trèfle, lui, se déplie encore en dessous.
+// (PROG_BASE, + pour en ajouter), sous la tête ; le trèfle, lui, se déplie encore en dessous.
 let progOpen = false;      // propre à l'écran, pas gardé
 let progQuery = "";        // texte tapé dans le champ de choix
-let progSwap = null;       // 11.38 : tâche du programme qu'on est en train de remplacer (menu ouvert sur sa carte)
+let progSwap = null;
+let progMore = false;      // 16/12 : un emplacement de plus demandé par le +       // 11.38 : tâche du programme qu'on est en train de remplacer (menu ouvert sur sa carte)
 function progZoneHtml(){
   const picks = progTomorrow();
   const n = picks.length;
@@ -8476,7 +8489,9 @@ function progZoneHtml(){
   if(!progOpen) return html;
   const row = inner => `<div class="prog-row">${inner}<span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
   let slots = "";
-  for(let i = 0; i < PROG_MAX; i++){
+  let slotsN = Math.max(PROG_BASE, n);
+  if(progMore && n >= slotsN && n < PROG_LIMIT) slotsN = n + 1;
+  for(let i = 0; i < slotsN; i++){
     const p = picks[i];
     if(p && progSwap === p.key){
       slots += row(`<div class="prog-card prog-empty" data-key="${escapeAttr(p.key)}"><input type="text" class="prog-input" placeholder="${escapeAttr(p.text)}" aria-label="Remplacer « ${escapeAttr(p.text)} »" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
@@ -8492,6 +8507,9 @@ function progZoneHtml(){
       slots += row(`<div class="prog-card prog-wait"></div>`);
     }
   }
+  // le + : sous la dernière carte, à son bord droit, quand tout est rempli
+  if(n >= slotsN && n < PROG_LIMIT)
+    slots += `<div class="prog-row prog-more-row"><div class="prog-more-wrap"><button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button></div><span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
   return html + `<div class="prog-panel">${slots}</div>`;
 }
 // propositions : les tâches de la case urgente seulement (choix du 15/12 :
@@ -8513,6 +8531,21 @@ function progSuggestions(q){
 // du trèfle et ses propositions glissent à leur nouvelle place, les cartes
 // apparaissent (ou s'effacent) en fondu. Le rendu final est posé d'emblée ;
 // seules des animations le rattrapent (rien ne reste en style après coup).
+// 16/12 : pas de trèfle (moins de 3 tâches, ou tout est urgent) : la bande
+// reste pour le programme seul, tant qu'il y a de quoi le remplir
+function progOnly(el){
+  if(!progOpen && !progTomorrow().length && !progSuggestions("").length) return false;
+  el.hidden = false;
+  el.classList.remove("closed", "done", "can-reset", "pop-in");
+  el.classList.add("prog-only");
+  el.classList.toggle("prog-open", progOpen);
+  el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label");
+  el.onclick = null; el.onkeydown = null;
+  el.innerHTML = progZoneHtml();
+  wireProg(el);
+  luckyWasShown = false;
+  return true;
+}
 function progGlide(el, mutate){
   if(!el || el.hidden || luckyReduceMotion()){ mutate(); return; }
   const top0 = el.getBoundingClientRect().top;
@@ -8556,7 +8589,7 @@ function wireProg(el){
   head.addEventListener("click", (e)=>{
     e.stopPropagation();
     progOpen = !progOpen;
-    progQuery = ""; progSwap = null;
+    progQuery = ""; progSwap = null; progMore = false;
     progGlide(el, renderLuckyLine);
     if(progOpen){ const inp = el.querySelector(".prog-input"); if(inp && !window.matchMedia("(pointer: coarse)").matches) inp.focus({ preventScroll:true }); }
   });
@@ -8580,6 +8613,13 @@ function wireProg(el){
       if(i) i.focus({ preventScroll:true });
     });
   });
+  const more = panel.querySelector(".prog-more");
+  if(more) more.addEventListener("click", ()=>{
+    progMore = true; progQuery = "";
+    progGlide(el, renderLuckyLine);
+    const i = document.querySelector("#luckyLine .prog-input");
+    if(i) i.focus({ preventScroll:true });
+  });
   const inp = panel.querySelector(".prog-input");
   if(!inp) return;
   const box = panel.querySelector(".prog-sugg");
@@ -8588,7 +8628,7 @@ function wireProg(el){
   const choose = (key)=>{
     if(swapping) setProg(swapping, "");     // key vide : « Retirer du programme »
     if(key) setProg(key, addDaysISO(todayISO(), 1));
-    progQuery = ""; progSwap = null;
+    progQuery = ""; progSwap = null; progMore = false;
     renderAll();
     if(!swapping){
       const next = document.querySelector("#luckyLine .prog-input");
@@ -8923,10 +8963,12 @@ function renderLuckyLine(){
     if(saved && saved.date === todayISO() && !(saved.keys || []).some(k => state[k])){
       try{ Store.remove(LUCKY_KEY); }catch(e){} // tirage refait à la 3e tâche
     }
+    if(progOnly(el)) return;
     el.hidden = true; el.innerHTML = ""; luckyWasShown = false; return;
   }
   const picks = collectLuckyPicks();
-  if(!picks.length){ el.hidden = true; el.innerHTML = ""; luckyWasShown = false; return; }
+  if(!picks.length){ if(progOnly(el)) return; el.hidden = true; el.innerHTML = ""; luckyWasShown = false; return; }
+  el.classList.remove("prog-only");
   if(!luckyWasShown && luckyWasShown !== null){
     el.classList.remove("pop-in"); void el.offsetWidth; el.classList.add("pop-in");
   }
