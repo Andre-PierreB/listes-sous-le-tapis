@@ -110,6 +110,31 @@ async def t_programme_demain(pg):
     await li.hover(); await li.locator(".urgent-actions .urgent-btn").click(force=True); await pg.wait_for_timeout(200)
     check(len(await texts(pg, URGENT)) == 1, "le triangle ne retire pas la tâche du programme")
 
+async def t_urgent_manuel_date(pg):
+    """Une tâche marquée urgente à la main reste urgente quand on change sa date (formulaire), même lointaine ou effacée."""
+    c = await new_list(pg, "Bureau")
+    await add_tasks(pg, c, "Envoyer le devis")
+    li = pg.locator(f"#cat-{c} .item", has_text="Envoyer le devis")
+    await li.hover(); await li.locator(".urgent-btn").click(force=True); await pg.wait_for_timeout(200)
+    check(len(await texts(pg, URGENT)) == 1, "la tâche marquée à la main n'est pas urgente")
+    for delta in (1, 10, None):
+        await li.locator(".item-text").first.dblclick(); await pg.wait_for_timeout(250)
+        d = "" if delta is None else await js(pg, f"addDaysISO(todayISO(),{delta})")
+        await pg.locator(f"#cat-{c} .edit-due").fill(d)
+        await pg.locator(f"#cat-{c} .edit-save").click(); await pg.wait_for_timeout(250)
+        check(len(await texts(pg, URGENT)) == 1, f"marquée urgente, elle disparaît de la case urgente avec la date {d or 'effacée'}")
+    # urgente par sa date, retirée au triangle, puis marquée à la main, puis date changée : reste
+    await js(pg, """([id]) => { overrides = loadOverrides(); const k = itemKey(id, 0);
+        overrides[k].urgent = false; overrides[k].due = addDaysISO(todayISO(), 1); saveOverrides(overrides); renderAll(); }""", [c])
+    await li.hover(); await li.locator(".urgent-btn").click(force=True); await pg.wait_for_timeout(200)
+    check(len(await texts(pg, URGENT)) == 0, "le triangle ne retire pas l'urgence de la date")
+    await li.hover(); await li.locator(".urgent-btn").click(force=True); await pg.wait_for_timeout(200)
+    check(len(await texts(pg, URGENT)) == 1, "re-marquée à la main, elle n'est pas urgente")
+    await li.locator(".item-text").first.dblclick(); await pg.wait_for_timeout(250)
+    await pg.locator(f"#cat-{c} .edit-due").fill(await js(pg, "addDaysISO(todayISO(),8)"))
+    await pg.locator(f"#cat-{c} .edit-save").click(); await pg.wait_for_timeout(250)
+    check(len(await texts(pg, URGENT)) == 1, "re-marquée à la main puis date changée, elle disparaît")
+
 async def t_urgent_triangle(pg):
     c = await new_list(pg, "Boulot")
     await add_tasks(pg, c, "Appeler le notaire")
