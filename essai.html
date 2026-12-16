@@ -1196,13 +1196,13 @@ header{
 .prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
 .prog-fill{ flex:1 1 0; min-width:0; padding:0 0.9rem; border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
 .prog-card{ flex:1 1 0; min-width:0; position:relative; }
-.lucky-pick.prog-card{ cursor:default; }
+.lucky-pick.prog-card{ cursor:pointer; }
 /* titre = bouton qui rouvre le menu (changer de tâche) */
 .prog-swap{
   appearance:none; border:none; background:transparent; padding:0; margin:0; font:inherit; color:inherit;
   text-align:left; cursor:pointer; border-radius:4px;
 }
-.prog-swap:hover{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); text-underline-offset:3px; }
+.prog-card:hover .prog-swap{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); text-underline-offset:3px; }
 .prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
 /* pas de « s'illumine par l'arrière » : la carte n'est pas un bouton (comme la tâche retenue une fois cochable) */
 .lucky-pick.prog-card:hover{ transform:none; border-color:var(--lucky-lemon) !important; box-shadow:0 0 0 1px var(--lucky-lemon); }
@@ -8523,9 +8523,11 @@ function wireProg(el){
     haptic.attach(c);
   });
   // 11.38 : un clic sur le titre d'une tâche du programme rouvre le menu à sa place
-  panel.querySelectorAll(".prog-swap").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      progSwap = b.closest(".prog-card").dataset.key; progQuery = "";
+  // (16/12 : partout dans la carte, sauf la case à cocher)
+  panel.querySelectorAll(".lucky-pick.prog-card").forEach(card=>{
+    card.addEventListener("click", (e)=>{
+      if(e.target.closest(".prog-check")) return;
+      progSwap = card.dataset.key; progQuery = "";
       renderLuckyLine();
       const i = document.querySelector("#luckyLine .prog-input");
       if(i) i.focus({ preventScroll:true });

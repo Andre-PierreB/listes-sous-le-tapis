@@ -113,7 +113,7 @@ async def t_programme_demain(pg):
     await pg.locator("#luckyLine .prog-card", has_text="Repeindre").locator(".prog-check").uncheck(); await pg.wait_for_timeout(250)
     # changer une tâche d'un clic : le menu se rouvre sur la carte
     await js(pg, """([id]) => { overrides = loadOverrides(); overrides[itemKey(id, 2)].urgent = true; overrides[itemKey(id, 0)].urgent = true; saveOverrides(overrides); renderAll(); }""", [c])
-    await pg.locator("#luckyLine .prog-card", has_text="Tondre").locator(".prog-swap").click(); await pg.wait_for_timeout(250)
+    await pg.locator("#luckyLine .prog-card", has_text="Tondre").click(position={"x": 395, "y": 10}); await pg.wait_for_timeout(250)   # bord droit de la carte, hors du titre
     await pg.locator("#luckyLine .prog-input").fill("cave"); await pg.wait_for_timeout(150)
     await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     cartes = await js(pg, "[...document.querySelectorAll('#luckyLine .prog-card[data-key] .prog-swap')].map(e=>e.textContent)")
