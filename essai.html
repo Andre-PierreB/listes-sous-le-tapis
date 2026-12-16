@@ -1235,7 +1235,8 @@ header{
   .lucky-line > .lucky-head{ grid-column:1; grid-row:3; }
   .lucky-line > .prog-panel{ grid-column:1; grid-row:2; margin:0 0 0.8rem; }
   .prog-row{ gap:0.5rem; }
-  .prog-fill{ padding:0 0.6rem; }
+  /* téléphone : les tâches de demain sur toute la largeur (choix du 16/12) */
+  .prog-row > .lucky-or, .prog-fill{ display:none; }
 
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
