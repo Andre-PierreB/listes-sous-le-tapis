@@ -92,11 +92,15 @@ async def t_programme_demain(pg):
     # le menu ne propose que les tâches urgentes (11.38)
     await js(pg, """([id]) => { overrides = loadOverrides(); [0,1,2].forEach(i => { const k = itemKey(id, i);
         overrides[k] = Object.assign(overrides[k] || {}, { urgent: true }); }); saveOverrides(overrides); renderAll(); }""", [c])
-    await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(200)
+    await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(600)
+    check(not await js(pg, "!!(document.activeElement && document.activeElement.classList.contains('prog-input'))"), "le champ ne doit pas prendre le curseur à l'ouverture (11.39)")
+    check(not await js(pg, "document.querySelector('#luckyLine .prog-sugg.on') !== null"), "le menu ne doit pas s'ouvrir avec le programme (11.39)")
     await pg.locator("#luckyLine .prog-input").focus(); await pg.wait_for_timeout(150)
     offre = await js(pg, "[...document.querySelectorAll('#luckyLine .prog-opt-text')].map(e=>e.textContent)")
     check("Vider le grenier" not in offre and "Tondre" in offre, f"le menu devrait ne proposer que les urgentes : {offre}")
-    for q in ("tond", "repein"):
+    check(await pg.locator("#luckyLine .prog-input").count() == 1, "un seul champ de base (11.39)")
+    for i, q in enumerate(("tond", "repein")):
+        if i: await pg.locator("#luckyLine .prog-more").click(); await pg.wait_for_timeout(600)
         await pg.locator("#luckyLine .prog-input").fill(q); await pg.wait_for_timeout(100)
         await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
     check(await pg.locator("#luckyLine .prog-card[data-key]").count() == 2, "les deux tâches ne sont pas au programme")
@@ -121,6 +125,7 @@ async def t_programme_demain(pg):
     await pg.locator("#luckyLine .prog-card", has_text="Ranger la cave").locator(".prog-swap").click(); await pg.wait_for_timeout(250)
     await pg.locator("#luckyLine .prog-opt-remove").click(); await pg.wait_for_timeout(250)
     check(await pg.locator("#luckyLine .prog-card[data-key] .prog-swap").count() == 1, "« Retirer du programme » ne retire pas la tâche")
+    await pg.locator("#luckyLine .prog-more").click(); await pg.wait_for_timeout(600)
     await pg.locator("#luckyLine .prog-input").fill("tond"); await pg.wait_for_timeout(150)
     await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     await js(pg, """([id]) => { overrides = loadOverrides(); [0,2].forEach(i => { overrides[itemKey(id, i)].urgent = false; }); saveOverrides(overrides); renderAll(); }""", [c])
@@ -164,17 +169,22 @@ async def t_urgent_manuel_date(pg):
     check(len(await texts(pg, URGENT)) == 1, "re-marquée à la main puis date changée, elle disparaît")
 
 async def t_programme_plus(pg):
-    """16/12 : deux emplacements de base ; le + sous la dernière carte en ajoute un, seulement quand tout est rempli."""
+    """Un champ de base (11.39) ; le + sous la dernière carte en ajoute un, seulement quand tout est rempli."""
     c = await new_list(pg, "Jardin")
     await add_tasks(pg, c, "Tailler la haie", "Ratisser", "Semer", "Arroser")
     await js(pg, """([id]) => { overrides = loadOverrides(); [0,1,2,3].forEach(i => { const k = itemKey(id, i);
         overrides[k] = Object.assign(overrides[k] || {}, { urgent: true }); }); saveOverrides(overrides); renderAll(); }""", [c])
     await pg.locator("#luckyLine .prog-head").click(); await pg.wait_for_timeout(600)
     check(await pg.locator("#luckyLine .prog-more").count() == 0, "le + ne devrait pas apparaître tant qu'un emplacement est vide")
-    for q in ("taill", "ratis"):
-        await pg.locator("#luckyLine .prog-input").fill(q); await pg.wait_for_timeout(100)
-        await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
-    check(await pg.locator("#luckyLine .prog-input").count() == 0, "base de deux : pas de 3e champ d'office")
+    await pg.locator("#luckyLine .prog-input").fill("taill"); await pg.wait_for_timeout(100)
+    await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
+    check(await pg.locator("#luckyLine .prog-input").count() == 0, "un seul champ de base : pas de 2e champ d'office")
+    # le champ a la largeur d'une carte cochable
+    await pg.locator("#luckyLine .prog-more").click(); await pg.wait_for_timeout(600)
+    lw = await js(pg, "[document.querySelector('#luckyLine .prog-card[data-key]').getBoundingClientRect().width, document.querySelector('#luckyLine .prog-card.prog-empty').getBoundingClientRect().width]")
+    check(abs(lw[0] - lw[1]) < 0.5, f"le champ n'a pas la largeur d'une carte : {lw}")
+    await pg.locator("#luckyLine .prog-input").fill("ratis"); await pg.wait_for_timeout(100)
+    await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     check(await pg.locator("#luckyLine .prog-more").count() == 1, "le + manque sous la dernière carte")
     await pg.locator("#luckyLine .prog-more").click(); await pg.wait_for_timeout(600)
     await pg.locator("#luckyLine .prog-input").fill("semer"); await pg.wait_for_timeout(100)
@@ -184,6 +194,39 @@ async def t_programme_plus(pg):
     r = await js(pg, """(() => { const cards = [...document.querySelectorAll('#luckyLine .prog-card[data-key]')]; const last = cards[cards.length-1].getBoundingClientRect();
         const p = document.querySelector('#luckyLine .prog-more').getBoundingClientRect(); return [Math.round(last.right - p.right), Math.round(p.top - last.bottom)]; })()""")
     check(abs(r[0]) <= 1 and 0 <= r[1] <= 12, f"le + n'est pas en bas à droite de la dernière carte : {r}")
+
+async def t_programme_survol(pg):
+    """11.39 : le trèfle fermé ne réagit que sur sa tête ; un clic à côté du programme ne l'ouvre pas et n'annule pas son choix."""
+    c = await new_list(pg, "Bricolage")
+    await add_tasks(pg, c, "Poncer", "Visser", "Peindre", "Coller", "Scier")
+    await js(pg, """([id]) => { overrides = loadOverrides(); const k = itemKey(id, 0); overrides[k] = Object.assign(overrides[k] || {}, { urgent: true }); saveOverrides(overrides); renderAll(); }""", [c])
+    L = "#luckyLine"
+    halo = lambda: js(pg, "getComputedStyle(document.getElementById('luckyLine')).boxShadow")
+    await pg.mouse.move(5, 5); await pg.wait_for_timeout(300)
+    repos = await halo()
+    bb0 = await pg.locator(L).bounding_box()
+    await pg.locator(f"{L} .prog-head").hover(); await pg.wait_for_timeout(300)
+    check(await halo() == repos, "le halo du trèfle s'allume sur « Au programme de demain »")
+    # entre « Au programme de demain » et la tête du trèfle (ordi : même ligne)
+    ph = await pg.locator(f"{L} .prog-head").bounding_box(); lh = await pg.locator(f"{L} .lucky-head").bounding_box()
+    await pg.mouse.move(ph["x"] + ph["width"] + 40, ph["y"] + ph["height"] / 2); await pg.wait_for_timeout(300)
+    entre = await js(pg, "(()=>{ const e=document.elementFromPoint(%d,%d); return e && e.closest('.lucky-head') ? 'tete' : 'bande'; })()" % (ph["x"] + ph["width"] + 40, ph["y"] + ph["height"] / 2))
+    if entre == "bande":
+        check(await halo() == repos, "le halo du trèfle s'allume dans le blanc à côté du programme")
+    await pg.mouse.move(bb0["x"] + 30, bb0["y"] + bb0["height"] - 4); await pg.wait_for_timeout(300)
+    check(await halo() == repos, "le halo du trèfle s'allume sous « Au programme de demain »")
+    await pg.locator(f"{L} .lucky-lead").hover(); await pg.wait_for_timeout(300)
+    check(await halo() != repos, "le halo du trèfle ne s'allume plus sur sa tête")
+    # ouvrir le programme, cliquer à côté des cartes : le trèfle reste fermé
+    await pg.locator(f"{L} .prog-head").click(); await pg.wait_for_timeout(700)
+    bb = await pg.locator(L).bounding_box()
+    await pg.mouse.click(bb["x"] + bb["width"] - 20, bb["y"] + 60); await pg.wait_for_timeout(300)
+    check("closed" in await pg.locator(L).get_attribute("class"), "un clic à côté du programme ouvre le trèfle")
+    await pg.locator(f"{L} .lucky-lead").click(); await pg.wait_for_timeout(2200)
+    check("closed" not in await pg.locator(L).get_attribute("class"), "un clic sur la tête n'ouvre plus le trèfle")
+    await pg.locator(f"{L} .lucky-opts .lucky-pick").first.click(); await pg.wait_for_timeout(300)
+    await pg.mouse.click(bb["x"] + bb["width"] - 20, bb["y"] + 60); await pg.wait_for_timeout(300)
+    check(await pg.locator(f"{L} .lucky-opts .lucky-pick.chosen").count() == 1, "un clic à côté du programme annule le choix du trèfle")
 
 async def t_urgent_triangle(pg):
     c = await new_list(pg, "Boulot")
