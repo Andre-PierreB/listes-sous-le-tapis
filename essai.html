@@ -1110,7 +1110,8 @@ header{
 .lucky-pick.chosen{
   display:flex;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-start;   /* 11.38 : case à cocher toujours au même endroit, à gauche (avant : centrée avec le titre) */
+  text-align:left;
   gap:0.5rem;
   cursor:default;
   border-color:var(--lucky-lemon);
@@ -1192,19 +1193,20 @@ header{
    trèfle, à la largeur d'une de ses propositions (même rangée : carte,
    « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
 .prog-row{ display:flex; align-items:center; gap:0.9rem; }
-.prog-row > .lucky-or{ visibility:hidden; }
-.prog-fill{ flex:1 1 0; min-width:0; }
+.prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
+.prog-fill{ flex:1 1 0; min-width:0; padding:0 0.9rem; border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
 .prog-card{ flex:1 1 0; min-width:0; position:relative; }
-.lucky-pick.prog-card{ cursor:default; padding-right:2rem; padding-left:2rem; }
+.lucky-pick.prog-card{ cursor:default; }
+/* titre = bouton qui rouvre le menu (changer de tâche) */
+.prog-swap{
+  appearance:none; border:none; background:transparent; padding:0; margin:0; font:inherit; color:inherit;
+  text-align:left; cursor:pointer; border-radius:4px;
+}
+.prog-swap:hover{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); text-underline-offset:3px; }
+.prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
 /* pas de « s'illumine par l'arrière » : la carte n'est pas un bouton (comme la tâche retenue une fois cochable) */
 .lucky-pick.prog-card:hover{ transform:none; border-color:var(--lucky-lemon) !important; box-shadow:0 0 0 1px var(--lucky-lemon); }
 .lucky-line.done .lucky-pick.prog-card{ color:var(--ink); }
-.prog-card .prog-del{ position:absolute; right:0.35rem; top:50%; transform:translateY(-50%); }
-.prog-del{
-  appearance:none; border:none; background:transparent; cursor:pointer;
-  color:var(--ink-faint); font-size:1.1rem; line-height:1; padding:2px 6px; border-radius:6px;
-}
-.prog-del:hover{ color:var(--ink); background:color-mix(in srgb, var(--lucky-lemon) 22%, var(--surface)); }
 .prog-input{
   width:100%; box-sizing:border-box; font-family:'Public Sans', system-ui, sans-serif; font-size:0.9rem; color:var(--ink);
   background:var(--surface); border:1px dashed color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); border-radius:8px;
@@ -1233,14 +1235,13 @@ header{
   .lucky-line > .lucky-head{ grid-column:1; grid-row:3; }
   .lucky-line > .prog-panel{ grid-column:1; grid-row:2; margin:0 0 0.8rem; }
   .prog-row{ gap:0.5rem; }
-  /* au téléphone, la demi-largeur coupe les titres sur 4 lignes : pleine largeur */
-  .prog-row > .lucky-or, .prog-fill{ display:none; }
-  .lucky-pick.prog-card{ padding-left:0.7rem; justify-content:flex-start; }
+  .prog-fill{ padding:0 0.6rem; }
+
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-ico{ margin-right:calc(0.9rem + 19.5px); }   /* même blanc que le trèfle, mesuré (38 px) */
   .prog-sugg{ left:0; width:100%; }
-  .lucky-pick.prog-card .lucky-pick-text{ text-align:left; }
+  .prog-swap{ white-space:normal; }
 }
 
 /* ---------- listes ---------- */
@@ -8460,6 +8461,7 @@ function renderUrgentBannerNow(){
 // (PROG_MAX), sous la tête ; le trèfle, lui, se déplie encore en dessous.
 let progOpen = false;      // propre à l'écran, pas gardé
 let progQuery = "";        // texte tapé dans le champ de choix
+let progSwap = null;       // 11.38 : tâche du programme qu'on est en train de remplacer (menu ouvert sur sa carte)
 function progZoneHtml(){
   const picks = progTomorrow();
   const n = picks.length;
@@ -8471,11 +8473,13 @@ function progZoneHtml(){
   let slots = "";
   for(let i = 0; i < PROG_MAX; i++){
     const p = picks[i];
-    if(p){
+    if(p && progSwap === p.key){
+      slots += row(`<div class="prog-card prog-empty" data-key="${escapeAttr(p.key)}"><input type="text" class="prog-input" placeholder="${escapeAttr(p.text)}" aria-label="Remplacer « ${escapeAttr(p.text)} »" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
+        `<div class="prog-sugg" role="listbox"></div></div>`);
+    }else if(p){
       slots += row(`<div class="lucky-pick chosen prog-card${p.done ? " won" : ""}" data-key="${escapeAttr(p.key)}" title="${escapeAttr(p.cat.title)}">` +
         `<input type="checkbox" class="lucky-check prog-check" aria-label="Cocher la tâche"${p.done ? " checked" : ""}>` +
-        `<span class="lucky-pick-text">${escapeAttr(p.text)}</span>` +
-        `<button type="button" class="prog-del" aria-label="Retirer du programme" data-tip="Retirer du programme">&times;</button></div>`);
+        `<button type="button" class="lucky-pick-text prog-swap" data-tip="Changer de tâche">${escapeAttr(p.text)}</button></div>`);
     }else if(i === n){
       slots += row(`<div class="prog-card prog-empty"><input type="text" class="prog-input" placeholder="Choisir une tâche urgente…" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
         `<div class="prog-sugg" role="listbox"></div></div>`);
@@ -8505,7 +8509,7 @@ function wireProg(el){
   head.addEventListener("click", (e)=>{
     e.stopPropagation();
     progOpen = !progOpen;
-    progQuery = "";
+    progQuery = ""; progSwap = null;
     renderLuckyLine();
     if(progOpen){ const inp = el.querySelector(".prog-input"); if(inp && !window.matchMedia("(pointer: coarse)").matches) inp.focus({ preventScroll:true }); }
   });
@@ -8517,29 +8521,39 @@ function wireProg(el){
     c.addEventListener("change", ()=>{ setDone(c.closest(".prog-card").dataset.key, c.checked); renderAll(); });
     haptic.attach(c);
   });
-  panel.querySelectorAll(".prog-del").forEach(b=>{
+  // 11.38 : un clic sur le titre d'une tâche du programme rouvre le menu à sa place
+  panel.querySelectorAll(".prog-swap").forEach(b=>{
     b.addEventListener("click", ()=>{
-      setProg(b.closest(".prog-card").dataset.key, "");
-      renderAll();
+      progSwap = b.closest(".prog-card").dataset.key; progQuery = "";
+      renderLuckyLine();
+      const i = document.querySelector("#luckyLine .prog-input");
+      if(i) i.focus({ preventScroll:true });
     });
   });
   const inp = panel.querySelector(".prog-input");
   if(!inp) return;
   const box = panel.querySelector(".prog-sugg");
+  const swapping = inp.closest(".prog-card").dataset.key || null;
   let list = [], sel = -1;
   const choose = (key)=>{
-    setProg(key, addDaysISO(todayISO(), 1));
-    progQuery = "";
+    if(swapping) setProg(swapping, "");     // key vide : « Retirer du programme »
+    if(key) setProg(key, addDaysISO(todayISO(), 1));
+    progQuery = ""; progSwap = null;
     renderAll();
-    const next = document.querySelector("#luckyLine .prog-input");
-    if(next) next.focus({ preventScroll:true });
+    if(!swapping){
+      const next = document.querySelector("#luckyLine .prog-input");
+      if(next) next.focus({ preventScroll:true });
+    }
   };
   const show = ()=>{
     list = progSuggestions(inp.value);
+    if(swapping) list.push({ key: "", remove: true });
     sel = -1;
-    box.innerHTML = list.length
-      ? list.map((p, i)=> `<button type="button" class="prog-opt" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`).join("")
-      : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche urgente trouvée" : "Aucune tâche urgente"}</span>`;
+    const opts = list.map((p, i)=> p.remove
+      ? `<button type="button" class="prog-opt prog-opt-remove" role="option" data-i="${i}"><span class="prog-opt-text">Retirer du programme</span></button>`
+      : `<button type="button" class="prog-opt" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`);
+    const none = list.some(p => !p.remove) ? "" : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche urgente trouvée" : "Aucune tâche urgente"}</span>`;
+    box.innerHTML = none + opts.join("");
     box.classList.add("on");
     box.querySelectorAll(".prog-opt").forEach(b=>{
       b.addEventListener("mousedown", e=> e.preventDefault());   // le champ garde le curseur
@@ -8549,7 +8563,11 @@ function wireProg(el){
   const mark = ()=> box.querySelectorAll(".prog-opt").forEach((b, i)=> b.classList.toggle("sel", i === sel));
   inp.addEventListener("focus", show);
   inp.addEventListener("input", ()=>{ progQuery = inp.value; show(); });
-  inp.addEventListener("blur", ()=> setTimeout(()=> box.classList.remove("on"), 120));
+  inp.addEventListener("blur", ()=> setTimeout(()=>{
+    box.classList.remove("on");
+    // remplacement abandonné (clic ailleurs) : la carte revient telle quelle
+    if(swapping && progSwap === swapping && document.activeElement !== inp){ progSwap = null; progQuery = ""; renderLuckyLine(); }
+  }, 150));
   inp.addEventListener("keydown", e=>{
     if(e.key === "ArrowDown" || e.key === "ArrowUp"){
       e.preventDefault();
@@ -8557,9 +8575,10 @@ function wireProg(el){
       sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length; mark();
     }else if(e.key === "Enter"){
       e.preventDefault();
-      const p = list[sel > -1 ? sel : 0];
+      const p = sel > -1 ? list[sel] : list.find(x => !x.remove);   // Entrée seule ne retire jamais
       if(p && (sel > -1 || inp.value.trim())) choose(p.key);
     }else if(e.key === "Escape"){
+      if(swapping){ progSwap = null; progQuery = ""; renderLuckyLine(); return; }
       progOpen = false; progQuery = ""; renderLuckyLine();
     }
   });
@@ -8900,7 +8919,9 @@ function renderLuckyLine(){
     `</div>` +
     `<div class="lucky-opts">` +
     picks.map((p, i) => {
-      const or = (i && !winner) ? `<span class="lucky-or">ou</span>` : "";
+      // 11.38 : le « ou » garde sa place, masqué, une fois le choix fait : les cartes ne s'élargissent pas
+      // (et restent alignées sur celles du programme de demain)
+      const or = i ? `<span class="lucky-or${winner ? " gone" : ""}"${winner ? ' aria-hidden="true"' : ""}>ou</span>` : "";
       const title = escapeAttr(p.cat.title);
       if(p.key === winner){
         return or + `<div class="lucky-pick chosen${p.done ? " won" : ""}" data-key="${escapeAttr(p.key)}" title="${title}">` +
