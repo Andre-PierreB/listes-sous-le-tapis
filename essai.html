@@ -8468,7 +8468,7 @@ function progZoneHtml(){
   const n = picks.length;
   let html = `<button type="button" class="prog-head${progOpen ? " open" : ""}" aria-expanded="${progOpen}" aria-label="Au programme de demain${n ? " : " + n + (n > 1 ? " tâches" : " tâche") : ""}">` +
     `<span class="prog-ico">${progSvg(18)}</span><span class="prog-lead">Au programme de demain</span>` +
-    (n ? `<span class="prog-count">${n}</span>` : "") + `</button>`;
+    (n && !progOpen ? `<span class="prog-count">${n}</span>` : "") + `</button>`;   // 11.38 : pas de chiffre une fois ouvert (les cartes se voient)
   if(!progOpen) return html;
   const row = inner => `<div class="prog-row">${inner}<span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
   let slots = "";
