@@ -1110,8 +1110,7 @@ header{
 .lucky-pick.chosen{
   display:flex;
   align-items:center;
-  justify-content:flex-start;   /* 11.38 : case à cocher toujours au même endroit, à gauche (avant : centrée avec le titre) */
-  text-align:left;
+  justify-content:center;
   gap:0.5rem;
   cursor:default;
   border-color:var(--lucky-lemon);
@@ -1127,6 +1126,10 @@ header{
 }
 .lucky-pick-text{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .lucky-check{flex:none; width:15px; height:15px; margin:0; accent-color:var(--wait); cursor:pointer;}
+/* 11.38 : titre toujours centré ; la case à cocher arrive à gauche, toujours au même endroit, sans
+   pousser le titre (place réservée des deux côtés, dans toutes les cartes du trèfle et du programme) */
+.lucky-pick{ position:relative; padding-left:calc(0.9rem + 15px + 0.5rem); padding-right:calc(0.9rem + 15px + 0.5rem); }
+.lucky-pick > .lucky-check{ position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); }
 .lucky-line.can-reset{cursor:pointer;}
 .lucky-pick.dim{opacity:0.45; filter:grayscale(1);}
 .lucky-pick.dim:hover{opacity:0.75;}
@@ -1144,7 +1147,8 @@ header{
 .lucky-pick.won .lucky-pick-text{text-decoration:line-through; text-decoration-thickness:1px;}
 @media (max-width:560px){
   .lucky-opts{gap:0.5rem;}
-  .lucky-pick{ white-space:normal; padding:0.45rem 0.6rem; } /* sur deux lignes plutôt que coupées */
+  .lucky-pick{ white-space:normal; padding:0.45rem 0.6rem 0.45rem calc(0.6rem + 15px + 0.45rem); } /* sur deux lignes plutôt que coupées ; 11.38 : place de la case à gauche seulement (cartes étroites : « bibliothèque » ne tenait plus) */
+  .lucky-pick > .lucky-check{ left:0.6rem; }
   .lucky-pick-text{ white-space:normal; }
 }
 
@@ -1174,7 +1178,7 @@ header{
   font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
 }
 .prog-count{
-  margin-left:0.55rem; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;
+  margin:-3px 0 -3px 0.55rem;   /* la bulle ne grandit pas la ligne (2 px de saut à l'apparition du chiffre) */ font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;
   min-width:1.25rem; height:1.25rem; padding:0 0.3rem; border-radius:0.7rem; display:inline-flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--lucky-lemon) 35%, var(--surface)); color:var(--phrase);
 }
@@ -1194,13 +1198,13 @@ header{
    « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
 .prog-row{ display:flex; align-items:center; gap:0.9rem; }
 .prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
-.prog-fill{ flex:1 1 0; min-width:0; padding:0 0.9rem; border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
+.prog-fill{ flex:1 1 0; min-width:0; padding:0 calc(0.9rem + 15px + 0.5rem); border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
 .prog-card{ flex:1 1 0; min-width:0; position:relative; }
 .lucky-pick.prog-card{ cursor:pointer; }
 /* titre = bouton qui rouvre le menu (changer de tâche) */
 .prog-swap{
   appearance:none; border:none; background:transparent; padding:0; margin:0; font:inherit; color:inherit;
-  text-align:left; cursor:pointer; border-radius:4px;
+  text-align:center; cursor:pointer; border-radius:4px;
 }
 .prog-card:hover .prog-swap{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); text-underline-offset:3px; }
 .prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
@@ -8504,6 +8508,48 @@ function progSuggestions(q){
   });
   return out.slice(0, 8);
 }
+// 11.38 : ouverture / fermeture du programme en douceur, dans la mécanique du
+// trèfle : la case glisse à sa nouvelle hauteur (même courbe, 480 ms), la tête
+// du trèfle et ses propositions glissent à leur nouvelle place, les cartes
+// apparaissent (ou s'effacent) en fondu. Le rendu final est posé d'emblée ;
+// seules des animations le rattrapent (rien ne reste en style après coup).
+function progGlide(el, mutate){
+  if(!el || el.hidden || luckyReduceMotion()){ mutate(); return; }
+  const top0 = el.getBoundingClientRect().top;
+  const h0 = el.offsetHeight;
+  const pos = sel => { const n = el.querySelector(sel); return n ? n.getBoundingClientRect().top - top0 : null; };
+  const head0 = pos(":scope > .lucky-head"), opts0 = pos(":scope > .lucky-opts");
+  // fermeture : un fantôme des cartes s'efface sur place
+  const oldPanel = el.querySelector(":scope > .prog-panel");
+  let ghost = null;
+  if(oldPanel){
+    const r = oldPanel.getBoundingClientRect(), er = el.getBoundingClientRect();
+    ghost = oldPanel.cloneNode(true);
+    Object.assign(ghost.style, { position:"absolute", left:(r.left - er.left) + "px", top:(r.top - er.top) + "px",
+      width:r.width + "px", margin:"0", pointerEvents:"none" });
+  }
+  mutate();
+  const h1 = el.offsetHeight, top1 = el.getBoundingClientRect().top;
+  const ease = "cubic-bezier(.22,1,.36,1)", dur = 480;
+  el.style.overflow = "hidden";
+  const grow = el.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration:dur, easing:ease });
+  const end = ()=>{ el.style.overflow = ""; if(ghost) ghost.remove(); if(el.style.position === "relative") el.style.position = ""; };
+  grow.onfinish = end; grow.oncancel = end;
+  [[":scope > .lucky-head", head0], [":scope > .lucky-opts", opts0]].forEach(([sel, y0])=>{
+    const n = el.querySelector(sel);
+    if(!n || y0 === null) return;
+    const dy = y0 - (n.getBoundingClientRect().top - top1);
+    if(Math.abs(dy) > 0.5) n.animate([{ transform:`translateY(${dy}px)` }, { transform:"none" }], { duration:dur, easing:ease });
+  });
+  const panel = el.querySelector(":scope > .prog-panel");
+  if(panel) panel.animate([{ opacity:0, transform:"translateY(-6px)" }, { opacity:1, transform:"none" }],
+    { duration:380, delay:80, easing:"ease-out", fill:"backwards" });
+  if(ghost){
+    if(getComputedStyle(el).position === "static") el.style.position = "relative";
+    el.appendChild(ghost);
+    ghost.animate([{ opacity:1, transform:"none" }, { opacity:0, transform:"translateY(-6px)" }], { duration:200, easing:"ease-out", fill:"forwards" });
+  }
+}
 function wireProg(el){
   const head = el.querySelector(".prog-head");
   if(!head) return;
@@ -8511,13 +8557,14 @@ function wireProg(el){
     e.stopPropagation();
     progOpen = !progOpen;
     progQuery = ""; progSwap = null;
-    renderLuckyLine();
+    progGlide(el, renderLuckyLine);
     if(progOpen){ const inp = el.querySelector(".prog-input"); if(inp && !window.matchMedia("(pointer: coarse)").matches) inp.focus({ preventScroll:true }); }
   });
   haptic.attach(head);
   const panel = el.querySelector(".prog-panel");
   if(!panel) return;
   panel.addEventListener("click", e=> e.stopPropagation());
+  panel.addEventListener("keydown", e=> e.stopPropagation());   // sinon Entrée / espace dans le champ ouvrent le trèfle fermé (el.onkeydown)
   panel.querySelectorAll(".prog-check").forEach(c=>{
     c.addEventListener("change", ()=>{ setDone(c.closest(".prog-card").dataset.key, c.checked); renderAll(); });
     haptic.attach(c);
@@ -8582,7 +8629,7 @@ function wireProg(el){
       if(p && (sel > -1 || inp.value.trim())) choose(p.key);
     }else if(e.key === "Escape"){
       if(swapping){ progSwap = null; progQuery = ""; renderLuckyLine(); return; }
-      progOpen = false; progQuery = ""; renderLuckyLine();
+      progOpen = false; progQuery = ""; progGlide(document.getElementById("luckyLine"), renderLuckyLine);
     }
   });
 }
@@ -8752,8 +8799,8 @@ function closeLucky(){
   const cs = getComputedStyle(el);
   // hauteur visée : celle de la case fermée (tête + marges intérieures)
   // 11.37 : jusqu'au bas de la tête (au téléphone, « Au programme de demain » est au-dessus)
+  // 11.38 : le programme ouvert reste ouvert (indépendant du trèfle), la tête est alors sous ses cartes
   const target = head.getBoundingClientRect().bottom - el.getBoundingClientRect().top + parseFloat(cs.paddingTop);
-  progOpen = false;
   const from = el.offsetHeight;
   el.style.overflow = "hidden";
   if(opts) opts.animate([{ opacity:1, transform:"none" }, { opacity:0, transform:"translateY(-6px)" }], { duration:200, fill:"forwards", easing:"ease-out" });
