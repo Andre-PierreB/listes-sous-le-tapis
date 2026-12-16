@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.38 -->
+<!-- Sous le tapis — version AUTONOME 11.39 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1168,11 +1168,11 @@ header{
 .prog-head{
   appearance:none; border:none; background:transparent; cursor:pointer;
   /* 11.38 : même blanc entre picto et titre que le trèfle (mesuré au pixel : 35 px de blanc des deux côtés) */
-  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 -6px;
+  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 0;   /* 16/12 : soleil sous le triangle de la case urgente (mesuré à l'encre), titre sur son titre */
   border-radius:8px; color:var(--phrase); line-height:1; justify-self:start;
   transition:background .15s ease;
 }
-.prog-ico{ margin-right:calc(0.9rem + 18px); line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
+.prog-ico{ margin-right:14.6px; line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
 .prog-lead{
   font-family:'Courier Prime', 'Courier New', Courier, monospace;
   font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
@@ -1254,7 +1254,8 @@ header{
 
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
-  .prog-ico{ margin-right:calc(0.9rem + 19.5px); }   /* même blanc que le trèfle, mesuré (38 px) */
+  .prog-ico{ margin-right:16.8px; }
+  .prog-head{ margin-left:1.5px; }
   .prog-sugg{ left:0; width:100%; }
   .prog-swap{ white-space:normal; }
 }
@@ -4246,7 +4247,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.38</span>
+    <span class="version-tag">v11.39</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
