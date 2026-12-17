@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.53 -->
+<!-- Sous le tapis — version AUTONOME 11.54 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2472,6 +2472,19 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 /* 10.38 : tant qu'elle n'est pas descendue, la case cochée reste bleu-vert */
 .item.lingering input[type="checkbox"]:checked{ background:var(--accent); border-color:var(--accent); }
 .item input[type="checkbox"]:checked::after{ opacity:1; }
+/* 11.54 : sur ordi, la petite case du programme (14 px) partout : dessinée réduite (transform), sa place ne change pas
+   (même centre, texte au même endroit, le survol l'agrandit toujours). Au téléphone, on garde 18 px, pour le doigt. */
+@media (min-width:721px){
+  .item input[type="checkbox"]{ transform:scale(0.7778); border-width:1.9px; }
+  .prog-list .prog-check{ border-color:var(--ink-faint); }
+  .prog-list .prog-check::after{ border-color:white; }
+  .prog-list .prog-check.on{ background:var(--ink-faint); border-color:var(--ink-faint); }
+}
+/* 11.54 : dans le programme aussi, le survol des listes (case bleu-vert, coche blanche) */
+@media (hover:hover){
+  .prog-list .prog-check:not(.on):hover{ background:var(--accent); border-color:var(--accent); }
+  .prog-list .prog-check:not(.on):hover::after{ opacity:1; border-color:white; }
+}
 @media (hover:hover){
   .item input[type="checkbox"]:hover{ scale:var(--pop-scale); }
   .item input[type="checkbox"]:not(:checked):hover{ background:var(--accent); border-color:var(--accent); }
@@ -4324,7 +4337,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.53</span>
+    <span class="version-tag">v11.54</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
