@@ -2956,11 +2956,8 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category:has(> ul.items > li.item.editing) > :is(.cat-order, .db-more, .list-scroll, .cat-fold){ display:none !important; }
 .category:has(> ul.items > li.item.editing) .cat-quick-wrap{ display:none !important; }
 /* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
-.category:has(> ul.items > li.item.editing) > :is(.memo-margin, .courses-entry, .courses-foot, .courses-scroll){ display:none !important; }
-.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing > :is(.drag-handle, .strike-dot){ display:none; }
-.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; }   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
-.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:8px; margin-right:3.2px; padding-left:0; }   /* mêmes bords que le formulaire d'une tâche (mesuré) */
-@media (max-width:720px){ .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:9px; margin-right:3.6px; } }
+.category:has(> ul.items > li.item.editing) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; background:transparent; }   /* fond transparent : la marge rouge passe derrière, sans coupure */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
 .category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
 @media (max-width:720px){
   /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
