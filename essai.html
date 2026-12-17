@@ -2955,6 +2955,11 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category:has(> ul.items > li.item.editing) > ul.items{ overflow:visible !important; max-height:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
 .category:has(> ul.items > li.item.editing) > :is(.cat-order, .db-more, .list-scroll, .cat-fold){ display:none !important; }
 .category:has(> ul.items > li.item.editing) .cat-quick-wrap{ display:none !important; }
+/* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
+.category:has(> ul.items > li.item.editing) > :is(.memo-margin, .courses-entry, .courses-foot, .courses-scroll){ display:none !important; }
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing > :is(.drag-handle, .strike-dot){ display:none; }
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:8px; margin-right:3.2px; padding-left:0; }   /* mêmes bords que le formulaire d'une tâche (mesuré) */
+@media (max-width:720px){ .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:9px; margin-right:3.6px; } }
 .category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
 @media (max-width:720px){
   /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
@@ -9223,7 +9228,7 @@ function lineMid(el){
 }
 function holdEditInPlace(y0){
   if(typeof y0 !== "number") return;
-  const t = document.querySelector("li.item.editing .edit-title");
+  const t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
   if(!t) return;
   const d = lineMid(t) - y0;
   if(Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: "instant" });
@@ -9497,7 +9502,7 @@ function buildItemLi(cat, idx, base, key, opts){
       const t = setTimeout(()=>{
         end(); longFired = Date.now(); haptic.tick();
         let done = false;
-        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); focusEditNow(); };
+        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); const y0 = lineMid(li.querySelector(".item-text")); editingCoursesKey = key; renderAll(); holdEditInPlace(y0); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
         document.addEventListener("touchend", open, true); document.addEventListener("pointerup", open, true);
       }, 480);
       li.classList.add("pressing");
@@ -9506,8 +9511,10 @@ function buildItemLi(cat, idx, base, key, opts){
     li.addEventListener("contextmenu", e=>{ if(Date.now() - longFired < 1500 || li.classList.contains("pressing")) e.preventDefault(); });
     li.querySelector(".courses-edit-btn").addEventListener("click", e=>{
       e.stopPropagation();
+      const y0 = lineMid(li.querySelector(".item-text"));   // 11.40
       editingCoursesKey = key;
       renderAll();
+      holdEditInPlace(y0);
       focusEditNow();   // 11.21
     });
     // 10.53 : double-clic pour modifier, comme une tâche
@@ -9515,8 +9522,10 @@ function buildItemLi(cat, idx, base, key, opts){
       e.stopPropagation();
       clearTimeout(strikeTimer);   // 10.75 : le clic en attente ne raye pas
       try{ window.getSelection().removeAllRanges(); }catch(err){}
+      const y0 = lineMid(e.currentTarget);   // 11.40
       editingCoursesKey = key;
       renderAll();
+      holdEditInPlace(y0);
       focusEditNow();   // 11.21
     });
     li.querySelector(".delete-btn").addEventListener("click", e=>{
