@@ -81,9 +81,9 @@ async def t_soleil_vers_programme(pg):
     await pg.locator("li.item.editing .edit-egg").click(); await pg.locator("li.item.editing .edit-save").click(); await pg.wait_for_timeout(400)
     check(await js(pg, "progList().length") == 0, "mise en couvaison, elle doit sortir du programme")
     # 11.50 : la croix au survol retire du programme, la tâche reste dans sa liste
-    await js(pg, "([id]) => { setProg(itemKey(id, 1), true); setProgOpen(true); renderAll(); }", [c])
-    it = pg.locator("#progBand .prog-item", has_text="Ramasser"); await it.hover(); await it.locator(".prog-x").click(); await pg.wait_for_timeout(300)
-    check(await js(pg, "progList().length") == 0 and await pg.locator(f"#cat-{c} .item", has_text="Ramasser").count() == 1, "la croix doit retirer du programme sans effacer la tâche")
+    await js(pg, "([id]) => { setProg(itemKey(id, 0), true); setProgOpen(true); renderAll(); }", [c])
+    it = pg.locator("#progBand .prog-item", has_text="Tailler"); await it.hover(); await it.locator(".prog-x").click(); await pg.wait_for_timeout(300)
+    check(await js(pg, "progList().length") == 0 and await pg.locator(f"#cat-{c} .item", has_text="Tailler").count() == 1, "la croix doit retirer du programme sans effacer la tâche")
     # 11.48 : Échap dans le champ ferme le menu, pas la bande
     await js(pg, "setProgOpen(true); renderAll()")
     await pg.locator("#progBand .prog-input").first.click(); await pg.keyboard.type("xyz"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
