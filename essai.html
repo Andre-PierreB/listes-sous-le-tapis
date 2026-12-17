@@ -1237,6 +1237,7 @@ header{
    hors du flux : la case ne bouge pas */
 .prog-list .drag-handle{ position:absolute; left:calc(4.8px - 45.9px); top:0; color:var(--ink-faint); }
 .prog-list li:hover .drag-handle{ opacity:1; }
+.prog-list .drag-handle{ padding-right:17px; }   /* 11.54 : la poignée touche la ligne : en allant de la case à la poignée, le survol ne se perd pas */
 @media (max-width:720px){ .prog-list .drag-handle{ left:calc(5.4px - 50.6px); } }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 @media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
