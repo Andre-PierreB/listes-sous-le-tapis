@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.43 -->
+<!-- Sous le tapis — version AUTONOME 11.44 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -937,6 +937,24 @@ header{
   .urgent-list li:focus-within .urgent-actions{ opacity:1; pointer-events:auto; }
 }
 .urgent-actions button{ transition:color .12s ease, opacity .12s ease; }
+/* 11.44 : la capsule des listes (même dessin : boutons à pas égal sur une capsule blanche bordée), trois boutons :
+   urgent, « En cours », et le soleil du programme à la place de la croix. Le blanc plein masque le texte dessous
+   (plus de fondu qui laissait voir une tranche de texte au-dessus des boutons). */
+.urgent-actions{ --ctl-w:24px; gap:1px; right:calc(0.3rem - 1.55px); padding:0 0 0 3px; border-radius:999px;
+  background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+@media (pointer:coarse){ .urgent-actions{ --ctl-w:26px; gap:0; right:calc(0.3rem - 2.55px); } }
+.urgent-actions > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
+.prog-btn{ appearance:none; border:none; background:transparent; line-height:1; padding:4px 6px; cursor:pointer; border-radius:4px;
+  color:color-mix(in srgb, var(--phrase) 55%, transparent); }
+.prog-btn svg{ display:block; transition:scale .3s var(--pop-ease); }
+.prog-btn:hover{ color:var(--phrase); }
+.prog-btn:hover svg{ scale:var(--pop-scale); }
+.prog-btn.active{ color:var(--phrase); }
+.prog-btn.active svg path:first-child{ fill:color-mix(in srgb, var(--lucky-lemon) 70%, transparent); }
+.prog-btn.active:hover svg{ scale:0.85; }
+.prog-btn.active:hover svg path:first-child{ fill:none; }
+.urgent-banner .prog-btn svg{ color:inherit; }
+@media (prefers-reduced-motion:reduce){ .prog-btn svg{ transition:none; } .prog-btn:hover svg{ scale:none; } }
 .urgent-actions .waiting-btn{ color:color-mix(in srgb, var(--urgent-ink) 55%, transparent); }   /* au repos : dans le ton de la case */
 .urgent-actions .urgent-btn.active{ background:transparent; }
 /* 10.32 : au survol, mêmes couleurs et même zoom que dans les listes (règles
@@ -3046,7 +3064,8 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 }
 /* œuf et triangle à gauche ; Annuler puis le bouton qui valide, à droite (8.33) */
 .edit-actions .edit-egg,
-.edit-actions .edit-urgent{
+.edit-actions .edit-urgent,
+.edit-actions .edit-prog{
   display:flex;
   align-items:center;
   justify-content:center;
@@ -3073,6 +3092,11 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 }
 .edit-actions .edit-urgent.active:hover{ background:color-mix(in srgb, var(--urgent) 22%, var(--surface)); color:var(--urgent-ink); }
 .edit-actions .edit-urgent.active svg .tri{ fill:color-mix(in srgb, currentColor 20%, transparent); }
+.edit-actions .edit-prog::after{ right:auto; left:0; }
+.edit-actions .edit-prog:hover{ background:var(--surface-2); color:var(--phrase); }
+.edit-actions .edit-prog.active{ background:var(--lucky-bg); color:var(--phrase); }
+.edit-actions .edit-prog.active svg path:first-child{ fill:color-mix(in srgb, var(--lucky-lemon) 70%, transparent); }
+.edit-actions .edit-prog.active:hover{ background:color-mix(in srgb, var(--lucky-lemon) 30%, var(--surface)); }
 .item.editing{cursor:default;}
 .item.editing:hover{background:transparent;}
 .add-form-row{cursor:default;}
@@ -4270,7 +4294,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.43</span>
+    <span class="version-tag">v11.44</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -7778,7 +7802,7 @@ function collectUrgentItems(){
       const status = dueStatus(shown);
       const dueUrgent = !eff.waiting && isDueUrgentEff(eff);
       if(relance || eff.urgent || dueUrgent){
-        out.push({ key, catId: cat.id, catTitle: cat.title, text: eff.t, note: eff.note || "", due: shown, status, isRdv: isRdvTitle(eff.t), manual: !!eff.urgent, relance, relanced: eff.urgent ? eff.relanced : "" });
+        out.push({ key, catId: cat.id, catTitle: cat.title, text: eff.t, note: eff.note || "", due: shown, status, isRdv: isRdvTitle(eff.t), manual: !!eff.urgent, relance, relanced: eff.urgent ? eff.relanced : "", prog: progMine(eff) });
       }
     });
   });
@@ -8435,7 +8459,8 @@ function renderUrgentBannerNow(){
           : `<span class="urgent-btn active auto" role="img" aria-label="Urgent à cause de la date" data-tip="Urgent à cause de la date">${triangleSvg(15)}</span>`}
         ${entry.relance
           ? `<button type="button" class="waiting-btn postpone-btn" aria-label="Reporter la relance" data-tip="Reporter la relance"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2.5h6"/></svg></button><button type="button" class="waiting-btn back-btn" aria-label="Sortir de « En cours »" data-tip="Sortir de « En cours »">${hookArrowSvg(15, true)}</button>`
-          : `<button type="button" class="waiting-btn" aria-label="Classé, suivi en cours" data-tip="Classé, suivi en cours">${hookArrowSvg(15)}</button>`}
+          : `<button type="button" class="waiting-btn" aria-label="Classé, suivi en cours" data-tip="Classé, suivi en cours">${hookArrowSvg(15)}</button>` +
+            `<button type="button" class="prog-btn${entry.prog ? " active" : ""}" aria-pressed="${entry.prog}" aria-label="${entry.prog ? "Retirer du programme" : "Mettre au programme"}" data-tip="${entry.prog ? "Retirer du programme" : "Mettre au programme"}">${progSvg(16)}</button>`}
       </span>
     `;
     if(entry.note) markNoteHolder(li, entry.key);
@@ -8461,6 +8486,12 @@ function renderUrgentBannerNow(){
     }else{
       const wb = li.querySelector(".urgent-actions .waiting-btn");
       wb.addEventListener("click", (e)=>{ e.stopPropagation(); askRelance(wb, entry.key); });
+    }
+    // 11.44 : le soleil envoie la tâche au programme (ou l'en retire) ; elle reste dans la case urgente
+    const sun = li.querySelector(".urgent-actions .prog-btn");
+    if(sun){
+      sun.addEventListener("click", (e)=>{ e.stopPropagation(); setProg(entry.key, !entry.prog); currentProgressMsg = null; renderAll(); });
+      haptic.attach(sun);
     }
     const unUrgent = li.querySelector(".urgent-actions .urgent-btn");
     if(unUrgent) unUrgent.addEventListener("click", (e)=>{
@@ -9124,9 +9155,12 @@ const noteSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size
 const EGG_TIP = { on:"En couvaison — cliquer pour retirer", off:"Mettre en couvaison" };
 const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Marquer comme urgent" };
 // L'œuf et le triangle en bas à droite des formulaires (création, modification, nouvelle liste).
-function formToggles(egg, urgent){
+const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Mettre au programme" };
+// 11.44 : prog (true / false) ajoute le soleil à droite du triangle, seulement dans la modification d'une tâche
+function formToggles(egg, urgent, prog){
   return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couvaison" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}</button>
-          <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}</button>`;
+          <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}</button>` +
+    (prog === undefined ? "" : `<button type="button" class="edit-prog${prog ? " active" : ""}" aria-pressed="${prog ? "true" : "false"}" aria-label="Au programme" data-tip="${prog ? PROG_TIP.on : PROG_TIP.off}">${progSvg(16)}</button>`);
 }
 
 // Triangle « urgent » dans les formulaires de création / modification :
@@ -9147,11 +9181,13 @@ function wireEditUrgent(li){
   };
   const urg = make(".edit-urgent", URGENT_TIP.on, URGENT_TIP.off);
   const egg = make(".edit-egg", EGG_TIP.on, EGG_TIP.off);
+  const sun = li.querySelector(".edit-prog") ? make(".edit-prog", PROG_TIP.on, PROG_TIP.off) : null;   // 11.44 : une tâche en couvaison ne va pas au programme
   urg.b.addEventListener("click", (e)=>{ e.preventDefault(); urg.set(!urg.on); if(urg.on) egg.set(false); });
-  egg.b.addEventListener("click", (e)=>{ e.preventDefault(); egg.set(!egg.on); if(egg.on) urg.set(false); });
+  egg.b.addEventListener("click", (e)=>{ e.preventDefault(); egg.set(!egg.on); if(egg.on){ urg.set(false); if(sun) sun.set(false); } });
+  if(sun) sun.b.addEventListener("click", (e)=>{ e.preventDefault(); sun.set(!sun.on); if(sun.on) egg.set(false); });
   // 7.25 : le clic garde le curseur dans le champ en cours, et Entrée sur
   // un des deux boutons enregistre au lieu de re-basculer le bouton.
-  [urg.b, egg.b].forEach(b=>{
+  [urg.b, egg.b].concat(sun ? [sun.b] : []).forEach(b=>{
     b.addEventListener("mousedown", e=> e.preventDefault());
     b.addEventListener("keydown", e=>{
       if(e.key !== "Enter") return;
@@ -9160,7 +9196,7 @@ function wireEditUrgent(li){
       if(saveBtn) saveBtn.click();
     });
   });
-  return { value: ()=> urg.on, egg: ()=> egg.on };
+  return { value: ()=> urg.on, egg: ()=> egg.on, prog: ()=> sun ? sun.on : null };
 }
 
 // ---------- détail d'une tâche : replié / déplié (8.31) ----------
@@ -9274,7 +9310,7 @@ function buildItemLi(cat, idx, base, key, opts){
           <button type="button" class="edit-clear-due" aria-label="Effacer la date et l'heure" title="Effacer la date et l'heure">&times;</button>
         </div>
         <div class="edit-actions">
-          ${formToggles(eff.egg, eff.urgent)}
+          ${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}
           <button type="button" class="edit-cancel">Annuler</button>
           <button type="button" class="edit-save">Enregistrer</button>
         </div>
@@ -9296,6 +9332,7 @@ function buildItemLi(cat, idx, base, key, opts){
       dueInput.focus();
     });
     const save = ()=>{
+      let progKey = key;   // 11.44 : où appliquer le soleil (la tâche change de clé si elle change de liste)
       try{
         const newTitle = oneLine(titleInput.value) || base.t;
         const newNote = oneLine(noteInput.value);
@@ -9326,6 +9363,7 @@ function buildItemLi(cat, idx, base, key, opts){
             customItems[targetCat.id] = customItems[targetCat.id] || [];
             customItems[targetCat.id].push(movedItem);
             saveCustom(customItems);
+            progKey = itemKey(targetCat.id, newIdx);
             const ord = getCatOrder(targetCat);
             if(urgentToggle.egg()) ord.push(newIdx); else ord.unshift(newIdx);
             saveOrder(order);
@@ -9383,6 +9421,8 @@ function buildItemLi(cat, idx, base, key, opts){
         // se referme normalement.
         console.error("[edit] échec de l'enregistrement", err);
       }
+      const wantProg = urgentToggle.prog();
+      if(wantProg !== null && wantProg !== progMine(getEffective(progKey, {}))) setProg(progKey, wantProg);
       editingKey = null;
       renderAll();
     };

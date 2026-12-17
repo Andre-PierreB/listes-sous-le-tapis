@@ -58,6 +58,29 @@ async def t_cocher_compte(pg):
     await pg.reload(); await pg.wait_for_timeout(800)
     check(await js(pg, "getWeekDoneCount()") == avant + 1, "la coche est perdue au rechargement")
 
+async def t_soleil_vers_programme(pg):
+    """11.44 : le soleil de la case urgente et celui de la fenêtre de modification envoient au programme (et l'en retirent)."""
+    c = await new_list(pg, "Jardin")
+    await add_tasks(pg, c, "Tailler la haie", "Ramasser les feuilles")
+    await js(pg, """([id]) => { overrides = loadOverrides(); const k = itemKey(id, 0); overrides[k] = Object.assign(overrides[k] || {}, { urgent: true });
+        saveOverrides(overrides); renderAll(); }""", [c])
+    u = pg.locator(URGENT, has_text="Tailler")
+    await u.hover(); await u.locator(".urgent-actions .prog-btn").click(force=True); await pg.wait_for_timeout(300)
+    check(await js(pg, "progList().map(p=>p.text)") == ["Tailler la haie"], "le soleil de la case urgente n'envoie pas au programme")
+    check(any("Tailler" in t for t in await texts(pg, URGENT)), "au programme, elle doit rester dans la case urgente")
+    u = pg.locator(URGENT, has_text="Tailler")
+    await u.hover(); await u.locator(".urgent-actions .prog-btn").click(force=True); await pg.wait_for_timeout(300)
+    check(await js(pg, "progList().length") == 0, "un second clic sur le soleil ne retire pas du programme")
+    li = pg.locator(f"#cat-{c} .item", has_text="Ramasser")
+    await li.locator(".item-title").dblclick(); await pg.wait_for_timeout(500)
+    await pg.locator("li.item.editing .edit-prog").click(); await pg.locator("li.item.editing .edit-save").click(); await pg.wait_for_timeout(400)
+    check(await js(pg, "progList().map(p=>p.text)") == ["Ramasser les feuilles"], "le soleil de la fenêtre de modification n'envoie pas au programme")
+    li = pg.locator(f"#cat-{c} .item", has_text="Ramasser")
+    await li.locator(".item-title").dblclick(); await pg.wait_for_timeout(500)
+    check("active" in await pg.locator("li.item.editing .edit-prog").get_attribute("class"), "le soleil n'est pas allumé pour une tâche au programme")
+    await pg.locator("li.item.editing .edit-egg").click(); await pg.locator("li.item.editing .edit-save").click(); await pg.wait_for_timeout(400)
+    check(await js(pg, "progList().length") == 0, "mise en couvaison, elle doit sortir du programme")
+
 async def t_urgent_date_retire(pg):
     """11.37 : le triangle d'une tâche urgente par sa date la sort de l'urgence, tant que la date ne change pas."""
     c = await new_list(pg, "Factures")
