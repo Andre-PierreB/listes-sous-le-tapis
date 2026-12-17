@@ -134,6 +134,8 @@ async def t_programme(pg):
         order = await js(pg, "[...document.querySelectorAll('#luckyLine .lucky-opts .lucky-pick')].map(e=>e.textContent.trim())")
         await js(pg, "() => { const s = loadJSONKey(LUCKY_KEY, null); s.chosen = null; saveJSONKey(LUCKY_KEY, s); renderAll(); }")
         check(await js(pg, "[...document.querySelectorAll('#luckyLine .lucky-opts .lucky-pick')].map(e=>e.textContent.trim())") == order, "le trèfle a changé de propositions après un retour en arrière du choix")
+        await js(pg, "() => { const s = loadJSONKey(LUCKY_KEY, null); s.keys = s.keys.slice().reverse(); saveJSONKey(LUCKY_KEY, s); renderAll(); }")
+        check(await js(pg, "[...document.querySelectorAll('#luckyLine .lucky-opts .lucky-pick')].map(e=>e.textContent.trim())") == order, "gauche / droite du trèfle s'inversent quand l'ordre enregistré change")
         await js(pg, "() => { const s = loadJSONKey(LUCKY_KEY, null); s.chosen = " + json.dumps("") + " || null; saveJSONKey(LUCKY_KEY, s); }")
         await pg.locator("#luckyLine .lucky-opts .lucky-pick").first.click(); await pg.wait_for_timeout(300)
         other = await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.text_content()

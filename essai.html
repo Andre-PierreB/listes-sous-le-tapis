@@ -1200,7 +1200,7 @@ header{
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
-.prog-list .urgent-jump{ padding-left:7.8px; color:var(--ink); }   /* 17/12 (soir) : texte en noir, à l'essai ; titre et cases restent en bleu */   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
+.prog-list .urgent-jump{ padding-left:7.8px; color:color-mix(in srgb, var(--ink) 78%, var(--lucky-bg)); }   /* 17/12 (soir) : texte en noir un rien adouci, à l'essai ; titre et cases restent en bleu */   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
 .prog-list .prog-check{ opacity:1; }
 .prog-check.on{ border-color:var(--urgent-ink); }
 .prog-check.on::after{ opacity:1; }
@@ -8772,12 +8772,15 @@ function collectLuckyPicks(){
       if(saved.chosen && !keys.includes(saved.chosen)) saved.chosen = null;
       saveJSONKey(LUCKY_KEY, saved);
     }
-    if(keys.length) return keys.map(luckyEntry).filter(Boolean);
+    if(keys.length) return luckyOrder(keys.map(luckyEntry).filter(Boolean));
   }
   const keys = drawLuckyKeys();
   saveJSONKey(LUCKY_KEY, { date: today, keys });
-  return keys.map(luckyEntry).filter(Boolean);
+  return luckyOrder(keys.map(luckyEntry).filter(Boolean));
 }
+// 17/12 : gauche / droite ne dépendent plus de l'ordre enregistré (la synchro pouvait le rendre inversé
+// après un choix : la tâche choisie à droite passait à gauche) : toujours le même ordre, par clé
+function luckyOrder(list){ return list.slice().sort((a, b)=> a.key < b.key ? -1 : a.key > b.key ? 1 : 0); }
 function getLuckyChosen(){
   const saved = loadJSONKey(LUCKY_KEY, null);
   return saved && saved.date === todayISO() ? (saved.chosen || null) : null;
