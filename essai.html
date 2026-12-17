@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.48 -->
+<!-- Sous le tapis — version AUTONOME 11.49 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -937,11 +937,11 @@ header{
   .urgent-list li:focus-within .urgent-actions{ opacity:1; pointer-events:auto; }
 }
 .urgent-actions button{ transition:color .12s ease, opacity .12s ease; }
-/* 11.48 : la capsule des listes (même dessin : boutons à pas égal sur une capsule blanche bordée), trois boutons :
+/* 11.44 : la capsule des listes (même dessin : boutons à pas égal sur une capsule blanche bordée), trois boutons :
    urgent, « En cours », et le soleil du programme à la place de la croix. Le blanc plein masque le texte dessous
    (plus de fondu qui laissait voir une tranche de texte au-dessus des boutons). */
 .urgent-actions{ --ctl-w:24px; gap:1px; right:calc(0.3rem - 1.55px); padding:0 0 0 3px; border-radius:999px;
-  background:var(--ub-bg); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }   /* 11.48 : au fond de la case urgente plutôt que blanc */
+  background:var(--ub-bg); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }   /* 11.45 : au fond de la case urgente plutôt que blanc */
 @media (pointer:coarse){ .urgent-actions{ --ctl-w:26px; gap:0; right:calc(0.3rem - 2.55px); } }
 .urgent-actions > *{ box-sizing:border-box; flex:none; width:var(--ctl-w); padding-inline:0; display:flex; align-items:center; justify-content:center; }
 .prog-btn{ appearance:none; border:none; background:transparent; line-height:1; padding:4px 6px; cursor:pointer; border-radius:4px;
@@ -1197,7 +1197,7 @@ header{
   border-radius:8px; transition:background .15s ease;
 }
 .prog-ico{ flex:none; line-height:0; margin-right:14.6px; }
-/* 11.48 : le soleil levé (bande ouverte, tâche au programme) : il monte, ses rayons s'allongent ; à l'ouverture il se lève,
+/* 11.47 : le soleil levé (bande ouverte, tâche au programme) : il monte, ses rayons s'allongent ; à l'ouverture il se lève,
    à la fermeture il redescend (les rayons rentrent d'abord) */
 .ps .ps-sun{ transition:transform .55s cubic-bezier(.4,0,.6,1) .15s; }
 .ps .ps-ray{ transform-box:fill-box; transform-origin:50% 100%; transition:transform .25s ease; }
@@ -1225,7 +1225,7 @@ header{
 /* 17/12 (2) : les tâches du programme dans la mise en page de la case urgente (puces, alignements, case au
    survol, survol de la ligne), dans le bleu de la bande au lieu du mauve */
 .prog-band{ --urgent-ink:var(--phrase); --urgent:var(--lucky-lemon); --ub-bg:var(--lucky-bg); }
-.prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 42.8px); padding-right:calc(var(--prog-plus-r, 50px) - 0.9rem); cursor:default; }   /* 11.48 : marge à droite : texte et champ s'arrêtent sous le bord droit du + ; 17/12 (soir) : un cran à droite : la case à cocher sous le début du texte des points urgents (mesuré), pour ne pas les confondre */
+.prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 42.8px); padding-right:calc(var(--prog-plus-r, 50px) - 0.9rem); cursor:default; }   /* 11.45 : marge à droite : texte et champ s'arrêtent sous le bord droit du + ; 17/12 (soir) : un cran à droite : la case à cocher sous le début du texte des points urgents (mesuré), pour ne pas les confondre */
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
@@ -1250,7 +1250,7 @@ header{
   background:var(--surface); border:1px dashed color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); border-radius:8px;
   padding:0.3rem 0.6rem;
 }
-.prog-input:focus{ outline:none; border-color:color-mix(in srgb, var(--lucky-lemon) 55%, var(--ink-soft)); }   /* 11.48 : les pointillés restent, sans liseré jaune */
+.prog-input:focus{ outline:none; border-color:color-mix(in srgb, var(--lucky-lemon) 55%, var(--ink-soft)); }   /* 11.45 : les pointillés restent, sans liseré jaune */
 .prog-sugg{
   display:none; position:absolute; z-index:30; left:calc(7.8px - 0.6rem - 1px); top:calc(100% + 2px); width:min(32rem, calc(100% - 1.45rem));
   max-height:min(22rem, 55vh); overflow-y:auto; overscroll-behavior:contain;
@@ -3105,7 +3105,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .edit-actions .edit-urgent.active:hover{ background:color-mix(in srgb, var(--urgent) 22%, var(--surface)); color:var(--urgent-ink); }
 .edit-actions .edit-urgent.active svg .tri{ fill:color-mix(in srgb, currentColor 20%, transparent); }
 .edit-actions .edit-prog::after{ right:auto; left:0; }
-.edit-actions :is(.edit-egg, .edit-urgent) + :is(.edit-urgent, .edit-prog){ margin-left:-0.3rem; }   /* 11.48 : œuf, triangle et soleil un peu rapprochés */
+.edit-actions :is(.edit-egg, .edit-urgent) + :is(.edit-urgent, .edit-prog){ margin-left:-0.3rem; }   /* 11.45 : œuf, triangle et soleil un peu rapprochés */
 .edit-actions .edit-prog:hover{ background:var(--surface-2); color:var(--phrase); }
 .edit-actions .edit-prog.active{ background:var(--lucky-bg); color:var(--phrase); }
 .edit-actions .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 70%, transparent); }
@@ -3114,7 +3114,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .item.editing:hover{background:transparent;}
 .add-form-row{cursor:default;}
 .add-form-row:hover{background:transparent;}
-/* un formulaire ouvert : le reste ne réagit plus. 11.48 : il ne s'estompe plus (avant : grisé à 32 %) */
+/* un formulaire ouvert : le reste ne réagit plus. 11.46 : il ne s'estompe plus (avant : grisé à 32 %) */
 .progress-card, .urgent-banner, .lucky-line, .category, .section-block, footer, .add-category-row{
   transition:opacity .2s ease, filter .2s ease;
 }
@@ -4304,7 +4304,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.48</span>
+    <span class="version-tag">v11.49</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8497,7 +8497,7 @@ function renderUrgentBannerNow(){
       const wb = li.querySelector(".urgent-actions .waiting-btn");
       wb.addEventListener("click", (e)=>{ e.stopPropagation(); askRelance(wb, entry.key); });
     }
-    // 11.48 : le soleil envoie la tâche au programme (ou l'en retire) ; elle reste dans la case urgente
+    // 11.44 : le soleil envoie la tâche au programme (ou l'en retire) ; elle reste dans la case urgente
     const sun = li.querySelector(".urgent-actions .prog-btn");
     if(sun){
       sun.addEventListener("click", (e)=>{ e.stopPropagation(); setProg(entry.key, !entry.prog); currentProgressMsg = null; renderAll(); });
@@ -8539,7 +8539,7 @@ function renderUrgentBannerNow(){
 // le menu pour en changer ou la retirer), un champ pour en piocher une dans la case urgente, le + pour un champ
 // de plus ; et dessous « Une petite en passant ? » (#luckyLine), qui ne se montre que bande ouverte.
 const PROG_OPEN_KEY = "sltapis-programme-ouvert";
-let progShownOpen = null;   // 11.48 : l'état dessiné la dernière fois (pour faire lever / coucher le soleil au changement)   // propre à l'appareil
+let progShownOpen = null;   // 11.47 : l'état dessiné la dernière fois (pour faire lever / coucher le soleil au changement)   // propre à l'appareil
 let progOpen = (()=>{ try{ return localStorage.getItem(PROG_OPEN_KEY) === "1"; }catch(e){ return false; } })();
 function setProgOpen(on){ progOpen = on; try{ localStorage.setItem(PROG_OPEN_KEY, on ? "1" : "0"); }catch(e){} }
 let progQuery = "";        // texte tapé dans le champ de choix
@@ -8564,7 +8564,10 @@ function progTopHtml(picks){
   });
   const wantField = n < PROG_BASE || (progMore && n < PROG_LIMIT);
   if(wantField) rows += field("", "Choisir une tâche…");
-  const more = n < PROG_LIMIT ? `<button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button>` : "";
+  // 11.49 : tant que le champ ajouté par le + est là (vide), le + devient un − qui le retire ; rien si le champ est celui de base
+  const extra = wantField && n >= PROG_BASE;
+  const more = extra ? `<button type="button" class="add-btn prog-more prog-less" aria-label="Retirer le champ" data-tip="Retirer le champ"><span class="g">&minus;</span></button>`
+    : (!wantField && n < PROG_LIMIT) ? `<button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button>` : "";
   return html + more + `<div class="prog-panel"><ul class="urgent-list prog-list">${rows}</ul></div>`;
 }
 // propositions : toutes les tâches des listes (17/12 (2)), les urgentes d'abord ; le texte tapé filtre (sans accents)
@@ -8600,7 +8603,7 @@ function renderProgBand(){
   const was = progShownOpen;
   progShownOpen = progOpen;
   top.innerHTML = progTopHtml(picks);
-  // 11.48 : le soleil part de l'état d'avant, puis se lève ou se couche
+  // 11.47 : le soleil part de l'état d'avant, puis se lève ou se couche
   const sun = top.querySelector(".prog-ico .ps");
   if(sun && was !== null && was !== progOpen){
     sun.classList.toggle("risen", was); void sun.getBoundingClientRect();
@@ -8685,7 +8688,7 @@ function wireProg(band){
   const more = top.querySelector(".prog-more");
   if(more) more.addEventListener("click", (e)=>{
     e.stopPropagation();
-    if(!top.querySelector(".prog-input")){ progMore = true; progQuery = ""; progGlide(band, renderProgBand); }   // 11.48 : le champ arrive sans s'activer : pas de menu tant qu'on n'y clique pas
+    progMore = !more.classList.contains("prog-less"); progQuery = ""; progGlide(band, renderProgBand);   // 11.45 : le champ arrive sans s'activer : pas de menu tant qu'on n'y clique pas
   });
   panel.querySelectorAll(".prog-input").forEach(inp=>{
     const box = inp.parentElement.querySelector(".prog-sugg");
@@ -9159,7 +9162,7 @@ function renderLuckyInner(){
   const cloverBtn = el.querySelector(".lucky-clover-btn");
   if(cloverBtn) cloverBtn.addEventListener("click", (e)=>{ e.stopPropagation(); closeLucky(); });
   haptic.attach(cloverBtn);
-  // 11.48 : le titre referme aussi (on l'ouvre par là, on le referme par là)
+  // 11.46 : le titre referme aussi (on l'ouvre par là, on le referme par là)
   const lead = el.querySelector(".lucky-lead");
   if(lead && cloverBtn){ lead.classList.add("closes"); lead.addEventListener("click", (e)=>{ e.stopPropagation(); closeLucky(); }); haptic.attach(lead); }
 }
@@ -9167,7 +9170,7 @@ function renderLuckyInner(){
 // Icônes dessinées à plusieurs endroits : l'œuf (couvaison), le triangle
 // (urgent), la flèche « en cours » et le sigle du détail.
 const eggSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="egg" d="M12 2.8c-3.7 0-6.6 5.6-6.6 10.6A6.6 6.6 0 0 0 12 21.2a6.6 6.6 0 0 0 6.6-7.8C18.6 8.4 15.7 2.8 12 2.8z"/><circle class="speck" cx="10" cy="11" r=".8" fill="currentColor" stroke="none"/><circle class="speck" cx="14" cy="14.5" r=".8" fill="currentColor" stroke="none"/><circle class="speck" cx="10.8" cy="16.6" r=".6" fill="currentColor" stroke="none"/></svg>`;
-// « Au programme » : soleil sur l'horizon. 11.48 : un disque entier coupé par l'horizon (à moitié sorti au repos) ;
+// « Au programme » : soleil sur l'horizon. 11.47 : un disque entier coupé par l'horizon (à moitié sorti au repos) ;
 // .risen : levé (il monte, ses rayons s'allongent) — bande ouverte, ou tâche au programme
 let progSvgN = 0;
 const progSvg = (size, risen) => {
@@ -9191,7 +9194,7 @@ const EGG_TIP = { on:"En couvaison — cliquer pour retirer", off:"Mettre en cou
 const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Marquer comme urgent" };
 // L'œuf et le triangle en bas à droite des formulaires (création, modification, nouvelle liste).
 const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Mettre au programme" };
-// 11.48 : prog (true / false) ajoute le soleil à droite du triangle, seulement dans la modification d'une tâche
+// 11.44 : prog (true / false) ajoute le soleil à droite du triangle, seulement dans la modification d'une tâche
 function formToggles(egg, urgent, prog){
   return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couvaison" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}</button>
           <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}</button>` +
@@ -9209,7 +9212,7 @@ function wireEditUrgent(li){
     st.set = (v)=>{
       st.on = v;
       b.classList.toggle("active", v);
-      const ps = b.querySelector(".ps"); if(ps) ps.classList.toggle("risen", v);   // 11.48 : le soleil se lève / se couche
+      const ps = b.querySelector(".ps"); if(ps) ps.classList.toggle("risen", v);   // 11.47 : le soleil se lève / se couche
       b.setAttribute("aria-pressed", v ? "true" : "false");
       b.dataset.tip = v ? tipOn : tipOff;
     };
@@ -9217,7 +9220,7 @@ function wireEditUrgent(li){
   };
   const urg = make(".edit-urgent", URGENT_TIP.on, URGENT_TIP.off);
   const egg = make(".edit-egg", EGG_TIP.on, EGG_TIP.off);
-  const sun = li.querySelector(".edit-prog") ? make(".edit-prog", PROG_TIP.on, PROG_TIP.off) : null;   // 11.48 : une tâche en couvaison ne va pas au programme
+  const sun = li.querySelector(".edit-prog") ? make(".edit-prog", PROG_TIP.on, PROG_TIP.off) : null;   // 11.44 : une tâche en couvaison ne va pas au programme
   urg.b.addEventListener("click", (e)=>{ e.preventDefault(); urg.set(!urg.on); if(urg.on) egg.set(false); });
   egg.b.addEventListener("click", (e)=>{ e.preventDefault(); egg.set(!egg.on); if(egg.on){ urg.set(false); if(sun) sun.set(false); } });
   if(sun) sun.b.addEventListener("click", (e)=>{ e.preventDefault(); sun.set(!sun.on); if(sun.on) egg.set(false); });
@@ -9368,7 +9371,7 @@ function buildItemLi(cat, idx, base, key, opts){
       dueInput.focus();
     });
     const save = ()=>{
-      let progKey = key;   // 11.48 : où appliquer le soleil (la tâche change de clé si elle change de liste)
+      let progKey = key;   // 11.44 : où appliquer le soleil (la tâche change de clé si elle change de liste)
       try{
         const newTitle = oneLine(titleInput.value) || base.t;
         const newNote = oneLine(noteInput.value);

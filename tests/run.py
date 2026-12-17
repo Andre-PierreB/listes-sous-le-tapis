@@ -135,6 +135,11 @@ async def t_programme(pg):
     await pg.keyboard.type("tond"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     check(await pg.locator(f"{B} .prog-input").count() == 0, "pas de 2e champ d'office")
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(600)
+    # 11.49 : champ vide ajouté : le + devient un − qui le retire
+    check(await pg.locator(f"{B} .prog-more.prog-less").count() == 1, "avec un champ vide ajouté, le + doit devenir un −")
+    await pg.locator(f"{B} .prog-less").click(); await pg.wait_for_timeout(600)
+    check(await pg.locator(f"{B} .prog-input").count() == 0 and await pg.locator(f"{B} .prog-more:not(.prog-less)").count() == 1, "le − doit retirer le champ et rendre le +")
+    await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(600)
     w = await js(pg, """(()=>{ const t=document.querySelector('#progBand .prog-item .urgent-jump'), i=document.querySelector('#progBand .prog-input');
         return [t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft), i.getBoundingClientRect().left + parseFloat(getComputedStyle(i).paddingLeft) + 1]; })()""")
     check(abs(w[0] - w[1]) < 0.5, f"le texte du champ n'est pas sur celui des tâches : {w}")
