@@ -2693,7 +2693,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .courses-edit-btn:hover{ background:var(--surface-2); color:var(--ink-soft); }
 /* modifier un article : nom, puis quantité avec − / + */
 .courses-item.editing{ align-items:center; }
-.category.courses .add-form-row, .category.courses .courses-item.editing{ position:relative; z-index:1; background:var(--memo-b); box-shadow:0 -8px 0 var(--memo-b); }   /* 10.71 : les champs d'ajout et de modification masquent la marge du mémo (elle passait devant) */
+.category.courses .add-form-row{ position:relative; z-index:1; background:var(--memo-b); box-shadow:0 -8px 0 var(--memo-b); }   /* 10.71 : les champs d'ajout masquent la marge du mémo (elle passait devant) ; 11.40 : plus la modification, qui laisse voir la marge */
 .courses-item.editing .drag-handle, .courses-item.editing .strike-dot{ visibility:hidden; }
 .courses-edit{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; } /* 10.19 : le détail passe dessous */
 .courses-edit input{
@@ -2958,7 +2958,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category:has(> ul.items > li.item.editing) .cat-quick-wrap{ display:none !important; }
 /* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
 .category:has(> ul.items > li.item.editing) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
-.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; background:transparent; }   /* fond transparent : la marge rouge passe derrière, sans coupure */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; }   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
 .category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
 .category > ul.items > li.item.editing:not(.courses-item) > .edit-form{ margin-left:var(--edit-dx-task, 0px); width:calc(100% - var(--edit-dx-task, 0px)); box-sizing:border-box; }   /* 17/12 : colonne du texte des tâches (mesurée) */
 .category > ul.items > li.courses-item.editing > .courses-edit{ margin-left:var(--edit-dx-memo, 0px); }   /* 17/12 : colonne du texte des articles (mesurée) */
@@ -9253,7 +9253,6 @@ function holdEditInPlace(y0, x0){
     const nx = Math.round((cur + x0 - textLeft(t)) * 10) / 10;
     if(Math.abs(nx - cur) > 0.3) root.style.setProperty(v, nx + "px");
   }
-  if(window.__kbLog) window.__kbLog("fenêtre : texte à " + Math.round(y0) + ", champ à " + (t ? Math.round(lineMid(t)) : "?"));
   if(!Number.isFinite(y0) || !t) return;
   const d = lineMid(t) - y0;
   if(Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: "instant" });
@@ -10203,7 +10202,6 @@ function keepAboveKeyboard(box, bottomEl, field){
     const top = vv.offsetTop + 10, bottom = vv.offsetTop + vv.height - 10;
     const rb = bottomEl.getBoundingClientRect().bottom;
     const keepTop = (field || box).getBoundingClientRect().top;   // le champ où l'on écrit reste toujours visible
-    if(window.__kbLog) window.__kbLog("clavier : boutons à " + Math.round(rb) + ", limite " + Math.round(bottom) + ", champ à " + Math.round(keepTop));
     if(rb > bottom) window.scrollBy(0, Math.min(rb - bottom, Math.max(0, keepTop - top)));
   };
   // 11.40 : on ne mesure plus pendant que le clavier monte. Avant : un premier ajustement à 50 ms, puis
@@ -15758,48 +15756,6 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
   const apply = ()=>{ html.classList.toggle("ch-a", v === "a"); if(typeof cfFootRoom === "function") setTimeout(cfFootRoom, 50); };
   box.querySelectorAll("input").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
   const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "champ=" + v;
-  box.querySelector("[data-c]").addEventListener("click", async e=>{
-    try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
-    setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
-  });
-  apply();
-})();
-// ---- banc 11.21 (essai.html?demo&clavier) : petit journal à l'écran (touchers, dblclick, curseur), pour le téléphone
-if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
-  const box = document.createElement("pre");
-  box.style.cssText = "position:fixed;left:4px;right:4px;top:4px;z-index:9000;max-height:16em;overflow:hidden;margin:0;padding:4px 6px;background:rgba(20,30,30,.82);color:#cfe;font:11px/1.25 monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
-  document.body.appendChild(box);
-  const lines = [], t0 = Date.now();
-  const log = s => { lines.push(((Date.now() - t0) / 1000).toFixed(2) + " " + s); while(lines.length > 12) lines.shift(); box.textContent = lines.join("\n"); };
-  const nm = el => !el ? "?" : (el.id ? "#" + el.id : (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName));
-  ["touchend", "click", "dblclick"].forEach(t => document.addEventListener(t, e => log(t + " " + nm(e.target) + (e.isTrusted ? "" : " (appli)")), true));
-  document.addEventListener("focusin", e => log("curseur → " + nm(e.target)), true);
-  document.addEventListener("focusout", e => log("curseur quitte " + nm(e.target)), true);
-  if(window.visualViewport) visualViewport.addEventListener("resize", ()=> log("écran visible : " + Math.round(visualViewport.height) + " px, décalé de " + Math.round(visualViewport.offsetTop)));
-  // 11.40 : qui fait défiler ? l'appli (scrollBy / scrollTo, avec la valeur) ou l'iPhone (le reste)
-  const sb = window.scrollBy.bind(window), st = window.scrollTo.bind(window);
-  window.scrollBy = function(a, b){ const d = typeof a === "object" ? a.top : b; log("appli défile de " + Math.round(d || 0)); return sb.apply(window, arguments); };
-  window.scrollTo = function(a, b){ const y = typeof a === "object" ? a.top : b; log("appli va à " + Math.round(y || 0)); return st.apply(window, arguments); };
-  let lastY = scrollY, tmo = null;
-  addEventListener("scroll", ()=>{ clearTimeout(tmo); tmo = setTimeout(()=>{ log("page à " + Math.round(scrollY) + " (" + (scrollY - lastY > 0 ? "+" : "") + Math.round(scrollY - lastY) + ")"); lastY = scrollY; }, 80); }, { passive:true });
-  if(window.visualViewport) visualViewport.addEventListener("scroll", ()=> log("vue décalée de " + Math.round(visualViewport.offsetTop)));
-  window.__kbLog = log;
-  log("journal prêt (" + (isTouchUI() ? "doigt" : "souris") + ")");
-})();
-// ---- banc 11.21 (essai.html?demo&monte=0..5) : champ et écran des cases fermées (ordi) remontés de quelques px
-if(ESSAI && /[?&]monte\b/.test(location.search)) (()=>{
-  const q = new URLSearchParams(location.search), html = document.documentElement;
-  let v = q.get("monte"); if(!/^[0-5]$/.test(v || "")) v = "3";
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:8000;width:15rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
-  document.body.appendChild(box);
-  ["click", "pointerdown"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
-  box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Champ remonté (ordi, fermé)</div>`
-    + ["0", "2", "3", "4", "5"].map(k => `<label style="display:inline-flex;gap:.25rem;align-items:center;margin:.2rem .5rem .2rem 0;cursor:pointer"><input type="radio" name="mt" value="${k}"${k === v ? " checked" : ""}>${k === "3" ? "3 px (retenu)" : k + " px"}</label>`).join("")
-    + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
-  const apply = ()=> html.style.setProperty("--cf-up", v + "px");
-  box.querySelectorAll("input").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
-  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "monte=" + v;
   box.querySelector("[data-c]").addEventListener("click", async e=>{
     try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
     setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
