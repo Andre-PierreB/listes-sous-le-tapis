@@ -2720,6 +2720,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   border-radius:6px; font-size:0.95rem; line-height:1; cursor:pointer;
   display:inline-flex; align-items:center; justify-content:center;
 }
+.qty-step{ touch-action:manipulation; }   /* 11.40 : pas de zoom ni d'attente de double-toucher sur − et + */
 .qty-step:hover{ background:var(--accent-soft); color:var(--accent-strong); border-color:var(--accent); }
 /* 10.68 : saisie sous les articles (comme avant la 10.38), Vider les rayés tout en bas ; la saisie
    rapide est à côté du titre, comme dans les listes */
@@ -9428,14 +9429,19 @@ function buildItemLi(cat, idx, base, key, opts){
     const noteInp = li.querySelector(".courses-edit-note");
     li.querySelectorAll(".qty-step").forEach(b=>{
       b.addEventListener("mousedown", e => e.preventDefault());   // le curseur reste où il est
-      b.addEventListener("click", e=>{
-        e.stopPropagation();
+      const step = ()=>{
         const cur = qtyInp.value.trim();
         if(cur && !/^\d+$/.test(cur)) return;   // « 500 g » : à corriger à la main
         const n = Math.max(1, (cur ? parseInt(cur, 10) : 1) + parseInt(b.dataset.d, 10));
         qtyInp.value = n > 1 ? String(n) : "";
         haptic.tick();
-      });
+      };
+      // 11.40 : au doigt, − et + répondent au lever du doigt : sur iPhone, des touchers rapprochés passaient pour
+      // un double-toucher et Safari ne fabriquait pas le click (journal du 17/12 : 5 touchers, 1 seul click)
+      let tapAt = 0;
+      b.addEventListener("pointerdown", e=>{ if(e.pointerType !== "mouse") e.preventDefault(); });   // le clavier reste ouvert
+      b.addEventListener("pointerup", e=>{ if(e.pointerType === "mouse") return; e.stopPropagation(); tapAt = Date.now(); step(); });
+      b.addEventListener("click", e=>{ e.stopPropagation(); if(Date.now() - tapAt < 800) return; step(); });
     });
     [nameInp, qtyInp, noteInp].forEach(inp => inp.addEventListener("keydown", e=>{
       if(e.isComposing) return;
