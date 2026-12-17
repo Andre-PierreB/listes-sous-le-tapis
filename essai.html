@@ -2958,6 +2958,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 /* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
 .category:has(> ul.items > li.item.editing) > :is(.memo-margin, .courses-entry, .courses-foot, .courses-scroll){ display:none !important; }
 .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing > :is(.drag-handle, .strike-dot){ display:none; }
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; }   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
 .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:8px; margin-right:3.2px; padding-left:0; }   /* mêmes bords que le formulaire d'une tâche (mesuré) */
 @media (max-width:720px){ .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ margin-left:9px; margin-right:3.6px; } }
 .category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
@@ -10174,15 +10175,26 @@ function keepAboveKeyboard(box, bottomEl, field){
     const keepTop = (field || box).getBoundingClientRect().top;   // le champ où l'on écrit reste toujours visible
     if(rb > bottom) window.scrollBy(0, Math.min(rb - bottom, Math.max(0, keepTop - top)));
   };
+  // 11.40 : on ne mesure plus pendant que le clavier monte. Avant : un premier ajustement à 50 ms, puis
+  // l'iPhone faisait son propre défilement vers le champ à la fin de l'animation du clavier : les deux
+  // s'additionnaient, et plus la tâche était bas, plus la fenêtre remontait au-delà du champ (signalé le 17/12).
+  // Maintenant : on attend que la vue soit immobile (130 ms sans redimensionnement ni défilement), puis on
+  // mesure l'état réel, défilement de l'iPhone compris, et on ne complète que ce qui manque.
+  let settle = null;
+  const soon = ()=>{ clearTimeout(settle); settle = setTimeout(fit, 130); };
   const later = ()=> setTimeout(()=>{
     if(card.isConnected && card.contains(document.activeElement)) return;
     document.body.style.paddingBottom = "";
-    vv.removeEventListener("resize", fit);
+    clearTimeout(settle);
+    vv.removeEventListener("resize", soon);
+    vv.removeEventListener("scroll", soon);
     document.removeEventListener("focusout", later, true);
   }, 300);
-  vv.addEventListener("resize", fit);
+  vv.addEventListener("resize", soon);
+  vv.addEventListener("scroll", soon);
   document.addEventListener("focusout", later, true);
-  [50, 350, 700, 1100].forEach(t => setTimeout(fit, t));
+  soon();
+  setTimeout(soon, 900);   // filet : si aucun événement n'arrive (clavier déjà ouvert)
 }
 // 11.21 : au doigt, l'iPhone n'ouvre le clavier que si le champ prend le curseur pendant le geste lui-même (le
 // double-toucher, le lever du doigt) : une image plus tard, c'est trop tard (page de test clavier-test.html, 26/11 :
@@ -15724,15 +15736,22 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
 // ---- banc 11.21 (essai.html?demo&clavier) : petit journal à l'écran (touchers, dblclick, curseur), pour le téléphone
 if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
   const box = document.createElement("pre");
-  box.style.cssText = "position:fixed;left:4px;right:4px;top:4px;z-index:9000;max-height:9.5em;overflow:hidden;margin:0;padding:4px 6px;background:rgba(20,30,30,.82);color:#cfe;font:11px/1.25 monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
+  box.style.cssText = "position:fixed;left:4px;right:4px;top:4px;z-index:9000;max-height:16em;overflow:hidden;margin:0;padding:4px 6px;background:rgba(20,30,30,.82);color:#cfe;font:11px/1.25 monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
   document.body.appendChild(box);
   const lines = [], t0 = Date.now();
-  const log = s => { lines.push(((Date.now() - t0) / 1000).toFixed(2) + " " + s); while(lines.length > 7) lines.shift(); box.textContent = lines.join("\n"); };
+  const log = s => { lines.push(((Date.now() - t0) / 1000).toFixed(2) + " " + s); while(lines.length > 12) lines.shift(); box.textContent = lines.join("\n"); };
   const nm = el => !el ? "?" : (el.id ? "#" + el.id : (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName));
   ["touchend", "click", "dblclick"].forEach(t => document.addEventListener(t, e => log(t + " " + nm(e.target) + (e.isTrusted ? "" : " (appli)")), true));
   document.addEventListener("focusin", e => log("curseur → " + nm(e.target)), true);
   document.addEventListener("focusout", e => log("curseur quitte " + nm(e.target)), true);
-  if(window.visualViewport) visualViewport.addEventListener("resize", ()=> log("écran visible : " + Math.round(visualViewport.height) + " px"));
+  if(window.visualViewport) visualViewport.addEventListener("resize", ()=> log("écran visible : " + Math.round(visualViewport.height) + " px, décalé de " + Math.round(visualViewport.offsetTop)));
+  // 11.40 : qui fait défiler ? l'appli (scrollBy / scrollTo, avec la valeur) ou l'iPhone (le reste)
+  const sb = window.scrollBy.bind(window), st = window.scrollTo.bind(window);
+  window.scrollBy = function(a, b){ const d = typeof a === "object" ? a.top : b; log("appli défile de " + Math.round(d || 0)); return sb.apply(window, arguments); };
+  window.scrollTo = function(a, b){ const y = typeof a === "object" ? a.top : b; log("appli va à " + Math.round(y || 0)); return st.apply(window, arguments); };
+  let lastY = scrollY, tmo = null;
+  addEventListener("scroll", ()=>{ clearTimeout(tmo); tmo = setTimeout(()=>{ log("page à " + Math.round(scrollY) + " (" + (scrollY - lastY > 0 ? "+" : "") + Math.round(scrollY - lastY) + ")"); lastY = scrollY; }, 80); }, { passive:true });
+  if(window.visualViewport) visualViewport.addEventListener("scroll", ()=> log("vue décalée de " + Math.round(visualViewport.offsetTop)));
   log("journal prêt (" + (isTouchUI() ? "doigt" : "souris") + ")");
 })();
 // ---- banc 11.21 (essai.html?demo&monte=0..5) : champ et écran des cases fermées (ordi) remontés de quelques px
