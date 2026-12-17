@@ -3,6 +3,18 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.40 : modifier une tâche ou un article de mémo = une fenêtre dans la case : le titre de la liste reste, les
+    autres lignes, la saisie rapide, la flèche de tri, « +n ↓ » (et dans un mémo « Ajouter un article », « Vider les
+    rayés ») s'effacent ; la case prend la hauteur du formulaire, sans défilement. Le texte du champ tombe exactement
+    où était celui de la ligne (holdEditInPlace : la page glisse avant d'être peinte ; colonne --edit-dx-task /
+    --edit-dx-memo). Mémo : la marge rouge reste, sans filets bleus. Téléphone : formulaire des tâches réorganisé
+    (échéance seule, heure et croix dessous, Annuler / Enregistrer sous l'œuf et le triangle) ; recalage au-dessus du
+    clavier une seule fois, la vue immobile ; appui long d'un article mesuré pendant l'appui ; − / + au lever du
+    doigt. « Interlocuteur » / « Nom ». Nettoyage : fond opaque de la modification des mémos (10.71), journal
+    ?clavier, variante ?monte.
+  - 11.39 : soleil du programme sous le triangle de la case urgente, titre sur son titre ; trèfle fermé qui ne
+    réagit plus que sur sa tête ; un seul champ de base dans le programme (+ pour le suivant), sans menu ouvert
+    d'office, champ à la taille d'une carte.
   - 11.38 : « Au programme de demain », dans la bande du trèfle (à gauche de « Une petite en passant ? » sur ordi,
     au-dessus au téléphone ; picto soleil levant, même blanc picto/titre que le trèfle). Un clic l'ouvre en douceur
     (progGlide, courbe du trèfle) : deux emplacements de base (PROG_BASE), + sous la dernière carte pour en ajouter

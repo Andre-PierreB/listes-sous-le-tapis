@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.38 -->
+<!-- Sous le tapis — version AUTONOME 11.40 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1022,13 +1022,13 @@ header{
    machine à sous avant de s'arrêter sur celles du jour. */
 .lucky-line.closed{ cursor:pointer; padding-bottom:0.7rem; transition:opacity .4s ease, filter .4s ease, box-shadow .2s ease, transform .2s ease; }
 .lucky-line.closed .lucky-head{ margin-bottom:0; }
-.lucky-line.closed:not(.rest):hover, .lucky-line.closed:focus-visible{
+.lucky-line.closed:not(.rest):has(> .lucky-head:hover), .lucky-line.closed:focus-visible{
   outline:none;
   box-shadow:var(--shadow), 0 0 0 3px color-mix(in srgb, var(--lucky-lemon) 40%, transparent), 0 6px 20px -4px color-mix(in srgb, var(--lucky-lemon) 70%, transparent);
   transform:translateY(-1px);
 }
-.lucky-line.closed:not(.rest):hover .lucky-clover, .lucky-line.closed:focus-visible .lucky-clover{ transform:rotate(-30deg); }
-.lucky-line.closed:active{ transform:translateY(0); }
+.lucky-line.closed:not(.rest):has(> .lucky-head:hover) .lucky-clover, .lucky-line.closed:focus-visible .lucky-clover{ transform:rotate(-30deg); }
+.lucky-line.closed:has(> .lucky-head:active){ transform:translateY(0); }
 .lucky-clover-btn{
   appearance:none; border:none; background:transparent; padding:3px; margin:-3px;
   border-radius:50%; line-height:0; cursor:pointer; color:inherit; flex:none;
@@ -1130,7 +1130,7 @@ header{
    pousser le titre (place réservée des deux côtés, dans toutes les cartes du trèfle et du programme) */
 .lucky-pick{ position:relative; padding-left:calc(0.9rem + 15px + 13.4px); padding-right:calc(0.9rem + 15px + 13.4px); }   /* écart mini case → titre = celui des listes (13,4 px mesuré) */
 .lucky-pick > .lucky-check{ position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); }
-.lucky-line.can-reset{cursor:pointer;}
+
 .lucky-pick.dim{opacity:0.45; filter:grayscale(1);}
 .lucky-pick.dim:hover{opacity:0.75;}
 /* une des deux est faite : tout se grise, seul le liseré jaune reste, atténué */
@@ -1155,7 +1155,7 @@ header{
 /* 11.37 : « Au programme de demain », à gauche dans la bande du trèfle */
 .lucky-line{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:1rem; align-items:start; }
 .lucky-line > .prog-head{ grid-column:1; grid-row:1; }
-.lucky-line > .lucky-head{ grid-column:2; grid-row:1; }
+.lucky-line > .lucky-head{ grid-column:2; grid-row:1; justify-self:end; }   /* 11.39 : la tête ne couvre plus le blanc du milieu (survol, clic) */
 @media (min-width:561px){
   /* le ⟳ du trèfle reste collé à « Une petite en passant ? », loin du programme */
   .lucky-line > .lucky-head{ justify-content:flex-start; }
@@ -1168,11 +1168,11 @@ header{
 .prog-head{
   appearance:none; border:none; background:transparent; cursor:pointer;
   /* 11.38 : même blanc entre picto et titre que le trèfle (mesuré au pixel : 35 px de blanc des deux côtés) */
-  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 -6px;
+  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 0;   /* 16/12 : soleil sous le triangle de la case urgente (mesuré à l'encre), titre sur son titre */
   border-radius:8px; color:var(--phrase); line-height:1; justify-self:start;
   transition:background .15s ease;
 }
-.prog-ico{ margin-right:calc(0.9rem + 18px); line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
+.prog-ico{ margin-right:14.6px; line-height:0; transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
 .prog-lead{
   font-family:'Courier Prime', 'Courier New', Courier, monospace;
   font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
@@ -1186,9 +1186,15 @@ header{
   .prog-head:hover{ background:color-mix(in srgb, var(--lucky-lemon) 22%, var(--surface)); }
   .prog-head:hover .prog-ico{ transform:translateY(-2px); }
 }
-/* le halo « ouvre-moi » du trèfle ne s'allume pas quand on vise le programme (au téléphone non plus : survol collant après un toucher) */
-.lucky-line.closed:has(.prog-head:hover, .prog-panel:hover){ box-shadow:var(--shadow); transform:none; }
-.lucky-line.closed:has(.prog-head:hover, .prog-panel:hover) .lucky-clover{ transform:none; }
+/* 11.39 : depuis que la bande loge aussi le programme, le trèfle fermé ne réagit plus
+   sur toute la bande mais seulement sur sa tête (« Une petite en passant ? » et le
+   trèfle) : survol, halo, main et clic. Avant, passer de « Au programme de demain »
+   au trèfle allumait et éteignait le halo, la bande se soulevait sous le programme,
+   et un clic à côté des cartes ouvrait le trèfle ou annulait son choix. */
+.lucky-line.closed:not(.prog-only){ cursor:default; }
+.lucky-line.closed > .lucky-head{ cursor:pointer; }
+.lucky-line.can-reset{ cursor:default; }
+.lucky-line.can-reset > .lucky-opts, .lucky-line.can-reset > .lucky-head{ cursor:pointer; }
 .prog-head:focus-visible{ outline:2px solid var(--lucky-lemon); outline-offset:1px; }
 .prog-head.open .prog-ico{ transform:translateY(-2px); }
 .prog-panel{ display:flex; flex-direction:column; gap:0.55rem; margin:0.75rem 0 0.2rem; cursor:default; }
@@ -1196,17 +1202,16 @@ header{
 /* 11.38 : chaque tâche du programme est une carte comme la tâche retenue du
    trèfle, à la largeur d'une de ses propositions (même rangée : carte,
    « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
-.prog-row{ display:flex; align-items:center; gap:0.9rem; }
+.prog-row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:0.9rem; }   /* 11.39 : colonnes égales quelles que soient les marges (champ = carte cochable) */
 .prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
 .prog-more-row{ margin-top:-0.3rem; }
 .lucky-line.prog-only{ padding-bottom:0.7rem; }
 .lucky-line.prog-only:not(.prog-open) > .prog-panel{ display:none; }
 .lucky-line.prog-only.prog-open > .prog-panel{ margin-bottom:0.2rem; }
-.prog-more-wrap{ flex:1 1 0; min-width:0; display:flex; justify-content:flex-end; padding:0 calc(0.9rem + 15px + 13.4px); border:1px solid transparent; }   /* même marges qu'une carte : même largeur */
-.prog-more-wrap > .prog-more{ margin-right:calc(-0.9rem - 15px - 13.4px - 1px); }
+.prog-more-wrap{ min-width:0; display:flex; justify-content:flex-end; }
 .prog-more{ width:22px; height:22px; border-radius:7px; font-size:0.95rem; border-color:color-mix(in srgb, var(--lucky-lemon) 70%, var(--line)); }
-.prog-fill{ flex:1 1 0; min-width:0; padding:0 calc(0.9rem + 15px + 13.4px); border:1px solid transparent; }   /* même marge et bord qu'une carte : sinon la carte, base 0, s'élargit de sa marge */
-.prog-card{ flex:1 1 0; min-width:0; position:relative; }
+.prog-fill{ min-width:0; }
+.prog-card{ min-width:0; position:relative; box-sizing:border-box; }
 .lucky-pick.prog-card{ cursor:pointer; }
 /* titre = bouton qui rouvre le menu (changer de tâche) */
 .prog-swap{
@@ -1245,16 +1250,16 @@ header{
   .lucky-line > .prog-head{ grid-column:1; grid-row:1; margin-bottom:0.55rem; }
   .lucky-line > .lucky-head{ grid-column:1; grid-row:3; }
   .lucky-line > .prog-panel{ grid-column:1; grid-row:2; margin:0 0 0.8rem; }
-  .prog-row{ gap:0.5rem; }
+  .prog-row{ gap:0.5rem; grid-template-columns:minmax(0,1fr); }
   /* téléphone : les tâches de demain sur toute la largeur (choix du 16/12) */
   .prog-row > .lucky-or, .prog-fill{ display:none; }
   .prog-more{ width:30px; height:30px; border-radius:8px; font-size:1.1rem; }
-  .prog-more-wrap{ padding:0; border:0; }
-  .prog-more-wrap > .prog-more{ margin-right:0; }
+
 
   .lucky-line > .lucky-opts{ grid-column:1; grid-row:4; }
-  .prog-input{ font-size:16px; }   /* sinon Safari zoome */
-  .prog-ico{ margin-right:calc(0.9rem + 19.5px); }   /* même blanc que le trèfle, mesuré (38 px) */
+  .prog-input{ font-size:16px; padding-block:calc(0.5rem - 0.9px); }   /* sinon Safari zoome ; même hauteur qu'une carte (mesuré) */
+  .prog-ico{ margin-right:16.8px; }
+  .prog-head{ margin-left:1.5px; }
   .prog-sugg{ left:0; width:100%; }
   .prog-swap{ white-space:normal; }
 }
@@ -2688,7 +2693,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .courses-edit-btn:hover{ background:var(--surface-2); color:var(--ink-soft); }
 /* modifier un article : nom, puis quantité avec − / + */
 .courses-item.editing{ align-items:center; }
-.category.courses .add-form-row, .category.courses .courses-item.editing{ position:relative; z-index:1; background:var(--memo-b); box-shadow:0 -8px 0 var(--memo-b); }   /* 10.71 : les champs d'ajout et de modification masquent la marge du mémo (elle passait devant) */
+.category.courses .add-form-row{ position:relative; z-index:1; background:var(--memo-b); box-shadow:0 -8px 0 var(--memo-b); }   /* 10.71 : les champs d'ajout masquent la marge du mémo (elle passait devant) ; 11.40 : plus la modification, qui laisse voir la marge */
 .courses-item.editing .drag-handle, .courses-item.editing .strike-dot{ visibility:hidden; }
 .courses-edit{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; } /* 10.19 : le détail passe dessous */
 .courses-edit input{
@@ -2715,6 +2720,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   border-radius:6px; font-size:0.95rem; line-height:1; cursor:pointer;
   display:inline-flex; align-items:center; justify-content:center;
 }
+.qty-step{ touch-action:manipulation; }   /* 11.40 : pas de zoom ni d'attente de double-toucher sur − et + */
 .qty-step:hover{ background:var(--accent-soft); color:var(--accent-strong); border-color:var(--accent); }
 /* 10.68 : saisie sous les articles (comme avant la 10.38), Vider les rayés tout en bas ; la saisie
    rapide est à côté du titre, comme dans les listes */
@@ -2937,7 +2943,39 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   display:flex;
   gap:0.5rem;
 }
-.edit-label-row .edit-label{flex:1;}
+.edit-label-row .edit-label{flex:1; min-width:0;}   /* 11.40 : min-width:0 : au téléphone les champs débordaient de la case */
+.edit-label input, .edit-label select{ width:100%; min-width:0; box-sizing:border-box; }
+.edit-clear-due{ flex:none; }
+
+/* 11.40 : modifier une tâche = une fenêtre dans la case. Le titre de la liste reste ;
+   les autres tâches, la saisie rapide, la flèche de tri, « +n ↓ » et la barre de
+   défilement s'effacent ; le premier champ arrive sous le titre. La case prend la
+   hauteur du formulaire (au moins sa hauteur habituelle sur ordi), sans défilement :
+   les champs sont toujours au même endroit, quelle que soit la tâche. */
+.category:has(> ul.items > li.item.editing) > ul.items > li:not(.editing){ display:none; }
+.category:has(> ul.items > li.item.editing) > ul.items{ overflow:visible !important; max-height:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
+.category:has(> ul.items > li.item.editing) > :is(.cat-order, .db-more, .list-scroll, .cat-fold){ display:none !important; }
+.category:has(> ul.items > li.item.editing) .cat-quick-wrap{ display:none !important; }
+/* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
+.category:has(> ul.items > li.item.editing) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
+.category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; }   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
+.category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
+.category > ul.items > li.item.editing:not(.courses-item) > .edit-form{ margin-left:var(--edit-dx-task, 0px); width:calc(100% - var(--edit-dx-task, 0px)); box-sizing:border-box; }   /* 17/12 : colonne du texte des tâches (mesurée) */
+.category > ul.items > li.courses-item.editing > .courses-edit{ margin-left:var(--edit-dx-memo, 0px); }   /* 17/12 : colonne du texte des articles (mesurée) */
+@media (max-width:720px){
+  /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
+  .item.editing .edit-label-row:first-of-type{ flex-wrap:wrap; }
+  .item.editing .edit-label-row:first-of-type > .edit-label{ flex:1 1 100%; }
+  /* 17/12 : le formulaire est plus étroit (il part de la colonne du texte) : l'échéance a sa ligne, l'heure et la
+     croix la suivante ; les boutons œuf / urgent restent à gauche, Annuler / Enregistrer passent dessous, à droite */
+  .item.editing .edit-label-row:nth-of-type(2){ flex-wrap:wrap; }
+  .item.editing .edit-label-row:nth-of-type(2) > .edit-label:first-child{ flex:1 1 100%; }
+  .item.editing:not(.courses-item) .edit-actions{ flex-wrap:wrap; row-gap:0.5rem; }
+  .item.editing:not(.courses-item) .edit-actions::before{ content:""; flex-basis:100%; order:2; }   /* saut de ligne */
+  .item.editing:not(.courses-item) .edit-actions > *{ order:1; }
+  .item.editing:not(.courses-item) .edit-actions > :is(.edit-cancel, .edit-save){ order:3; }
+  .item.editing:not(.courses-item) .edit-actions > .edit-cancel{ margin-left:auto; }
+}
 .edit-label-row .edit-label-cat{flex:1.4;}
 .edit-label-row .edit-label-who{flex:1;}
 .edit-label input[type="date"],
@@ -4018,6 +4056,8 @@ body.ios-gate-on{ overflow:hidden; }
   :root{ --cf-h:calc(var(--col-w, 427px) * 9 / 16 + var(--base-k, 166px)); }
   :root .categories > .category:not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card){ height:var(--cf-h); max-height:var(--cf-h); min-height:0 !important; }
   :root .categories > .category.courses{ --courses-max:var(--cf-h) !important; }
+  /* 11.40 : tâche en modification : la case suit le formulaire (au moins sa hauteur habituelle), sans défilement */
+  :root .categories > .category:has(> ul.items > li.item.editing):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
   :root .categories > .category:not(.courses):not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card) > ul.items{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
 }
 /* chat et duel : fond blanc d'office, sans ombre, tant qu'aucune couleur de personne n'est choisie (ordinateur et téléphone) ;
@@ -4246,7 +4286,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.38</span>
+    <span class="version-tag">v11.40</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -6821,9 +6861,9 @@ function isDueUrgentEff(eff){
 // jour visé (prog) et qui l'a choisie (progBy : sur une liste partagée, le
 // programme reste celui de la personne). Ce jour-là, elle arrive en tête de
 // la case urgente ; pas faite, elle y reste les jours suivants.
-// PROG_BASE : nombre d'emplacements de base (réglable plus tard dans les Réglages) ;
-// le petit + sous la dernière carte en ajoute un (16/12).
-const PROG_BASE = 2;
+// PROG_BASE : nombre de champs vides de base (réglable plus tard dans les Réglages) ;
+// 11.39 : un seul champ, le petit + sous la dernière carte en ajoute un.
+const PROG_BASE = 1;
 const PROG_LIMIT = 6;   // garde-fou
 function progMine(eff){ return !!eff.prog && (!eff.progBy || eff.progBy === (myUid() || "")); }
 function isProgActive(eff){ return progMine(eff) && !eff.waiting && !eff.egg && eff.prog <= todayISO(); }
@@ -8491,6 +8531,7 @@ function progZoneHtml(){
   let slots = "";
   let slotsN = Math.max(PROG_BASE, n);
   if(progMore && n >= slotsN && n < PROG_LIMIT) slotsN = n + 1;
+  // (avec PROG_BASE = 1 : les cartes choisies, puis un champ s'il n'y en a aucune ou après le +)
   for(let i = 0; i < slotsN; i++){
     const p = picks[i];
     if(p && progSwap === p.key){
@@ -8590,8 +8631,7 @@ function wireProg(el){
     e.stopPropagation();
     progOpen = !progOpen;
     progQuery = ""; progSwap = null; progMore = false;
-    progGlide(el, renderLuckyLine);
-    if(progOpen){ const inp = el.querySelector(".prog-input"); if(inp && !window.matchMedia("(pointer: coarse)").matches) inp.focus({ preventScroll:true }); }
+    progGlide(el, renderLuckyLine);   // 11.39 : pas de curseur d'office dans le champ (le menu s'ouvrait avec)
   });
   haptic.attach(head);
   const panel = el.querySelector(".prog-panel");
@@ -9030,7 +9070,7 @@ function renderLuckyLine(){
     el.querySelector(".lucky-opts").remove();
     el.classList.remove("can-reset");
     const go = done ? newLuckyRound : openLucky;   // 10.25 : faite, elle relance une tournée
-    el.onclick = ()=> go();
+    el.onclick = (e)=>{ if(e.target.closest(".lucky-head")) go(); };   // 11.39 : la tête seulement
     el.onkeydown = (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } };
     haptic.attach(el);
     return;
@@ -9066,6 +9106,7 @@ function renderLuckyLine(){
   // et on revient au départ, avec le « ou » — seulement tant que rien n'est coché
   el.onclick = (e)=>{
     if(done || !winner || e.target.closest(".lucky-pick, .lucky-reroll, .lucky-clover-btn")) return;
+    if(!e.target.closest(".lucky-head, .lucky-opts")) return;   // 11.39 : pas à côté du programme
     setLuckyChosen(null);
     renderLuckyLine();
     noteUndoPoint();
@@ -9186,6 +9227,36 @@ function markNoteHolder(el, key){
   if(isNoteOpen(key)) el.classList.add("note-open");
 }
 
+// 11.40 : la fenêtre de modification s'ouvre en haut de la case ; la page glisse
+// d'un coup (avant d'être peinte) pour que le titre à modifier tombe exactement
+// là où était le texte de la tâche : rien ne bouge sous les yeux. Le haut de la
+// case peut sortir de l'écran (le premier champ suffit à s'y retrouver).
+function lineMid(el){
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
+  return r.top + parseFloat(cs.paddingTop || 0) + parseFloat(cs.borderTopWidth || 0) + lh / 2;   // milieu de la 1re ligne
+}
+// 17/12 : à l'horizontale aussi : le texte du champ commence là où commençait celui de la tâche (liste : la place
+// de la case à cocher reste ; mémo : juste à droite de la marge). Tout le formulaire suit, sur une même colonne.
+// Le décalage est gardé dans une variable de la page (une pour les tâches, une pour les mémos) : il tient aux
+// redessins pendant la modification, et vaut pour toutes les cases du même genre.
+function textLeft(el){
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  return r.left + parseFloat(cs.paddingLeft || 0) + parseFloat(cs.borderLeftWidth || 0);
+}
+function holdEditInPlace(y0, x0){
+  let t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
+  if(t && Number.isFinite(x0)){
+    const memo = t.classList.contains("courses-edit-name"), v = memo ? "--edit-dx-memo" : "--edit-dx-task";
+    const root = document.documentElement;
+    const cur = parseFloat(getComputedStyle(root).getPropertyValue(v)) || 0;
+    const nx = Math.round((cur + x0 - textLeft(t)) * 10) / 10;
+    if(Math.abs(nx - cur) > 0.3) root.style.setProperty(v, nx + "px");
+  }
+  if(!Number.isFinite(y0) || !t) return;
+  const d = lineMid(t) - y0;
+  if(Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: "instant" });
+}
 function buildItemLi(cat, idx, base, key, opts){
   opts = opts || {};
   const showOrigin = !!opts.showOrigin;
@@ -9208,7 +9279,7 @@ function buildItemLi(cat, idx, base, key, opts){
           <label class="edit-label edit-label-cat">Catégorie
             <select class="edit-cat">${catOptions}</select>
           </label>
-          <label class="edit-label edit-label-who">Interlocuteur (optionnel)
+          <label class="edit-label edit-label-who">Interlocuteur
             <input type="text" class="edit-who" value="${escapeAttr(eff.who || "")}" placeholder="Nom">
           </label>
         </div>
@@ -9383,14 +9454,19 @@ function buildItemLi(cat, idx, base, key, opts){
     const noteInp = li.querySelector(".courses-edit-note");
     li.querySelectorAll(".qty-step").forEach(b=>{
       b.addEventListener("mousedown", e => e.preventDefault());   // le curseur reste où il est
-      b.addEventListener("click", e=>{
-        e.stopPropagation();
+      const step = ()=>{
         const cur = qtyInp.value.trim();
         if(cur && !/^\d+$/.test(cur)) return;   // « 500 g » : à corriger à la main
         const n = Math.max(1, (cur ? parseInt(cur, 10) : 1) + parseInt(b.dataset.d, 10));
         qtyInp.value = n > 1 ? String(n) : "";
         haptic.tick();
-      });
+      };
+      // 11.40 : au doigt, − et + répondent au lever du doigt : sur iPhone, des touchers rapprochés passaient pour
+      // un double-toucher et Safari ne fabriquait pas le click (journal du 17/12 : 5 touchers, 1 seul click)
+      let tapAt = 0;
+      b.addEventListener("pointerdown", e=>{ if(e.pointerType !== "mouse") e.preventDefault(); });   // le clavier reste ouvert
+      b.addEventListener("pointerup", e=>{ if(e.pointerType === "mouse") return; e.stopPropagation(); tapAt = Date.now(); step(); });
+      b.addEventListener("click", e=>{ e.stopPropagation(); if(Date.now() - tapAt < 800) return; step(); });
     });
     [nameInp, qtyInp, noteInp].forEach(inp => inp.addEventListener("keydown", e=>{
       if(e.isComposing) return;
@@ -9455,7 +9531,8 @@ function buildItemLi(cat, idx, base, key, opts){
       const t = setTimeout(()=>{
         end(); longFired = Date.now(); haptic.tick();
         let done = false;
-        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); focusEditNow(); };
+        const yHere = lineMid(li.querySelector(".item-text")), xHere = textLeft(li.querySelector(".item-text"));   // 11.40 : mesuré tant que la ligne est à l'écran (au lever du doigt, elle a pu être redessinée)
+        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); holdEditInPlace(yHere, xHere); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
         document.addEventListener("touchend", open, true); document.addEventListener("pointerup", open, true);
       }, 480);
       li.classList.add("pressing");
@@ -9464,8 +9541,10 @@ function buildItemLi(cat, idx, base, key, opts){
     li.addEventListener("contextmenu", e=>{ if(Date.now() - longFired < 1500 || li.classList.contains("pressing")) e.preventDefault(); });
     li.querySelector(".courses-edit-btn").addEventListener("click", e=>{
       e.stopPropagation();
+      const y0 = lineMid(li.querySelector(".item-text")), x0 = textLeft(li.querySelector(".item-text"));   // 11.40
       editingCoursesKey = key;
       renderAll();
+      holdEditInPlace(y0, x0);
       focusEditNow();   // 11.21
     });
     // 10.53 : double-clic pour modifier, comme une tâche
@@ -9473,8 +9552,10 @@ function buildItemLi(cat, idx, base, key, opts){
       e.stopPropagation();
       clearTimeout(strikeTimer);   // 10.75 : le clic en attente ne raye pas
       try{ window.getSelection().removeAllRanges(); }catch(err){}
+      const y0 = lineMid(e.currentTarget), x0 = textLeft(e.currentTarget);   // 11.40
       editingCoursesKey = key;
       renderAll();
+      holdEditInPlace(y0, x0);
       focusEditNow();   // 11.21
     });
     li.querySelector(".delete-btn").addEventListener("click", e=>{
@@ -9558,10 +9639,12 @@ function buildItemLi(cat, idx, base, key, opts){
       toggleNoteOpen(key);
     });
   }
-  li.querySelector(".item-text").addEventListener("dblclick", ()=>{
+  li.querySelector(".item-text").addEventListener("dblclick", (e)=>{
     if(eff.note) toggleNoteOpen(key); // rend l'état d'avant le 1er clic du double-clic
+    const y0 = lineMid(e.currentTarget), x0 = textLeft(e.currentTarget);   // 11.40 : où était le texte de la tâche à l'écran
     editingKey = key;
     renderAll();
+    holdEditInPlace(y0, x0);
     focusEditNow();   // 11.21
   });
   wireDragRow(li, dragMode === "waiting" ? key : String(idx), dragMode, cat);
@@ -10121,15 +10204,26 @@ function keepAboveKeyboard(box, bottomEl, field){
     const keepTop = (field || box).getBoundingClientRect().top;   // le champ où l'on écrit reste toujours visible
     if(rb > bottom) window.scrollBy(0, Math.min(rb - bottom, Math.max(0, keepTop - top)));
   };
+  // 11.40 : on ne mesure plus pendant que le clavier monte. Avant : un premier ajustement à 50 ms, puis
+  // l'iPhone faisait son propre défilement vers le champ à la fin de l'animation du clavier : les deux
+  // s'additionnaient, et plus la tâche était bas, plus la fenêtre remontait au-delà du champ (signalé le 17/12).
+  // Maintenant : on attend que la vue soit immobile (130 ms sans redimensionnement ni défilement), puis on
+  // mesure l'état réel, défilement de l'iPhone compris, et on ne complète que ce qui manque.
+  let settle = null;
+  const soon = ()=>{ clearTimeout(settle); settle = setTimeout(fit, 130); };
   const later = ()=> setTimeout(()=>{
     if(card.isConnected && card.contains(document.activeElement)) return;
     document.body.style.paddingBottom = "";
-    vv.removeEventListener("resize", fit);
+    clearTimeout(settle);
+    vv.removeEventListener("resize", soon);
+    vv.removeEventListener("scroll", soon);
     document.removeEventListener("focusout", later, true);
   }, 300);
-  vv.addEventListener("resize", fit);
+  vv.addEventListener("resize", soon);
+  vv.addEventListener("scroll", soon);
   document.addEventListener("focusout", later, true);
-  [50, 350, 700, 1100].forEach(t => setTimeout(fit, t));
+  soon();
+  setTimeout(soon, 900);   // filet : si aucun événement n'arrive (clavier déjà ouvert)
 }
 // 11.21 : au doigt, l'iPhone n'ouvre le clavier que si le champ prend le curseur pendant le geste lui-même (le
 // double-toucher, le lever du doigt) : une image plus tard, c'est trop tard (page de test clavier-test.html, 26/11 :
@@ -15662,40 +15756,6 @@ if(ESSAI && /[?&]champ\b/.test(location.search)) (()=>{
   const apply = ()=>{ html.classList.toggle("ch-a", v === "a"); if(typeof cfFootRoom === "function") setTimeout(cfFootRoom, 50); };
   box.querySelectorAll("input").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
   const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "champ=" + v;
-  box.querySelector("[data-c]").addEventListener("click", async e=>{
-    try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
-    setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
-  });
-  apply();
-})();
-// ---- banc 11.21 (essai.html?demo&clavier) : petit journal à l'écran (touchers, dblclick, curseur), pour le téléphone
-if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
-  const box = document.createElement("pre");
-  box.style.cssText = "position:fixed;left:4px;right:4px;top:4px;z-index:9000;max-height:9.5em;overflow:hidden;margin:0;padding:4px 6px;background:rgba(20,30,30,.82);color:#cfe;font:11px/1.25 monospace;border-radius:6px;pointer-events:none;white-space:pre-wrap";
-  document.body.appendChild(box);
-  const lines = [], t0 = Date.now();
-  const log = s => { lines.push(((Date.now() - t0) / 1000).toFixed(2) + " " + s); while(lines.length > 7) lines.shift(); box.textContent = lines.join("\n"); };
-  const nm = el => !el ? "?" : (el.id ? "#" + el.id : (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName));
-  ["touchend", "click", "dblclick"].forEach(t => document.addEventListener(t, e => log(t + " " + nm(e.target) + (e.isTrusted ? "" : " (appli)")), true));
-  document.addEventListener("focusin", e => log("curseur → " + nm(e.target)), true);
-  document.addEventListener("focusout", e => log("curseur quitte " + nm(e.target)), true);
-  if(window.visualViewport) visualViewport.addEventListener("resize", ()=> log("écran visible : " + Math.round(visualViewport.height) + " px"));
-  log("journal prêt (" + (isTouchUI() ? "doigt" : "souris") + ")");
-})();
-// ---- banc 11.21 (essai.html?demo&monte=0..5) : champ et écran des cases fermées (ordi) remontés de quelques px
-if(ESSAI && /[?&]monte\b/.test(location.search)) (()=>{
-  const q = new URLSearchParams(location.search), html = document.documentElement;
-  let v = q.get("monte"); if(!/^[0-5]$/.test(v || "")) v = "3";
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;right:1rem;bottom:1rem;z-index:8000;width:15rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0.8rem;box-shadow:0 10px 30px rgba(40,50,60,.15);font-size:0.85rem;color:var(--ink)";
-  document.body.appendChild(box);
-  ["click", "pointerdown"].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
-  box.innerHTML = `<div style="font:700 0.75rem 'Courier Prime',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem">Champ remonté (ordi, fermé)</div>`
-    + ["0", "2", "3", "4", "5"].map(k => `<label style="display:inline-flex;gap:.25rem;align-items:center;margin:.2rem .5rem .2rem 0;cursor:pointer"><input type="radio" name="mt" value="${k}"${k === v ? " checked" : ""}>${k === "3" ? "3 px (retenu)" : k + " px"}</label>`).join("")
-    + `<button type="button" data-c style="display:block;width:100%;margin-top:.6rem;font:inherit;font-size:.82rem;padding:.4rem;border:0;border-radius:8px;cursor:pointer;background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--btn-ink)">Copier le lien des réglages</button>`;
-  const apply = ()=> html.style.setProperty("--cf-up", v + "px");
-  box.querySelectorAll("input").forEach(i => i.addEventListener("change", ()=>{ v = i.value; apply(); }));
-  const link = ()=> location.origin + location.pathname + "?" + (q.has("demo") ? "demo&" : "") + "monte=" + v;
   box.querySelector("[data-c]").addEventListener("click", async e=>{
     try{ await navigator.clipboard.writeText(link()); e.target.textContent = "Lien copié"; }catch(err){ prompt("Lien des réglages :", link()); }
     setTimeout(()=>{ e.target.textContent = "Copier le lien des réglages"; }, 1600);
