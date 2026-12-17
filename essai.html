@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.49 -->
+<!-- Sous le tapis — version AUTONOME 11.50 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1228,6 +1228,8 @@ header{
 .prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 42.8px); padding-right:calc(var(--prog-plus-r, 50px) - 0.9rem); cursor:default; }   /* 11.45 : marge à droite : texte et champ s'arrêtent sous le bord droit du + ; 17/12 (soir) : un cran à droite : la case à cocher sous le début du texte des points urgents (mesuré), pour ne pas les confondre */
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
+.prog-list li{ position:relative; }
+@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
@@ -4304,7 +4306,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.49</span>
+    <span class="version-tag">v11.50</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8560,7 +8562,8 @@ function progTopHtml(picks){
     if(progSwap === p.key){ rows += field(p.key, p.text, "Remplacer « " + p.text + " »"); return; }
     rows += `<li class="prog-item${p.done ? " done" : ""}" data-key="${escapeAttr(p.key)}">` +
       `<button type="button" class="urgent-check prog-check${p.done ? " on" : ""}" aria-label="${p.done ? "Décocher" : "Marquer cette tâche comme faite"}"></button>` +
-      `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button></li>`;
+      `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button>` +
+      `<span class="urgent-actions prog-actions"><button type="button" class="delete-btn prog-x" aria-label="Retirer du programme" data-tip="Retirer du programme"><span class="x">&times;</span></button></span></li>`;   // 11.50 : la croix au survol retire du programme (la tâche reste dans sa liste)
   });
   const wantField = n < PROG_BASE || (progMore && n < PROG_LIMIT);
   if(wantField) rows += field("", "Choisir une tâche…");
@@ -8676,9 +8679,13 @@ function wireProg(band){
     haptic.attach(c);
   });
   // un clic sur la tâche rouvre le menu à sa place (changer, ou retirer du programme)
+  panel.querySelectorAll(".prog-x").forEach(x=>{
+    x.addEventListener("click", (e)=>{ e.stopPropagation(); setProg(x.closest(".prog-item").dataset.key, false); renderAll(); });
+    haptic.attach(x);
+  });
   panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
-      if(e.target.closest(".prog-check")) return;
+      if(e.target.closest(".prog-check, .prog-actions")) return;
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");
