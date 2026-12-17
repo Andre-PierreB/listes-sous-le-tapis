@@ -1172,41 +1172,41 @@ header{
 .lucky-line.can-reset > .lucky-opts, .lucky-line.can-reset > .lucky-head{ cursor:pointer; }
 .prog-head{
   appearance:none; border:none; background:transparent; cursor:pointer; font:inherit; color:var(--phrase); line-height:1;
-  /* 17/12 (2) : à droite, comme « Une petite en passant ? » avant : soleil sous la plume, titre qui finit où finit « Sous le tapis » */
-  display:flex; flex-direction:row-reverse; align-items:center; gap:calc(0.9rem + 16.5px);
-  width:100%; justify-content:flex-start; padding:0; margin:0;
+  /* à gauche (retour du 17/12 au soir) : soleil sous le triangle de la case urgente, titre sur son titre (mesuré à l'encre, 16/12) */
+  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 0;
   border-radius:8px; transition:background .15s ease;
 }
-.prog-ico{ flex:none; line-height:0; margin-right:0.35rem; }
+.prog-ico{ flex:none; line-height:0; margin-right:14.6px; }
 .prog-lead{
+  /* 17/12 (soir) : même style que « N points urgents » (graisse, interlettrage, taille) */
   font-family:'Courier Prime', 'Courier New', Courier, monospace;
-  font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
+  font-size:0.74rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap;
   position:relative; top:2.5px;   /* centré sur le soleil, à l'encre (le dessin du soleil descend jusqu'à l'horizon) */
 }
-.prog-count{ position:relative; top:2.5px; margin-right:calc(0.55rem - 0.9rem - 16.5px) !important; }   /* près du titre (l'écart soleil / titre ne vaut pas pour la bulle) */
+.prog-count{ position:relative; top:2.5px; }
 .prog-count{
-  margin:-3px 0; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;   /* la bulle ne grandit pas la ligne */
+  margin:-3px 0 -3px 0.55rem; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;   /* la bulle ne grandit pas la ligne */
   min-width:1.25rem; height:1.25rem; padding:0 0.3rem; border-radius:0.7rem; display:inline-flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--lucky-lemon) 35%, var(--surface)); color:var(--phrase);
 }
 .prog-band.closed .prog-head{ pointer-events:none; }   /* fermée : la bande entière est le bouton */
 .prog-head:focus-visible{ outline:2px solid var(--lucky-lemon); outline-offset:1px; }
-/* 17/12 (2) : « Une petite en passant ? » de l'autre côté, à gauche, sous les tâches du programme */
-.prog-band > .lucky-line .lucky-head{ flex-direction:row; justify-content:flex-start; margin-right:0; }
-.prog-band > .lucky-line .lucky-head .lucky-lead{ margin-left:0; }
 /* 17/12 (2) : les tâches du programme dans la mise en page de la case urgente (puces, alignements, case au
    survol, survol de la ligne), dans le bleu de la bande au lieu du mauve */
 .prog-band{ --urgent-ink:var(--phrase); --urgent:var(--lucky-lemon); --ub-bg:var(--lucky-bg); }
-.prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px); cursor:default; }
+.prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 42.8px); cursor:default; }   /* 17/12 (soir) : un cran à droite : la case à cocher sous le début du texte des points urgents (mesuré), pour ne pas les confondre */
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
-.prog-item.done .urgent-bullet{ opacity:0; }
-.prog-check.on{ opacity:1; border-color:var(--urgent-ink); }
+/* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
+.prog-list .urgent-bullet{ display:none; }
+.prog-list .urgent-jump{ padding-left:7.8px; }   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
+.prog-list .prog-check{ opacity:1; }
+.prog-check.on{ border-color:var(--urgent-ink); }
 .prog-check.on::after{ opacity:1; }
 .prog-field-row:hover{ background:none !important; }
 .prog-field-row > .urgent-check{ visibility:hidden; }   /* même rangée qu'une tâche : le texte du champ tombe sur celui des tâches */
-.prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 1.45rem; }
+.prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 7.8px; }
 .prog-field > .prog-input{ margin-left:calc(-0.6rem - 1px); width:calc(100% + 0.6rem + 1px); }
 .prog-more-row{ display:flex; justify-content:flex-end; margin-top:0.2rem; }
 .prog-more{ width:22px; height:22px; border-radius:7px; font-size:0.95rem; border-color:color-mix(in srgb, var(--lucky-lemon) 70%, var(--line)); }
@@ -1218,7 +1218,7 @@ header{
 }
 .prog-input:focus{ outline:none; border-style:solid; border-color:var(--lucky-lemon); box-shadow:0 0 0 1px var(--lucky-lemon); }
 .prog-sugg{
-  display:none; position:absolute; z-index:30; left:calc(1.45rem - 0.6rem - 1px); top:calc(100% + 2px); width:min(32rem, calc(100% - 1.45rem));
+  display:none; position:absolute; z-index:30; left:calc(7.8px - 0.6rem - 1px); top:calc(100% + 2px); width:min(32rem, calc(100% - 1.45rem));
   max-height:min(22rem, 55vh); overflow-y:auto; overscroll-behavior:contain;
   background:var(--surface); border-radius:10px; box-shadow:var(--shadow), 0 8px 24px -8px rgba(0,0,0,.25); padding:0.3rem;
 }
@@ -1236,11 +1236,13 @@ header{
 .prog-opt:hover, .prog-opt.sel{ background:color-mix(in srgb, var(--lucky-lemon) 25%, var(--surface)); }
 .prog-none{ display:block; padding:0.45rem 0.6rem; color:var(--ink-faint); font-size:0.9rem; }
 @media (max-width:560px){
-  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px); }   /* texte des tâches sur celui de la case urgente (mesuré) */
+  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px); }   /* case à cocher sous le début du texte des points urgents (mesuré) */
   .prog-lead, .prog-count{ top:1.25px; }   /* titre centré sur le soleil, à l'encre (mesuré au téléphone) */
   .prog-more{ width:30px; height:30px; border-radius:8px; font-size:1.1rem; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-sugg{ left:0; width:100%; }
+  .prog-ico{ margin-right:16.8px; }
+  .prog-head{ margin-left:1.5px; }
 }
 
 /* ---------- listes ---------- */
@@ -9061,6 +9063,8 @@ function renderLuckyInner(){
   el.querySelectorAll("button.lucky-pick").forEach(btn=>{
     btn.addEventListener("click", (e)=>{
       e.stopPropagation();
+      const prev = getLuckyChosen();
+      if(prev && prev !== btn.dataset.key) setProg(prev, false);   // 17/12 : changer d'avis remplace, n'ajoute pas
       setLuckyChosen(btn.dataset.key);
       const o = overrides[btn.dataset.key] || {};
       if(!progMine({ prog: o.prog || "", progBy: o.progBy || "" })) setProg(btn.dataset.key, true);   // 17/12 : elle file en bas du programme

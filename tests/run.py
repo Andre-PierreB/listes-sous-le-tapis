@@ -129,6 +129,10 @@ async def t_programme(pg):
         pl = await js(pg, "progList().map(p=>p.text)")
         check(pl[-1] == pick.strip(), f"la tâche du trèfle n'est pas en bas du programme : {pl} / {pick}")
         check(await pg.locator("#luckyLine .lucky-opts .lucky-check").count() == 0, "le trèfle ne doit plus avoir de case à cocher")
+        other = await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.text_content()
+        await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.click(); await pg.wait_for_timeout(300)
+        pl = await js(pg, "progList().map(p=>p.text)")
+        check(pl[-1] == other.strip() and pick.strip() not in pl, f"changer d'avis dans le trèfle doit remplacer, pas ajouter : {pl}")
         await pg.locator("#luckyLine .lucky-head .lucky-lead").click(); await pg.wait_for_timeout(300)
         check(await js(pg, "progList().map(p=>p.text)") == ["Repeindre"], "revenir sur le choix du trèfle doit le retirer du programme")
     # cocher dans le programme : barrée, gardée jusqu'au lendemain ; pas faite : reste
