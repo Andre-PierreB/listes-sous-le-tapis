@@ -1234,7 +1234,7 @@ header{
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-list li{ position:relative; }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
-@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* au doigt : la croix reste visible, discrète */
+@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
@@ -1278,7 +1278,14 @@ header{
 .prog-opt:hover, .prog-opt.sel{ background:color-mix(in srgb, var(--lucky-lemon) 25%, var(--surface)); }
 .prog-none{ display:block; padding:0.45rem 0.6rem; color:var(--ink-faint); font-size:0.9rem; }
 @media (max-width:560px){
-  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px); }   /* case à cocher sous le début du texte des points urgents (mesuré) */
+  /* 11.53 : téléphone : mise en page des listes : case de 18 px à la place de celle des listes, texte sur leur texte
+     (mesuré : case à 61,5 px du bord de la case, texte 14,7 px après) ; marge droite comme celle des lignes des listes */
+  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px - 32.2px); padding-right:6.3px; }
+  .prog-list .urgent-check{ width:18px; height:18px; border-radius:5px; border-color:var(--ink-faint); margin-top:calc(0.3rem + var(--task-size) * 0.65 - 9px); }
+  .prog-list .urgent-check::after{ left:5px; top:1.5px; width:5px; height:9px; border-color:white; border-width:0 2px 2px 0; }
+  .prog-list .prog-check.on{ background:var(--ink-faint); border-color:var(--ink-faint); }
+  .prog-list .urgent-jump{ padding-left:8.4px; }
+  .prog-field{ padding-left:8.4px; }
   .prog-lead, .prog-count{ top:2.4px; }   /* titre centré sur le soleil, à l'encre (mesuré au téléphone) */
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-sugg{ left:0; width:100%; }
