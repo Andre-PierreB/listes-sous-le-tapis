@@ -80,6 +80,11 @@ async def t_soleil_vers_programme(pg):
     check("active" in await pg.locator("li.item.editing .edit-prog").get_attribute("class"), "le soleil n'est pas allumé pour une tâche au programme")
     await pg.locator("li.item.editing .edit-egg").click(); await pg.locator("li.item.editing .edit-save").click(); await pg.wait_for_timeout(400)
     check(await js(pg, "progList().length") == 0, "mise en couvaison, elle doit sortir du programme")
+    # 11.48 : Échap dans le champ ferme le menu, pas la bande
+    await js(pg, "setProgOpen(true); renderAll()")
+    await pg.locator("#progBand .prog-input").first.click(); await pg.keyboard.type("xyz"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+    check(await js(pg, "progOpen") is True and await pg.locator("#progBand .prog-input").count() >= 1, "Échap ne doit pas refermer la bande")
+    check(await pg.locator("#progBand .prog-sugg.on").count() == 0, "Échap doit fermer le menu")
 
 async def t_urgent_date_retire(pg):
     """11.37 : le triangle d'une tâche urgente par sa date la sort de l'urgence, tant que la date ne change pas."""
