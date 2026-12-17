@@ -3,6 +3,23 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.52 (publiée avec les bancs 11.41 à 11.51) : « Au programme », sans date, devient la bande principale (ancien
+    habit du trèfle : halo au survol, toute la bande = un bouton fermée ; « Une petite en passant ? » dedans, à
+    droite, cachée bande fermée, son titre la referme aussi). Une vraie liste, sans limite : cases à cocher
+    toujours visibles sous le début du texte des points urgents ; cochée, barrée jusqu'au lendemain puis sortie ;
+    pas faite, elle reste ; elle ne va plus dans la case urgente. Un champ de base ; le + (ligne du titre, même
+    taille et même distance au bord que celui des listes, bande ouverte seulement) ajoute un champ, curseur dedans,
+    sans menu, et devient − tant que ce champ est là. Menu : toutes les tâches, recherche par mots (début de mot
+    d'abord), urgentes d'abord ; texte sans tâche trouvée + Entrée = nouvelle tâche en tête de la première liste,
+    mise au programme ; Échap ferme le menu seulement. Clic sur une tâche = la changer ou la retirer ; croix au
+    survol = retirer (la tâche reste dans sa liste). Marge à droite sous le +. Toute la ligne du titre referme.
+    On y envoie une tâche par le soleil de la case urgente (capsule des listes : urgent, En cours, soleil ; fond
+    de la case, plus de tranche de texte visible), par le soleil de la fenêtre de modification (à droite de l'œuf
+    et du triangle, rapprochés ; exclut l'œuf ; pas pour « En cours »), ou par le trèfle (choisir remplace,
+    gauche / droite dans un ordre stable). Soleil redessiné (disque coupé par l'horizon, trait 2,2) : à
+    l'ouverture il se lève en plein soleil (au centre, horizon effacé, huit rayons), il se couche à la fermeture ;
+    levé et teinté de jaune sur les boutons d'une tâche au programme. Pendant une modification, plus rien n'est
+    grisé (le reste ne réagit toujours pas, programme compris).
   - 11.40 : modifier une tâche ou un article de mémo = une fenêtre dans la case : le titre de la liste reste, les
     autres lignes, la saisie rapide, la flèche de tri, « +n ↓ » (et dans un mémo « Ajouter un article », « Vider les
     rayés ») s'effacent ; la case prend la hauteur du formulaire, sans défilement. Le texte du champ tombe exactement
