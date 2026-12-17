@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.42 -->
+<!-- Sous le tapis — version AUTONOME 11.43 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -631,6 +631,7 @@ body{
   .cat-quick{ font-size:16px; }
   /* 10.68 : au doigt, des boutons plus confortables (Hiske) : +, pleine page, ordre, poignée */
   .cat-head-right .add-btn{ width:30px; height:30px; margin-block:-1px; font-size:1.1rem; border-radius:8px; margin-right:0.9rem; }
+  .prog-band .prog-more{ width:30px; height:30px; font-size:1.1rem; border-radius:8px; }
   .cat-full{ padding:7px; } .cat-full svg{ width:17px; height:17px; }
   .category > .cat-order{ padding:8px 9px; left:3.3rem; bottom:0.05rem; }
   .category .cat-grip{ padding:6px 5px; bottom:0.02rem; }
@@ -1208,8 +1209,11 @@ header{
 .prog-field-row > .urgent-check{ visibility:hidden; }   /* même rangée qu'une tâche : le texte du champ tombe sur celui des tâches */
 .prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 7.8px; }
 .prog-field > .prog-input{ margin-left:calc(-0.6rem - 1px); width:calc(100% + 0.6rem + 1px); }
-.prog-more-row{ display:flex; justify-content:flex-end; margin-top:0.2rem; }
-.prog-more{ width:22px; height:22px; border-radius:7px; font-size:0.95rem; border-color:color-mix(in srgb, var(--lucky-lemon) 70%, var(--line)); }
+.prog-band{ position:relative; }
+/* 17/12 (nuit) : le + sur la ligne du titre, à droite, à la même distance du bord que celui des listes (mesurée
+   sur une liste au rendu : --prog-plus-r), même bouton, même taille ; seulement bande ouverte */
+.prog-band .prog-more{ position:absolute; right:var(--prog-plus-r, 50px); top:calc(0.7rem - 3px + 12px); transform:translateY(-50%);
+  width:24px; height:24px; font-size:1rem; border-radius:7px; }
 .prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
 .prog-input{
   width:100%; box-sizing:border-box; font-family:var(--font-task); font-size:var(--task-size); color:var(--ink);
@@ -1238,7 +1242,6 @@ header{
 @media (max-width:560px){
   .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px); }   /* case à cocher sous le début du texte des points urgents (mesuré) */
   .prog-lead, .prog-count{ top:1.25px; }   /* titre centré sur le soleil, à l'encre (mesuré au téléphone) */
-  .prog-more{ width:30px; height:30px; border-radius:8px; font-size:1.1rem; }
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-sugg{ left:0; width:100%; }
   .prog-ico{ margin-right:16.8px; }
@@ -4267,7 +4270,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.42</span>
+    <span class="version-tag">v11.43</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8519,10 +8522,8 @@ function progTopHtml(picks){
   });
   const wantField = n < PROG_BASE || (progMore && n < PROG_LIMIT);
   if(wantField) rows += field("", "Choisir une tâche…");
-  let more = "";
-  if(!wantField && n < PROG_LIMIT)
-    more = `<div class="prog-more-row"><button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button></div>`;
-  return html + `<div class="prog-panel"><ul class="urgent-list prog-list">${rows}</ul>${more}</div>`;
+  const more = n < PROG_LIMIT ? `<button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button>` : "";
+  return html + more + `<div class="prog-panel"><ul class="urgent-list prog-list">${rows}</ul></div>`;
 }
 // propositions : toutes les tâches des listes (17/12 (2)), les urgentes d'abord ; le texte tapé filtre (sans accents)
 function progSuggestions(q){
@@ -8556,6 +8557,12 @@ function renderProgBand(){
   }
   top.innerHTML = progTopHtml(picks);
   wireProg(band);
+  // le + à la même distance du bord droit que celui d'une liste (elle dépend du doigt / de la souris)
+  if(progOpen){
+    const add = document.querySelector(".category:not(.collapsed) .cat-head-right .add-btn");
+    const cat = add && add.closest(".category");
+    if(cat){ const d = cat.getBoundingClientRect().right - add.getBoundingClientRect().right; if(d > 0) band.style.setProperty("--prog-plus-r", d + "px"); }
+  }
 }
 function toggleProg(on){
   haptic.tap();
@@ -8625,10 +8632,10 @@ function wireProg(band){
       if(i) i.focus({ preventScroll:true });
     });
   });
-  const more = panel.querySelector(".prog-more");
-  if(more) more.addEventListener("click", ()=>{
-    progMore = true; progQuery = "";
-    progGlide(band, renderProgBand);
+  const more = top.querySelector(".prog-more");
+  if(more) more.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    if(!top.querySelector(".prog-input")){ progMore = true; progQuery = ""; progGlide(band, renderProgBand); }
     const i = document.querySelector("#progTop .prog-input");
     if(i) i.focus({ preventScroll:true });
   });
