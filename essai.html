@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.52 -->
+<!-- Sous le tapis — version AUTONOME 11.53 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -3923,8 +3923,8 @@ html.no-select, html.no-select *{ -webkit-user-select:none !important; user-sele
      ligne ; cachés, ils ne réagissent pas */
   .urgent-list li.revealed .urgent-check{ opacity:1; }
   .urgent-list li.revealed .urgent-actions{ opacity:1; pointer-events:auto; }
-  .urgent-list li:not(.revealed) .urgent-check,
-  .urgent-list li:not(.revealed) .haptic-wrap{ pointer-events:none; }
+  .urgent-list:not(.prog-list) li:not(.revealed) .urgent-check,
+  .urgent-list:not(.prog-list) li:not(.revealed) .haptic-wrap{ pointer-events:none; }   /* 11.53 : pas dans le programme (cases toujours visibles) */
   [data-tip]::after{ display:none; }
 }
 
@@ -4312,7 +4312,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.52</span>
+    <span class="version-tag">v11.53</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8681,7 +8681,11 @@ function wireProg(band){
   if(head){
     if(progOpen) head.addEventListener("click", (e)=>{ e.stopPropagation(); toggleProg(false); });
     else head.tabIndex = -1;   // fermée : c'est la bande entière qui est le bouton
-    haptic.attach(progOpen ? head : band);
+    // 11.53 : iPhone : le voile qui fait vibrer est posé sur la bande, qui n'est pas redessinée : on retire l'ancien à
+    // chaque rendu (avant, il restait une fois la bande ouverte et avalait tous les touchers : rien ne marchait).
+    // Seulement bande fermée ; la tête n'en a pas (l'enveloppe cassait sa largeur).
+    band.querySelectorAll(":scope > .haptic-tap").forEach(l => l.remove());
+    if(!progOpen) haptic.attach(band);
   }
   const panel = top.querySelector(".prog-panel");
   if(!panel) return;

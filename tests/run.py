@@ -100,6 +100,27 @@ async def t_soleil_vers_programme(pg):
     await pg.locator("#progBand .prog-input").first.click(); await pg.wait_for_timeout(200)
     check(await pg.locator("#progBand .prog-sugg.on").count() == 1, "après Échap, un clic dans le champ doit rouvrir le menu")
 
+async def t_programme_iphone(pg):
+    """11.53 : iPhone (pas de vibrate, doigt : voile « haptic ») : bande, +, −, case, tâche, titre réagissent au doigt."""
+    ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    await ctx.add_init_script("delete Navigator.prototype.vibrate;")
+    q = await ctx.new_page()
+    try:
+        await q.goto(pg.url.split("?")[0]); await q.wait_for_timeout(1000)
+        c = await new_list(q, "Maison")
+        await add_tasks(q, c, "Laver la voiture")
+        await js(q, "([id]) => { setProg(itemKey(id, 0), true); setProgOpen(false); renderAll(); }", [c])
+        async def tap(sel):
+            bb = await q.locator(sel).first.bounding_box()
+            await q.touchscreen.tap(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); await q.wait_for_timeout(800)
+        await tap("#progBand"); check(await js(q, "progOpen") is True, "iPhone : la bande ne s'ouvre pas")
+        await tap("#progBand .prog-more"); check(await q.locator("#progBand .prog-input").count() == 1, "iPhone : le + ne marche pas")
+        await tap("#progBand .prog-less"); check(await q.locator("#progBand .prog-input").count() == 0, "iPhone : le − ne marche pas")
+        await tap("#progBand .prog-check"); check(await js(q, "progList().map(p=>p.done)") == [True], "iPhone : la case ne coche pas")
+        await tap("#progBand .prog-lead"); check(await js(q, "progOpen") is False, "iPhone : le titre ne referme pas")
+    finally:
+        await ctx.close()
+
 async def t_urgent_date_retire(pg):
     """11.37 : le triangle d'une tâche urgente par sa date la sort de l'urgence, tant que la date ne change pas."""
     c = await new_list(pg, "Factures")
