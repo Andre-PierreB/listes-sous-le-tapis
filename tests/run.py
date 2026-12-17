@@ -84,8 +84,16 @@ async def t_soleil_vers_programme(pg):
     await js(pg, "([id]) => { setProg(itemKey(id, 0), true); setProgOpen(true); renderAll(); }", [c])
     it = pg.locator("#progBand .prog-item", has_text="Tailler"); await it.hover(); await it.locator(".prog-x").click(); await pg.wait_for_timeout(300)
     check(await js(pg, "progList().length") == 0 and await pg.locator(f"#cat-{c} .item", has_text="Tailler").count() == 1, "la croix doit retirer du programme sans effacer la tâche")
+    # 11.51 : un texte qui ne trouve rien devient une tâche de la première liste, mise au programme
+    await js(pg, "setProgOpen(true); renderAll()")
+    await pg.locator("#progBand .prog-input").first.click(); await pg.keyboard.type("Arroser le basilic"); await pg.wait_for_timeout(150)
+    check(await pg.locator("#progBand .prog-opt-new").count() == 1, "sans tâche trouvée, le menu doit proposer d'en créer une")
+    await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
+    check("Arroser le basilic" in await js(pg, "progList().map(p=>p.text)"), "Entrée sur un texte nouveau doit créer la tâche au programme")
+    check(await js(pg, "(()=>{ const c = DATA[getCategoryOrder().find(i => DATA[i] && !isCategoryDeleted(DATA[i].id) && !isSideList(DATA[i].id))]; return getEffectiveItems(c).some(b => b.t === 'Arroser le basilic'); })()"), "la nouvelle tâche doit aller dans la première liste")
     # 11.48 : Échap dans le champ ferme le menu, pas la bande
     await js(pg, "setProgOpen(true); renderAll()")
+    await pg.locator("#progBand .prog-more").click(); await pg.wait_for_timeout(600)
     await pg.locator("#progBand .prog-input").first.click(); await pg.keyboard.type("xyz"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
     check(await js(pg, "progOpen") is True and await pg.locator("#progBand .prog-input").count() >= 1, "Échap ne doit pas refermer la bande")
     check(await pg.locator("#progBand .prog-sugg.on").count() == 0, "Échap doit fermer le menu")
@@ -133,7 +141,7 @@ async def t_programme(pg):
     await pg.locator(B).click(); await pg.wait_for_timeout(700)
     check(await pg.locator(f"{B} .prog-input").count() == 1, "un seul champ de base")
     check(not await js(pg, "!!(document.activeElement && document.activeElement.classList.contains('prog-input'))"), "le champ ne doit pas prendre le curseur à l'ouverture")
-    await pg.locator(f"{B} .prog-input").focus(); await pg.wait_for_timeout(150)
+    await pg.locator(f"{B} .prog-input").click(); await pg.wait_for_timeout(150)
     offre = await js(pg, "[...document.querySelectorAll('#progBand .prog-opt-text')].map(e=>e.textContent)")
     check(offre[:3] == ["Tondre", "Repeindre", "Ranger la cave"] and "Vider le grenier" in offre, f"le menu doit proposer toutes les tâches, les urgentes d'abord : {offre}")
     await pg.keyboard.type("tond"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
@@ -141,6 +149,7 @@ async def t_programme(pg):
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(600)
     # 11.49 : champ vide ajouté : le + devient un − qui le retire
     check(await pg.locator(f"{B} .prog-more.prog-less").count() == 1, "avec un champ vide ajouté, le + doit devenir un −")
+    check(await js(pg, "!!(document.activeElement && document.activeElement.classList.contains('prog-input'))") and await pg.locator(f"{B} .prog-sugg.on").count() == 0, "après le +, le curseur doit être dans le champ, sans menu")
     await pg.locator(f"{B} .prog-less").click(); await pg.wait_for_timeout(600)
     check(await pg.locator(f"{B} .prog-input").count() == 0 and await pg.locator(f"{B} .prog-more:not(.prog-less)").count() == 1, "le − doit retirer le champ et rendre le +")
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(600)

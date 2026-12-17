@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.50 -->
+<!-- Sous le tapis — version AUTONOME 11.51 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1197,6 +1197,8 @@ header{
   border-radius:8px; transition:background .15s ease;
 }
 .prog-ico{ flex:none; line-height:0; margin-right:14.6px; }
+/* 11.51 : ouverte, toute la ligne du titre referme (jusqu'à un peu avant le +), sans effet de survol */
+.prog-band.open .prog-head{ display:flex; width:calc(100% + 0.9rem - var(--prog-plus-r, 50px) - 40px); }
 /* 11.47 : le soleil levé (bande ouverte, tâche au programme) : il monte, ses rayons s'allongent ; à l'ouverture il se lève,
    à la fermeture il redescend (les rayons rentrent d'abord) */
 .ps .ps-sun{ transition:transform .55s cubic-bezier(.4,0,.6,1) .15s; }
@@ -1229,6 +1231,7 @@ header{
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-list li{ position:relative; }
+.prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 @media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
@@ -1246,6 +1249,7 @@ header{
    sur une liste au rendu : --prog-plus-r), même bouton, même taille ; seulement bande ouverte */
 .prog-band .prog-more{ position:absolute; right:var(--prog-plus-r, 50px); top:calc(0.7rem - 3px + 12px); transform:translateY(-50%);
   width:24px; height:24px; font-size:1rem; border-radius:7px; }
+.prog-opt-new .prog-opt-text{ font-style:italic; }
 .prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
 .prog-input{
   width:100%; box-sizing:border-box; font-family:var(--font-task); font-size:var(--task-size); color:var(--ink);
@@ -4306,7 +4310,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.50</span>
+    <span class="version-tag">v11.51</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8563,7 +8567,7 @@ function progTopHtml(picks){
     rows += `<li class="prog-item${p.done ? " done" : ""}" data-key="${escapeAttr(p.key)}">` +
       `<button type="button" class="urgent-check prog-check${p.done ? " on" : ""}" aria-label="${p.done ? "Décocher" : "Marquer cette tâche comme faite"}"></button>` +
       `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button>` +
-      `<span class="urgent-actions prog-actions"><button type="button" class="delete-btn prog-x" aria-label="Retirer du programme" data-tip="Retirer du programme"><span class="x">&times;</span></button></span></li>`;   // 11.50 : la croix au survol retire du programme (la tâche reste dans sa liste)
+      `<span class="urgent-actions prog-actions"><button type="button" class="delete-btn prog-x" aria-label="Retirer du programme"><span class="x">&times;</span></button></span></li>`;   // 11.50 : la croix au survol retire du programme (la tâche reste dans sa liste)
   });
   const wantField = n < PROG_BASE || (progMore && n < PROG_LIMIT);
   if(wantField) rows += field("", "Choisir une tâche…");
@@ -8574,16 +8578,21 @@ function progTopHtml(picks){
   return html + more + `<div class="prog-panel"><ul class="urgent-list prog-list">${rows}</ul></div>`;
 }
 // propositions : toutes les tâches des listes (17/12 (2)), les urgentes d'abord ; le texte tapé filtre (sans accents)
+// 11.51 : chaque mot tapé, dans n'importe quel ordre ; d'abord les tâches où les mots commencent un mot de la tâche
+// (« eau » trouve « Eau chaude » avant « cadeau »), puis les autres ; urgentes d'abord dans chaque groupe
 function progSuggestions(q){
-  const nq = coursesNorm(q);
+  const words = coursesNorm(q).split(" ").filter(Boolean);
   const urg = new Set(collectUrgentItems().filter(e => !e.relance).map(e => e.key));
-  const first = [], rest = [];
+  const groups = [[], [], [], []];
   progEachTask((key, cat, eff)=>{
     if(eff.waiting || eff.egg || progMine(eff)) return;
-    if(nq && !coursesNorm(eff.t).includes(nq)) return;
-    (urg.has(key) ? first : rest).push({ key, cat, text: eff.t, urgent: urg.has(key) });
+    const t = coursesNorm(eff.t);
+    if(!words.every(w => t.includes(w))) return;
+    const parts = t.split(/[^a-z0-9]+/);
+    const starts = words.every(w => parts.some(x => x.startsWith(w)));
+    groups[(starts ? 0 : 2) + (urg.has(key) ? 0 : 1)].push({ key, cat, text: eff.t, urgent: urg.has(key) });
   });
-  return first.concat(rest);
+  return [].concat(...groups);
 }
 function renderProgBand(){
   const band = document.getElementById("progBand"), top = document.getElementById("progTop"), lucky = document.getElementById("luckyLine");
@@ -8689,18 +8698,27 @@ function wireProg(band){
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");
-      if(i) i.focus({ preventScroll:true });
+      if(i){ i.focus({ preventScroll:true }); i.click(); }   // le menu pour en changer s'ouvre d'emblée
     });
   });
   const more = top.querySelector(".prog-more");
   if(more) more.addEventListener("click", (e)=>{
     e.stopPropagation();
-    progMore = !more.classList.contains("prog-less"); progQuery = ""; progGlide(band, renderProgBand);   // 11.45 : le champ arrive sans s'activer : pas de menu tant qu'on n'y clique pas
+    progMore = !more.classList.contains("prog-less"); progQuery = ""; progGlide(band, renderProgBand);
+    const f = progMore && document.querySelector("#progTop .prog-field:not([data-key]) .prog-input");
+    if(f) f.focus({ preventScroll:true });   // 11.51 : le curseur est dans le nouveau champ, prêt à écrire (sans menu)   // 11.45 : le champ arrive sans s'activer : pas de menu tant qu'on n'y clique pas
   });
   panel.querySelectorAll(".prog-input").forEach(inp=>{
     const box = inp.parentElement.querySelector(".prog-sugg");
     const swapping = inp.closest(".prog-field").dataset.key || null;
     let list = [], sel = -1;
+    // 11.51 : un texte qui ne trouve aucune tâche devient une vraie tâche, en tête de la première liste, mise au programme
+    const firstList = ()=>{ for(const i of getCategoryOrder()){ const c = DATA[i]; if(c && !isCategoryDeleted(c.id) && !isSideList(c.id)) return c; } return null; };
+    const create = ()=>{
+      const t = inp.value.trim(), cat = firstList();
+      if(!t || !cat) return;
+      choose(itemKey(cat.id, insertItem(cat, { t })));
+    };
     const choose = (key)=>{
       if(swapping) setProg(swapping, false);     // key vide : « Retirer du programme »
       if(key) setProg(key, true);
@@ -8714,8 +8732,13 @@ function wireProg(band){
       const opts = list.map((p, i)=> p.remove
         ? `<button type="button" class="prog-opt prog-opt-remove" role="option" data-i="${i}"><span class="prog-opt-text">Retirer du programme</span></button>`
         : `<button type="button" class="prog-opt${p.urgent ? " urg" : ""}" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`);
-      const none = list.some(p => !p.remove) ? "" : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche trouvée" : "Aucune tâche"}</span>`;
+      const fl = firstList();
+      const none = list.some(p => !p.remove) ? ""
+        : inp.value.trim() && fl ? `<button type="button" class="prog-opt prog-opt-new" role="option"><span class="prog-opt-text">Nouvelle tâche : « ${escapeAttr(inp.value.trim())} »</span><span class="prog-cat">${escapeAttr(fl.title)}</span></button>`
+        : `<span class="prog-none">Aucune tâche</span>`;
       box.innerHTML = none + opts.join("");
+      const nb = box.querySelector(".prog-opt-new");
+      if(nb){ nb.addEventListener("mousedown", e=> e.preventDefault()); nb.addEventListener("click", create); }
       box.classList.add("on");
       box.querySelectorAll(".prog-opt").forEach(b=>{
         b.addEventListener("mousedown", e=> e.preventDefault());   // le champ garde le curseur
@@ -8723,8 +8746,8 @@ function wireProg(band){
       });
     };
     const mark = ()=> box.querySelectorAll(".prog-opt").forEach((b, i)=> b.classList.toggle("sel", i === sel));
-    inp.addEventListener("focus", show);
-    inp.addEventListener("click", ()=>{ if(!box.classList.contains("on")) show(); });   // 11.48 : après Échap, un clic rouvre le menu
+    // 11.51 : le menu s'ouvre au clic, à la frappe ou à la flèche, plus à la seule prise du curseur (le + y met le curseur)
+    inp.addEventListener("click", ()=>{ if(!box.classList.contains("on")) show(); });
     inp.addEventListener("input", ()=>{ progQuery = inp.value; show(); });
     inp.addEventListener("blur", ()=> setTimeout(()=>{
       box.classList.remove("on");
@@ -8741,6 +8764,7 @@ function wireProg(band){
         e.preventDefault();
         const p = sel > -1 ? list[sel] : list.find(x => !x.remove);   // Entrée seule ne retire jamais
         if(p && (sel > -1 || inp.value.trim())) choose(p.key);
+        else if(!p && inp.value.trim()) create();   // 11.51 : aucune tâche trouvée : on la crée
       }else if(e.key === "Escape"){
         e.preventDefault();
         if(swapping){ progSwap = null; progQuery = ""; renderProgBand(); return; }
