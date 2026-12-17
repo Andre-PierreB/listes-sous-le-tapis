@@ -9228,9 +9228,9 @@ function lineMid(el){
   return r.top + parseFloat(cs.paddingTop || 0) + parseFloat(cs.borderTopWidth || 0) + lh / 2;   // milieu de la 1re ligne
 }
 function holdEditInPlace(y0){
-  if(typeof y0 !== "number") return;
   const t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
-  if(!t) return;
+  if(window.__kbLog) window.__kbLog("fenêtre : texte à " + Math.round(y0) + ", champ à " + (t ? Math.round(lineMid(t)) : "?"));
+  if(!Number.isFinite(y0) || !t) return;
   const d = lineMid(t) - y0;
   if(Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: "instant" });
 }
@@ -9503,7 +9503,8 @@ function buildItemLi(cat, idx, base, key, opts){
       const t = setTimeout(()=>{
         end(); longFired = Date.now(); haptic.tick();
         let done = false;
-        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); const y0 = lineMid(li.querySelector(".item-text")); editingCoursesKey = key; renderAll(); holdEditInPlace(y0); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
+        const yHere = lineMid(li.querySelector(".item-text"));   // 11.40 : mesuré tant que la ligne est à l'écran (au lever du doigt, elle a pu être redessinée)
+        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); holdEditInPlace(yHere); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
         document.addEventListener("touchend", open, true); document.addEventListener("pointerup", open, true);
       }, 480);
       li.classList.add("pressing");
@@ -10173,6 +10174,7 @@ function keepAboveKeyboard(box, bottomEl, field){
     const top = vv.offsetTop + 10, bottom = vv.offsetTop + vv.height - 10;
     const rb = bottomEl.getBoundingClientRect().bottom;
     const keepTop = (field || box).getBoundingClientRect().top;   // le champ où l'on écrit reste toujours visible
+    if(window.__kbLog) window.__kbLog("clavier : boutons à " + Math.round(rb) + ", limite " + Math.round(bottom) + ", champ à " + Math.round(keepTop));
     if(rb > bottom) window.scrollBy(0, Math.min(rb - bottom, Math.max(0, keepTop - top)));
   };
   // 11.40 : on ne mesure plus pendant que le clavier monte. Avant : un premier ajustement à 50 ms, puis
@@ -15752,6 +15754,7 @@ if(ESSAI && /[?&]clavier\b/.test(location.search)) (()=>{
   let lastY = scrollY, tmo = null;
   addEventListener("scroll", ()=>{ clearTimeout(tmo); tmo = setTimeout(()=>{ log("page à " + Math.round(scrollY) + " (" + (scrollY - lastY > 0 ? "+" : "") + Math.round(scrollY - lastY) + ")"); lastY = scrollY; }, 80); }, { passive:true });
   if(window.visualViewport) visualViewport.addEventListener("scroll", ()=> log("vue décalée de " + Math.round(visualViewport.offsetTop)));
+  window.__kbLog = log;
   log("journal prêt (" + (isTouchUI() ? "doigt" : "souris") + ")");
 })();
 // ---- banc 11.21 (essai.html?demo&monte=0..5) : champ et écran des cases fermées (ordi) remontés de quelques px
