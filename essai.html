@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.51 -->
+<!-- Sous le tapis — version AUTONOME 11.52 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1201,10 +1201,12 @@ header{
 .prog-band.open .prog-head{ display:flex; width:calc(100% + 0.9rem - var(--prog-plus-r, 50px) - 40px); }
 /* 11.47 : le soleil levé (bande ouverte, tâche au programme) : il monte, ses rayons s'allongent ; à l'ouverture il se lève,
    à la fermeture il redescend (les rayons rentrent d'abord) */
-.ps .ps-sun{ transition:transform .55s cubic-bezier(.4,0,.6,1) .15s; }
-.ps .ps-ray{ transform-box:fill-box; transform-origin:50% 100%; transition:transform .25s ease; }
-.ps .ps-more{ transform:scaleY(0); opacity:0; transition:transform .2s ease, opacity .2s ease; }
-.ps .ps-hz{ transition:opacity .35s ease .35s; }
+/* 11.52 : au coucher, tout bouge ensemble : il descend en gardant ses rayons, qui rentrent pendant la descente
+   (ceux du bas en dernier), l'horizon revient tôt (avant : rayons retirés d'abord, forme bizarre un instant) */
+.ps .ps-sun{ transition:transform .6s cubic-bezier(.45,0,.55,1); }
+.ps .ps-ray{ transform-box:fill-box; transform-origin:50% 100%; transition:transform .6s cubic-bezier(.45,0,.55,1); }
+.ps .ps-more{ transform:scaleY(0); opacity:0; transition:transform .6s cubic-bezier(.45,0,.55,1), opacity .25s ease .35s; }
+.ps .ps-hz{ transition:opacity .3s ease .05s; }
 /* 11.48 : levé = plein soleil : il monte au centre, l'horizon s'efface, les autres rayons sortent */
 .ps.risen .ps-sun{ transform:translateY(-6.5px); transition:transform .9s cubic-bezier(.3,.1,.25,1); }
 .ps.risen .ps-ray{ transform:scaleY(1.2); opacity:1; transition:transform .5s cubic-bezier(.34,1.4,.64,1) .45s, opacity .2s ease .45s; }
@@ -4310,7 +4312,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.51</span>
+    <span class="version-tag">v11.52</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
