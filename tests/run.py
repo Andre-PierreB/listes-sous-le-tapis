@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """Tests automatiques de « Sous le tapis » (depuis la 10.81).
 
@@ -129,6 +130,12 @@ async def t_programme(pg):
         pl = await js(pg, "progList().map(p=>p.text)")
         check(pl[-1] == pick.strip(), f"la tâche du trèfle n'est pas en bas du programme : {pl} / {pick}")
         check(await pg.locator("#luckyLine .lucky-opts .lucky-check").count() == 0, "le trèfle ne doit plus avoir de case à cocher")
+        # la synchro fait revenir le choix en arrière : la tâche reste à sa place dans le trèfle
+        order = await js(pg, "[...document.querySelectorAll('#luckyLine .lucky-opts .lucky-pick')].map(e=>e.textContent.trim())")
+        await js(pg, "() => { const s = loadJSONKey(LUCKY_KEY, null); s.chosen = null; saveJSONKey(LUCKY_KEY, s); renderAll(); }")
+        check(await js(pg, "[...document.querySelectorAll('#luckyLine .lucky-opts .lucky-pick')].map(e=>e.textContent.trim())") == order, "le trèfle a changé de propositions après un retour en arrière du choix")
+        await js(pg, "() => { const s = loadJSONKey(LUCKY_KEY, null); s.chosen = " + json.dumps("") + " || null; saveJSONKey(LUCKY_KEY, s); }")
+        await pg.locator("#luckyLine .lucky-opts .lucky-pick").first.click(); await pg.wait_for_timeout(300)
         other = await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.text_content()
         await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.click(); await pg.wait_for_timeout(300)
         pl = await js(pg, "progList().map(p=>p.text)")

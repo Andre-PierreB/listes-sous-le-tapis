@@ -1200,7 +1200,7 @@ header{
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
-.prog-list .urgent-jump{ padding-left:7.8px; }   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
+.prog-list .urgent-jump{ padding-left:7.8px; color:var(--ink); }   /* 17/12 (soir) : texte en noir, à l'essai ; titre et cases restent en bleu */   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
 .prog-list .prog-check{ opacity:1; }
 .prog-check.on{ border-color:var(--urgent-ink); }
 .prog-check.on::after{ opacity:1; }
@@ -8749,7 +8749,10 @@ function luckyStillEligible(key){
   const base = getEffectiveItems(cat)[parseInt(key.slice(sep + 1), 10)];
   if(!base) return false;
   const eff = getEffective(key, base);
-  return !(eff.waiting || eff.urgent || eff.egg || isRdvTitle(eff.t) || isDueUrgentEff(eff) || (progMine(eff) && key !== getLuckyChosen()));   // 17/12 : la tâche choisie au trèfle part au programme, elle reste affichée
+  // 17/12 : une tâche du jour envoyée au programme reste proposée (seul un nouveau tirage écarte le programme).
+  // Avant : on ne gardait que la tâche « choisie » ; avec la synchro, ce choix pouvait revenir en arrière un
+  // instant, la tâche disparaissait du trèfle, une autre prenait sa place (à gauche) et elle restait au programme.
+  return !(eff.waiting || eff.urgent || eff.egg || isRdvTitle(eff.t) || isDueUrgentEff(eff));
 }
 function collectLuckyPicks(){
   const today = todayISO();
@@ -9063,8 +9066,13 @@ function renderLuckyInner(){
   el.querySelectorAll("button.lucky-pick").forEach(btn=>{
     btn.addEventListener("click", (e)=>{
       e.stopPropagation();
-      const prev = getLuckyChosen();
-      if(prev && prev !== btn.dataset.key) setProg(prev, false);   // 17/12 : changer d'avis remplace, n'ajoute pas
+      // 17/12 : changer d'avis remplace, n'ajoute pas : l'autre proposition du jour quitte le programme
+      // (sans se fier au choix enregistré, que la synchro peut faire revenir en arrière)
+      picks.forEach(p=>{
+        if(p.key === btn.dataset.key) return;
+        const q = overrides[p.key] || {};
+        if(progMine({ prog: q.prog || "", progBy: q.progBy || "" })) setProg(p.key, false);
+      });
       setLuckyChosen(btn.dataset.key);
       const o = overrides[btn.dataset.key] || {};
       if(!progMine({ prog: o.prog || "", progBy: o.progBy || "" })) setProg(btn.dataset.key, true);   // 17/12 : elle file en bas du programme
@@ -9077,7 +9085,7 @@ function renderLuckyInner(){
   el.onclick = (e)=>{
     if(done || !winner || e.target.closest(".lucky-pick, .lucky-reroll, .lucky-clover-btn")) return;
     if(!e.target.closest(".lucky-head, .lucky-opts")) return;   // 11.39 : pas à côté du programme
-    setProg(winner, false);   // 17/12 : on revient sur le choix : elle quitte le programme
+    picks.forEach(p => setProg(p.key, false));   // 17/12 : on revient sur le choix : elle quitte le programme
     setLuckyChosen(null);
     renderLuckyLine();
     noteUndoPoint();
