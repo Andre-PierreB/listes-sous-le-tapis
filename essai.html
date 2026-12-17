@@ -2960,10 +2960,21 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category:has(> ul.items > li.item.editing) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
 .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; background:transparent; }   /* fond transparent : la marge rouge passe derrière, sans coupure */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
 .category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
+.category > ul.items > li.item.editing:not(.courses-item) > .edit-form{ margin-left:var(--edit-dx-task, 0px); width:calc(100% - var(--edit-dx-task, 0px)); box-sizing:border-box; }   /* 17/12 : colonne du texte des tâches (mesurée) */
+.category > ul.items > li.courses-item.editing > .courses-edit{ margin-left:var(--edit-dx-memo, 0px); }   /* 17/12 : colonne du texte des articles (mesurée) */
 @media (max-width:720px){
   /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
   .item.editing .edit-label-row:first-of-type{ flex-wrap:wrap; }
   .item.editing .edit-label-row:first-of-type > .edit-label{ flex:1 1 100%; }
+  /* 17/12 : le formulaire est plus étroit (il part de la colonne du texte) : l'échéance a sa ligne, l'heure et la
+     croix la suivante ; les boutons œuf / urgent restent à gauche, Annuler / Enregistrer passent dessous, à droite */
+  .item.editing .edit-label-row:nth-of-type(2){ flex-wrap:wrap; }
+  .item.editing .edit-label-row:nth-of-type(2) > .edit-label:first-child{ flex:1 1 100%; }
+  .item.editing:not(.courses-item) .edit-actions{ flex-wrap:wrap; row-gap:0.5rem; }
+  .item.editing:not(.courses-item) .edit-actions::before{ content:""; flex-basis:100%; order:2; }   /* saut de ligne */
+  .item.editing:not(.courses-item) .edit-actions > *{ order:1; }
+  .item.editing:not(.courses-item) .edit-actions > :is(.edit-cancel, .edit-save){ order:3; }
+  .item.editing:not(.courses-item) .edit-actions > .edit-cancel{ margin-left:auto; }
 }
 .edit-label-row .edit-label-cat{flex:1.4;}
 .edit-label-row .edit-label-who{flex:1;}
@@ -9225,8 +9236,23 @@ function lineMid(el){
   const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
   return r.top + parseFloat(cs.paddingTop || 0) + parseFloat(cs.borderTopWidth || 0) + lh / 2;   // milieu de la 1re ligne
 }
-function holdEditInPlace(y0){
-  const t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
+// 17/12 : à l'horizontale aussi : le texte du champ commence là où commençait celui de la tâche (liste : la place
+// de la case à cocher reste ; mémo : juste à droite de la marge). Tout le formulaire suit, sur une même colonne.
+// Le décalage est gardé dans une variable de la page (une pour les tâches, une pour les mémos) : il tient aux
+// redessins pendant la modification, et vaut pour toutes les cases du même genre.
+function textLeft(el){
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  return r.left + parseFloat(cs.paddingLeft || 0) + parseFloat(cs.borderLeftWidth || 0);
+}
+function holdEditInPlace(y0, x0){
+  let t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
+  if(t && Number.isFinite(x0)){
+    const memo = t.classList.contains("courses-edit-name"), v = memo ? "--edit-dx-memo" : "--edit-dx-task";
+    const root = document.documentElement;
+    const cur = parseFloat(getComputedStyle(root).getPropertyValue(v)) || 0;
+    const nx = Math.round((cur + x0 - textLeft(t)) * 10) / 10;
+    if(Math.abs(nx - cur) > 0.3) root.style.setProperty(v, nx + "px");
+  }
   if(window.__kbLog) window.__kbLog("fenêtre : texte à " + Math.round(y0) + ", champ à " + (t ? Math.round(lineMid(t)) : "?"));
   if(!Number.isFinite(y0) || !t) return;
   const d = lineMid(t) - y0;
@@ -9506,8 +9532,8 @@ function buildItemLi(cat, idx, base, key, opts){
       const t = setTimeout(()=>{
         end(); longFired = Date.now(); haptic.tick();
         let done = false;
-        const yHere = lineMid(li.querySelector(".item-text"));   // 11.40 : mesuré tant que la ligne est à l'écran (au lever du doigt, elle a pu être redessinée)
-        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); holdEditInPlace(yHere); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
+        const yHere = lineMid(li.querySelector(".item-text")), xHere = textLeft(li.querySelector(".item-text"));   // 11.40 : mesuré tant que la ligne est à l'écran (au lever du doigt, elle a pu être redessinée)
+        const open = ()=>{ if(done) return; done = true; document.removeEventListener("touchend", open, true); document.removeEventListener("pointerup", open, true); editingCoursesKey = key; renderAll(); holdEditInPlace(yHere, xHere); focusEditNow(); };   // 11.40 : s'ouvre là où était l'article
         document.addEventListener("touchend", open, true); document.addEventListener("pointerup", open, true);
       }, 480);
       li.classList.add("pressing");
@@ -9516,10 +9542,10 @@ function buildItemLi(cat, idx, base, key, opts){
     li.addEventListener("contextmenu", e=>{ if(Date.now() - longFired < 1500 || li.classList.contains("pressing")) e.preventDefault(); });
     li.querySelector(".courses-edit-btn").addEventListener("click", e=>{
       e.stopPropagation();
-      const y0 = lineMid(li.querySelector(".item-text"));   // 11.40
+      const y0 = lineMid(li.querySelector(".item-text")), x0 = textLeft(li.querySelector(".item-text"));   // 11.40
       editingCoursesKey = key;
       renderAll();
-      holdEditInPlace(y0);
+      holdEditInPlace(y0, x0);
       focusEditNow();   // 11.21
     });
     // 10.53 : double-clic pour modifier, comme une tâche
@@ -9527,10 +9553,10 @@ function buildItemLi(cat, idx, base, key, opts){
       e.stopPropagation();
       clearTimeout(strikeTimer);   // 10.75 : le clic en attente ne raye pas
       try{ window.getSelection().removeAllRanges(); }catch(err){}
-      const y0 = lineMid(e.currentTarget);   // 11.40
+      const y0 = lineMid(e.currentTarget), x0 = textLeft(e.currentTarget);   // 11.40
       editingCoursesKey = key;
       renderAll();
-      holdEditInPlace(y0);
+      holdEditInPlace(y0, x0);
       focusEditNow();   // 11.21
     });
     li.querySelector(".delete-btn").addEventListener("click", e=>{
@@ -9616,10 +9642,10 @@ function buildItemLi(cat, idx, base, key, opts){
   }
   li.querySelector(".item-text").addEventListener("dblclick", (e)=>{
     if(eff.note) toggleNoteOpen(key); // rend l'état d'avant le 1er clic du double-clic
-    const y0 = lineMid(e.currentTarget);   // 11.40 : où était le texte de la tâche à l'écran
+    const y0 = lineMid(e.currentTarget), x0 = textLeft(e.currentTarget);   // 11.40 : où était le texte de la tâche à l'écran
     editingKey = key;
     renderAll();
-    holdEditInPlace(y0);
+    holdEditInPlace(y0, x0);
     focusEditNow();   // 11.21
   });
   wireDragRow(li, dragMode === "waiting" ? key : String(idx), dragMode, cat);
