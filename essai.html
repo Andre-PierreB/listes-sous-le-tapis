@@ -8714,6 +8714,7 @@ function wireProg(band){
     };
     const mark = ()=> box.querySelectorAll(".prog-opt").forEach((b, i)=> b.classList.toggle("sel", i === sel));
     inp.addEventListener("focus", show);
+    inp.addEventListener("click", ()=>{ if(!box.classList.contains("on")) show(); });   // 11.48 : après Échap, un clic rouvre le menu
     inp.addEventListener("input", ()=>{ progQuery = inp.value; show(); });
     inp.addEventListener("blur", ()=> setTimeout(()=>{
       box.classList.remove("on");
@@ -8723,6 +8724,7 @@ function wireProg(band){
     inp.addEventListener("keydown", e=>{
       if(e.key === "ArrowDown" || e.key === "ArrowUp"){
         e.preventDefault();
+        if(!box.classList.contains("on")){ show(); return; }   // la flèche rouvre le menu fermé par Échap
         if(!list.length) return;
         sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length; mark();
       }else if(e.key === "Enter"){
