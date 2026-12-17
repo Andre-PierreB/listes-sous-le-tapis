@@ -165,8 +165,10 @@ async def t_programme(pg):
         await pg.locator("#luckyLine .lucky-opts .lucky-pick.dim").first.click(); await pg.wait_for_timeout(300)
         pl = await js(pg, "progList().map(p=>p.text)")
         check(pl[-1] == other.strip() and pick.strip() not in pl, f"changer d'avis dans le trèfle doit remplacer, pas ajouter : {pl}")
-        await pg.locator("#luckyLine .lucky-head .lucky-lead").click(); await pg.wait_for_timeout(300)
+        await js(pg, "document.querySelector('#luckyLine .lucky-head').click()"); await pg.wait_for_timeout(300)   # le fond de la tête (11.46 : le titre referme)
         check(await js(pg, "progList().map(p=>p.text)") == ["Repeindre"], "revenir sur le choix du trèfle doit le retirer du programme")
+        await pg.locator("#luckyLine .lucky-head .lucky-lead").click(); await pg.wait_for_timeout(700)
+        check(await pg.locator("#luckyLine .lucky-opts").count() == 0, "un clic sur « Une petite en passant ? » ouvert doit la refermer")
     # cocher dans le programme : barrée, gardée jusqu'au lendemain ; pas faite : reste
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(500)
     await js(pg, """([id]) => { setProg(itemKey(id, 3), true); renderAll(); }""", [c])
