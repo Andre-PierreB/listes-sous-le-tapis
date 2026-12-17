@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.52 -->
+<!-- Sous le tapis — version AUTONOME 11.53 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1233,8 +1233,13 @@ header{
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-list li{ position:relative; }
+/* 11.53 : la poignée des listes, à la même distance de la case que dans les listes (mesuré : 45,9 px ordi, 50,6 téléphone),
+   hors du flux : la case ne bouge pas */
+.prog-list .drag-handle{ position:absolute; left:calc(4.8px - 45.9px); top:0; color:var(--ink-faint); }
+.prog-list li:hover .drag-handle{ opacity:1; }
+@media (max-width:720px){ .prog-list .drag-handle{ left:calc(5.4px - 50.6px); } }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
-@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* au doigt : la croix reste visible, discrète */
+@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
@@ -1278,7 +1283,14 @@ header{
 .prog-opt:hover, .prog-opt.sel{ background:color-mix(in srgb, var(--lucky-lemon) 25%, var(--surface)); }
 .prog-none{ display:block; padding:0.45rem 0.6rem; color:var(--ink-faint); font-size:0.9rem; }
 @media (max-width:560px){
-  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px); }   /* case à cocher sous le début du texte des points urgents (mesuré) */
+  /* 11.53 : téléphone : mise en page des listes : case de 18 px à la place de celle des listes, texte sur leur texte
+     (mesuré : case à 61,5 px du bord de la case, texte 14,7 px après) ; marge droite comme celle des lignes des listes */
+  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px + 46.4px - 32.2px); padding-right:6.3px; }
+  .prog-list .urgent-check{ width:18px; height:18px; border-radius:5px; border-color:var(--ink-faint); margin-top:calc(0.3rem + var(--task-size) * 0.65 - 9px); }
+  .prog-list .urgent-check::after{ left:5px; top:1.5px; width:5px; height:9px; border-color:white; border-width:0 2px 2px 0; }
+  .prog-list .prog-check.on{ background:var(--ink-faint); border-color:var(--ink-faint); }
+  .prog-list .urgent-jump{ padding-left:8.4px; }
+  .prog-field{ padding-left:8.4px; }
   .prog-lead, .prog-count{ top:2.4px; }   /* titre centré sur le soleil, à l'encre (mesuré au téléphone) */
   .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-sugg{ left:0; width:100%; }
@@ -3923,8 +3935,8 @@ html.no-select, html.no-select *{ -webkit-user-select:none !important; user-sele
      ligne ; cachés, ils ne réagissent pas */
   .urgent-list li.revealed .urgent-check{ opacity:1; }
   .urgent-list li.revealed .urgent-actions{ opacity:1; pointer-events:auto; }
-  .urgent-list li:not(.revealed) .urgent-check,
-  .urgent-list li:not(.revealed) .haptic-wrap{ pointer-events:none; }
+  .urgent-list:not(.prog-list) li:not(.revealed) .urgent-check,
+  .urgent-list:not(.prog-list) li:not(.revealed) .haptic-wrap{ pointer-events:none; }   /* 11.53 : pas dans le programme (cases toujours visibles) */
   [data-tip]::after{ display:none; }
 }
 
@@ -4312,7 +4324,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.52</span>
+    <span class="version-tag">v11.53</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8390,6 +8402,14 @@ function commitDragOrder(){
         celebrate("Cette tâche reste dans sa liste : seule la personne qui l'a créée peut l'emporter ailleurs.", true);
       }
     }
+  }else if(dragMode === "prog"){
+    // 11.53 : le programme suit l'ordre de prog (moment d'ajout) : on le réécrit dans l'ordre affiché
+    overrides = loadOverrides();
+    const t0 = Date.now() - 60000;
+    Array.from(el.parentElement.children).filter(n => n.dataset && n.dataset.dragMode === "prog").forEach((n, i)=>{
+      const o = overrides[n.dataset.dragId]; if(o && o.prog) o.prog = new Date(t0 + i * 1000).toISOString();
+    });
+    saveOverrides(overrides);
   }else{
     // Urgents et « En cours » : on reconstruit l'ordre complet directement
     // depuis le DOM (l'ordre visible juste après le glissement), au lieu
@@ -8567,6 +8587,7 @@ function progTopHtml(picks){
   picks.forEach(p=>{
     if(progSwap === p.key){ rows += field(p.key, p.text, "Remplacer « " + p.text + " »"); return; }
     rows += `<li class="prog-item${p.done ? " done" : ""}" data-key="${escapeAttr(p.key)}">` +
+      `<span class="drag-handle" aria-label="Glisser pour réordonner" title="Glisser pour déplacer">&#8942;&#8942;</span>` +   // 11.53 : poignée des listes
       `<button type="button" class="urgent-check prog-check${p.done ? " on" : ""}" aria-label="${p.done ? "Décocher" : "Marquer cette tâche comme faite"}"></button>` +
       `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button>` +
       `<span class="urgent-actions prog-actions"><button type="button" class="delete-btn prog-x" aria-label="Retirer du programme"><span class="x">&times;</span></button></span></li>`;   // 11.50 : la croix au survol retire du programme (la tâche reste dans sa liste)
@@ -8681,7 +8702,11 @@ function wireProg(band){
   if(head){
     if(progOpen) head.addEventListener("click", (e)=>{ e.stopPropagation(); toggleProg(false); });
     else head.tabIndex = -1;   // fermée : c'est la bande entière qui est le bouton
-    haptic.attach(progOpen ? head : band);
+    // 11.53 : iPhone : le voile qui fait vibrer est posé sur la bande, qui n'est pas redessinée : on retire l'ancien à
+    // chaque rendu (avant, il restait une fois la bande ouverte et avalait tous les touchers : rien ne marchait).
+    // Seulement bande fermée ; la tête n'en a pas (l'enveloppe cassait sa largeur).
+    band.querySelectorAll(":scope > .haptic-tap").forEach(l => l.remove());
+    if(!progOpen) haptic.attach(band);
   }
   const panel = top.querySelector(".prog-panel");
   if(!panel) return;
@@ -8690,13 +8715,14 @@ function wireProg(band){
     haptic.attach(c);
   });
   // un clic sur la tâche rouvre le menu à sa place (changer, ou retirer du programme)
+  panel.querySelectorAll(".prog-item").forEach(li=> wireDragRow(li, li.dataset.key, "prog", null));   // 11.53 : réordonner
   panel.querySelectorAll(".prog-x").forEach(x=>{
     x.addEventListener("click", (e)=>{ e.stopPropagation(); setProg(x.closest(".prog-item").dataset.key, false); renderAll(); });
     haptic.attach(x);
   });
   panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
-      if(e.target.closest(".prog-check, .prog-actions")) return;
+      if(e.target.closest(".prog-check, .prog-actions, .drag-handle")) return;
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");

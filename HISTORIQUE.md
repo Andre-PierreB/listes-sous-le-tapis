@@ -3,6 +3,11 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.53 : iPhone : le voile qui fait vibrer restait posé sur la bande « Au programme » une fois ouverte et avalait
+    tous les touchers (rien ne marchait : +, cases, tâches, titre) ; retiré à chaque rendu, posé bande fermée
+    seulement ; cases du programme touchables au doigt. Téléphone : tâches du programme dans la mise en page des
+    listes (case de 18 px à leur place, texte sur leur texte, marge droite des lignes), croix sur la 1re ligne.
+    Poignée des listes (même place par rapport à la case) pour réordonner le programme (réécrit prog dans l'ordre).
   - 11.52 (publiée avec les bancs 11.41 à 11.51) : « Au programme », sans date, devient la bande principale (ancien
     habit du trèfle : halo au survol, toute la bande = un bouton fermée ; « Une petite en passant ? » dedans, à
     droite, cachée bande fermée, son titre la referme aussi). Une vraie liste, sans limite : cases à cocher

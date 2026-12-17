@@ -1233,6 +1233,11 @@ header{
 .prog-list{ gap:0.15rem; }
 .prog-list .prog-swap{ cursor:pointer; }
 .prog-list li{ position:relative; }
+/* 11.53 : la poignée des listes, à la même distance de la case que dans les listes (mesuré : 45,9 px ordi, 50,6 téléphone),
+   hors du flux : la case ne bouge pas */
+.prog-list .drag-handle{ position:absolute; left:calc(4.8px - 45.9px); top:0; color:var(--ink-faint); }
+.prog-list li:hover .drag-handle{ opacity:1; }
+@media (max-width:720px){ .prog-list .drag-handle{ left:calc(5.4px - 50.6px); } }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 @media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
@@ -8397,6 +8402,14 @@ function commitDragOrder(){
         celebrate("Cette tâche reste dans sa liste : seule la personne qui l'a créée peut l'emporter ailleurs.", true);
       }
     }
+  }else if(dragMode === "prog"){
+    // 11.53 : le programme suit l'ordre de prog (moment d'ajout) : on le réécrit dans l'ordre affiché
+    overrides = loadOverrides();
+    const t0 = Date.now() - 60000;
+    Array.from(el.parentElement.children).filter(n => n.dataset && n.dataset.dragMode === "prog").forEach((n, i)=>{
+      const o = overrides[n.dataset.dragId]; if(o && o.prog) o.prog = new Date(t0 + i * 1000).toISOString();
+    });
+    saveOverrides(overrides);
   }else{
     // Urgents et « En cours » : on reconstruit l'ordre complet directement
     // depuis le DOM (l'ordre visible juste après le glissement), au lieu
@@ -8574,6 +8587,7 @@ function progTopHtml(picks){
   picks.forEach(p=>{
     if(progSwap === p.key){ rows += field(p.key, p.text, "Remplacer « " + p.text + " »"); return; }
     rows += `<li class="prog-item${p.done ? " done" : ""}" data-key="${escapeAttr(p.key)}">` +
+      `<span class="drag-handle" aria-label="Glisser pour réordonner" title="Glisser pour déplacer">&#8942;&#8942;</span>` +   // 11.53 : poignée des listes
       `<button type="button" class="urgent-check prog-check${p.done ? " on" : ""}" aria-label="${p.done ? "Décocher" : "Marquer cette tâche comme faite"}"></button>` +
       `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button>` +
       `<span class="urgent-actions prog-actions"><button type="button" class="delete-btn prog-x" aria-label="Retirer du programme"><span class="x">&times;</span></button></span></li>`;   // 11.50 : la croix au survol retire du programme (la tâche reste dans sa liste)
@@ -8701,13 +8715,14 @@ function wireProg(band){
     haptic.attach(c);
   });
   // un clic sur la tâche rouvre le menu à sa place (changer, ou retirer du programme)
+  panel.querySelectorAll(".prog-item").forEach(li=> wireDragRow(li, li.dataset.key, "prog", null));   // 11.53 : réordonner
   panel.querySelectorAll(".prog-x").forEach(x=>{
     x.addEventListener("click", (e)=>{ e.stopPropagation(); setProg(x.closest(".prog-item").dataset.key, false); renderAll(); });
     haptic.attach(x);
   });
   panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
-      if(e.target.closest(".prog-check, .prog-actions")) return;
+      if(e.target.closest(".prog-check, .prog-actions, .drag-handle")) return;
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");

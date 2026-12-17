@@ -100,6 +100,23 @@ async def t_soleil_vers_programme(pg):
     await pg.locator("#progBand .prog-input").first.click(); await pg.wait_for_timeout(200)
     check(await pg.locator("#progBand .prog-sugg.on").count() == 1, "après Échap, un clic dans le champ doit rouvrir le menu")
 
+async def t_programme_glisser(pg):
+    """11.53 : la poignée réordonne le programme (l'ordre tient au rechargement)."""
+    c = await new_list(pg, "Courses")
+    await add_tasks(pg, c, "Pain", "Lait", "Oeufs")
+    await js(pg, "([id]) => { [0,1,2].forEach((i, n) => { overrides = loadOverrides(); const k = itemKey(id, i); overrides[k] = Object.assign(overrides[k] || {}, { prog: new Date(Date.now() - 9000 + n * 1000).toISOString(), progBy: myUid() || '' }); saveOverrides(overrides); }); setProgOpen(true); renderAll(); }", [c])
+    avant = await js(pg, "progList().map(p=>p.text)")
+    last = pg.locator("#progBand .prog-item").nth(2); first = pg.locator("#progBand .prog-item").nth(0)
+    await last.hover(); h = await last.locator(".drag-handle").bounding_box(); f = await first.bounding_box()
+    await pg.mouse.move(h["x"] + h["width"] / 2, h["y"] + 8); await pg.mouse.down()
+    for k in range(1, 11):
+        await pg.mouse.move(h["x"] + h["width"] / 2, h["y"] + 8 + (f["y"] + 3 - h["y"] - 8) * k / 10); await pg.wait_for_timeout(40)
+    await pg.mouse.up(); await pg.wait_for_timeout(500)
+    apres = await js(pg, "progList().map(p=>p.text)")
+    check(apres == [avant[2], avant[0], avant[1]], f"la poignée ne réordonne pas le programme : {avant} -> {apres}")
+    await pg.reload(); await pg.wait_for_timeout(900)
+    check(await js(pg, "progList().map(p=>p.text)") == apres, "l'ordre du programme ne tient pas au rechargement")
+
 async def t_programme_iphone(pg):
     """11.53 : iPhone (pas de vibrate, doigt : voile « haptic ») : bande, +, −, case, tâche, titre réagissent au doigt."""
     ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
