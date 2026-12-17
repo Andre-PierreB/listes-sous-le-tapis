@@ -1125,12 +1125,7 @@ header{
   transform:translateY(-1px);
 }
 .lucky-pick-text{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.lucky-check{flex:none; width:15px; height:15px; margin:0; accent-color:var(--wait); cursor:pointer;}
-/* 11.38 : titre toujours centré ; la case à cocher arrive à gauche, toujours au même endroit, sans
-   pousser le titre (place réservée des deux côtés, dans toutes les cartes du trèfle et du programme) */
-.lucky-pick{ position:relative; }
-.lucky-pick.prog-card{ padding-left:calc(0.9rem + 15px + 13.4px); padding-right:calc(0.9rem + 15px + 13.4px); }   /* place de la case à cocher, des deux côtés (titre centré) ; écart mini case → titre = celui des listes (13,4 px) */
-.lucky-pick > .lucky-check{ position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); }
+.lucky-pick{ position:relative; }   /* 17/12 : plus de case à cocher dans le trèfle (on coche dans le programme) */
 
 .lucky-pick.dim{opacity:0.45; filter:grayscale(1);}
 .lucky-pick.dim:hover{opacity:0.75;}
@@ -1144,13 +1139,10 @@ header{
   border-color:color-mix(in srgb, var(--lucky-lemon) 50%, var(--line));
   box-shadow:none;
 }
-.lucky-line.done .lucky-check{accent-color:var(--ink-faint);}
 .lucky-pick.won .lucky-pick-text{text-decoration:line-through; text-decoration-thickness:1px;}
 @media (max-width:560px){
   .lucky-opts{gap:0.5rem;}
   .lucky-pick{ white-space:normal; padding:0.45rem 0.6rem; }   /* sur deux lignes plutôt que coupées */
-  .lucky-pick.prog-card{ padding-left:calc(0.5rem + 15px + 14.7px); }   /* place de la case à cocher (écart case → titre des listes : 14,7 px) */
-  .lucky-pick > .lucky-check{ left:0.5rem; }
   .lucky-pick-text{ white-space:normal; }
 }
 
@@ -1179,53 +1171,55 @@ header{
 .lucky-line.can-reset{ cursor:default; }
 .lucky-line.can-reset > .lucky-opts, .lucky-line.can-reset > .lucky-head{ cursor:pointer; }
 .prog-head{
-  appearance:none; border:none; background:transparent; cursor:pointer; font:inherit;
-  display:inline-flex; align-items:center; gap:0; padding:3px 6px; margin:-3px 0 0 0;   /* 16/12 : soleil sous le triangle de la case urgente (mesuré à l'encre), titre sur son titre */
-  border-radius:8px; color:var(--phrase); line-height:1;
-  transition:background .15s ease;
+  appearance:none; border:none; background:transparent; cursor:pointer; font:inherit; color:var(--phrase); line-height:1;
+  /* 17/12 (2) : à droite, comme « Une petite en passant ? » avant : soleil sous la plume, titre qui finit où finit « Sous le tapis » */
+  display:flex; flex-direction:row-reverse; align-items:center; gap:calc(0.9rem + 16.5px);
+  width:100%; justify-content:flex-start; padding:0; margin:0;
+  border-radius:8px; transition:background .15s ease;
 }
-.prog-band.closed .prog-head{ cursor:pointer; pointer-events:none; }   /* fermée : la bande entière est le bouton */
-.prog-ico{ margin-right:14.6px; line-height:0; }   /* 17/12 : plus de soleil qui monte au survol (faisait bug) */
+.prog-ico{ flex:none; line-height:0; margin-right:0.35rem; }
 .prog-lead{
   font-family:'Courier Prime', 'Courier New', Courier, monospace;
   font-size:0.74rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; white-space:nowrap;
+  position:relative; top:2.5px;   /* centré sur le soleil, à l'encre (le dessin du soleil descend jusqu'à l'horizon) */
 }
+.prog-count{ position:relative; top:2.5px; margin-right:calc(0.55rem - 0.9rem - 16.5px) !important; }   /* près du titre (l'écart soleil / titre ne vaut pas pour la bulle) */
 .prog-count{
-  margin:-3px 0 -3px 0.55rem;   /* la bulle ne grandit pas la ligne */ font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;
+  margin:-3px 0; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.72rem; font-weight:700;   /* la bulle ne grandit pas la ligne */
   min-width:1.25rem; height:1.25rem; padding:0 0.3rem; border-radius:0.7rem; display:inline-flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--lucky-lemon) 35%, var(--surface)); color:var(--phrase);
 }
-@media (hover:hover){ .prog-band.open .prog-head:hover{ background:color-mix(in srgb, var(--lucky-lemon) 22%, var(--surface)); } }
+.prog-band.closed .prog-head{ pointer-events:none; }   /* fermée : la bande entière est le bouton */
 .prog-head:focus-visible{ outline:2px solid var(--lucky-lemon); outline-offset:1px; }
-.prog-panel{ display:flex; flex-direction:column; gap:0.55rem; margin:0.75rem 0 0.9rem; cursor:default; }
-/* 11.38 : chaque tâche du programme est une carte comme la tâche retenue du
-   trèfle, à la largeur d'une de ses propositions (même rangée : carte,
-   « ou » invisible, vide) : les cartes s'alignent l'une au-dessus de l'autre */
-.prog-row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:0.9rem; }   /* 11.39 : colonnes égales quelles que soient les marges (champ = carte cochable) */
-.prog-row > .lucky-or, .lucky-or.gone{ visibility:hidden; }
-.prog-more-row{ margin-top:-0.3rem; }
-.prog-more-wrap{ min-width:0; display:flex; justify-content:flex-end; }
+/* 17/12 (2) : « Une petite en passant ? » de l'autre côté, à gauche, sous les tâches du programme */
+.prog-band > .lucky-line .lucky-head{ flex-direction:row; justify-content:flex-start; margin-right:0; }
+.prog-band > .lucky-line .lucky-head .lucky-lead{ margin-left:0; }
+/* 17/12 (2) : les tâches du programme dans la mise en page de la case urgente (puces, alignements, case au
+   survol, survol de la ligne), dans le bleu de la bande au lieu du mauve */
+.prog-band{ --urgent-ink:var(--phrase); --urgent:var(--lucky-lemon); --ub-bg:var(--lucky-bg); }
+.prog-panel{ margin:0.6rem 0 0.7rem; padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px); cursor:default; }
+.prog-list{ gap:0.15rem; }
+.prog-list .prog-swap{ cursor:pointer; }
+.prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
+.prog-item.done .urgent-bullet{ opacity:0; }
+.prog-check.on{ opacity:1; border-color:var(--urgent-ink); }
+.prog-check.on::after{ opacity:1; }
+.prog-field-row:hover{ background:none !important; }
+.prog-field-row > .urgent-check{ visibility:hidden; }   /* même rangée qu'une tâche : le texte du champ tombe sur celui des tâches */
+.prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 1.45rem; }
+.prog-field > .prog-input{ margin-left:calc(-0.6rem - 1px); width:calc(100% + 0.6rem + 1px); }
+.prog-more-row{ display:flex; justify-content:flex-end; margin-top:0.2rem; }
 .prog-more{ width:22px; height:22px; border-radius:7px; font-size:0.95rem; border-color:color-mix(in srgb, var(--lucky-lemon) 70%, var(--line)); }
-.prog-fill{ min-width:0; }
-.prog-card{ min-width:0; position:relative; box-sizing:border-box; }
-.lucky-pick.prog-card{ cursor:pointer; }
-/* titre = bouton qui rouvre le menu (changer de tâche) */
-.prog-swap{
-  appearance:none; border:none; background:transparent; padding:0; margin:0; font:inherit; color:inherit;
-  text-align:center; cursor:pointer; border-radius:4px;
-}
-.prog-card:hover .prog-swap{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); text-underline-offset:3px; }
 .prog-opt-remove{ color:var(--ink-faint); border-top:1px solid color-mix(in srgb, var(--lucky-lemon) 30%, transparent); border-radius:0 0 7px 7px; margin-top:0.2rem; }
-/* pas de « s'illumine par l'arrière » : la carte n'est pas un bouton (comme la tâche retenue une fois cochable) */
-.lucky-pick.prog-card:hover{ transform:none; border-color:var(--lucky-lemon) !important; box-shadow:0 0 0 1px var(--lucky-lemon); }
 .prog-input{
-  width:100%; box-sizing:border-box; font-family:'Public Sans', system-ui, sans-serif; font-size:0.9rem; color:var(--ink);
+  width:100%; box-sizing:border-box; font-family:var(--font-task); font-size:var(--task-size); color:var(--ink);
   background:var(--surface); border:1px dashed color-mix(in srgb, var(--lucky-lemon) 80%, var(--ink-faint)); border-radius:8px;
-  padding:0.5rem 0.9rem; text-align:center;
+  padding:0.3rem 0.6rem;
 }
-.prog-input:focus{ outline:none; border-style:solid; border-color:var(--lucky-lemon); box-shadow:0 0 0 1px var(--lucky-lemon); text-align:left; }
+.prog-input:focus{ outline:none; border-style:solid; border-color:var(--lucky-lemon); box-shadow:0 0 0 1px var(--lucky-lemon); }
 .prog-sugg{
-  display:none; position:absolute; z-index:30; left:0; top:calc(100% + 4px); width:max(100%, min(30rem, 80vw));
+  display:none; position:absolute; z-index:30; left:calc(1.45rem - 0.6rem - 1px); top:calc(100% + 2px); width:min(32rem, calc(100% - 1.45rem));
+  max-height:min(22rem, 55vh); overflow-y:auto; overscroll-behavior:contain;
   background:var(--surface); border-radius:10px; box-shadow:var(--shadow), 0 8px 24px -8px rgba(0,0,0,.25); padding:0.3rem;
 }
 .prog-sugg.on{ display:block; }
@@ -1235,18 +1229,18 @@ header{
 }
 .prog-opt-text{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .prog-opt .prog-cat{ margin-left:auto; white-space:nowrap; }
+.prog-cat{
+  flex:none; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.68rem; font-weight:700;
+  letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-faint);
+}
 .prog-opt:hover, .prog-opt.sel{ background:color-mix(in srgb, var(--lucky-lemon) 25%, var(--surface)); }
 .prog-none{ display:block; padding:0.45rem 0.6rem; color:var(--ink-faint); font-size:0.9rem; }
 @media (max-width:560px){
-  .prog-row{ gap:0.5rem; grid-template-columns:minmax(0,1fr); }
-  /* téléphone : les tâches du programme sur toute la largeur (choix du 16/12) */
-  .prog-row > .lucky-or, .prog-fill{ display:none; }
+  .prog-panel{ padding-left:calc(1.25rem + 18px - 0.9rem + 51.5px + 5.9px); }   /* texte des tâches sur celui de la case urgente (mesuré) */
+  .prog-lead, .prog-count{ top:1.25px; }   /* titre centré sur le soleil, à l'encre (mesuré au téléphone) */
   .prog-more{ width:30px; height:30px; border-radius:8px; font-size:1.1rem; }
-  .prog-input{ font-size:16px; padding-block:calc(0.5rem - 0.9px); }   /* sinon Safari zoome ; même hauteur qu'une carte (mesuré) */
-  .prog-ico{ margin-right:16.8px; }
-  .prog-head{ margin-left:1.5px; }
+  .prog-input{ font-size:16px; }   /* sinon Safari zoome */
   .prog-sugg{ left:0; width:100%; }
-  .prog-swap{ white-space:normal; }
 }
 
 /* ---------- listes ---------- */
@@ -8506,46 +8500,39 @@ let progSwap = null;       // tâche du programme qu'on est en train de remplace
 let progMore = false;      // un champ de plus demandé par le +
 function progTopHtml(picks){
   const todo = picks.filter(p => !p.done).length;
+  // 17/12 (2) : tête à droite, comme celle de « Une petite en passant ? » avant : titre, puis le soleil sous la plume
   let html = `<button type="button" class="prog-head" aria-expanded="${progOpen}" aria-label="Au programme${todo ? " : " + todo + (todo > 1 ? " tâches" : " tâche") : ""}${progOpen ? " — refermer" : " — ouvrir"}">` +
     `<span class="prog-ico">${progSvg(18)}</span><span class="prog-lead">Au programme</span>` +
-    (todo && !progOpen ? `<span class="prog-count">${todo}</span>` : "") + `</button>`;   // pas de chiffre une fois ouvert (les cartes se voient)
+    (todo && !progOpen ? `<span class="prog-count">${todo}</span>` : "") + `</button>`;   // pas de chiffre une fois ouvert
   if(!progOpen) return html;
   const n = picks.length;
-  const row = inner => `<div class="prog-row">${inner}<span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
-  let slots = "";
-  let slotsN = Math.max(PROG_BASE, n);
-  if(progMore && n >= slotsN && n < PROG_LIMIT) slotsN = n + 1;
-  for(let i = 0; i < slotsN; i++){
-    const p = picks[i];
-    if(p && progSwap === p.key){
-      slots += row(`<div class="prog-card prog-empty" data-key="${escapeAttr(p.key)}"><input type="text" class="prog-input" placeholder="${escapeAttr(p.text)}" aria-label="Remplacer « ${escapeAttr(p.text)} »" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
-        `<div class="prog-sugg" role="listbox"></div></div>`);
-    }else if(p){
-      slots += row(`<div class="lucky-pick chosen prog-card${p.done ? " won" : ""}" data-key="${escapeAttr(p.key)}" title="${escapeAttr(p.cat.title)}">` +
-        `<input type="checkbox" class="lucky-check prog-check" aria-label="Cocher la tâche"${p.done ? " checked" : ""}>` +
-        `<button type="button" class="lucky-pick-text prog-swap" data-tip="Changer de tâche">${escapeAttr(p.text)}</button></div>`);
-    }else{
-      slots += row(`<div class="prog-card prog-empty"><input type="text" class="prog-input" placeholder="Choisir une tâche urgente…" autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}">` +
-        `<div class="prog-sugg" role="listbox"></div></div>`);
-    }
-  }
-  // le + : sous la dernière carte, à son bord droit, quand tout est rempli
-  if(n >= slotsN && n < PROG_LIMIT)
-    slots += `<div class="prog-row prog-more-row"><div class="prog-more-wrap"><button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button></div><span class="lucky-or" aria-hidden="true">ou</span><span class="prog-fill"></span></div>`;
-  return html + `<div class="prog-panel">${slots}</div>`;
+  // 17/12 (2) : les tâches dans la mise en page de la case urgente (puces, alignements, case au survol), dans le bleu de la bande
+  const field = (key, ph, label) => `<li class="prog-field-row"><span class="urgent-check" aria-hidden="true"></span><div class="prog-field"${key ? ` data-key="${escapeAttr(key)}"` : ""}><input type="text" class="prog-input" placeholder="${escapeAttr(ph)}"${label ? ` aria-label="${escapeAttr(label)}"` : ""} autocomplete="off" enterkeyhint="done" value="${escapeAttr(progQuery)}"><div class="prog-sugg" role="listbox"></div></div></li>`;
+  let rows = "";
+  picks.forEach(p=>{
+    if(progSwap === p.key){ rows += field(p.key, p.text, "Remplacer « " + p.text + " »"); return; }
+    rows += `<li class="prog-item${p.done ? " done" : ""}" data-key="${escapeAttr(p.key)}">` +
+      `<button type="button" class="urgent-check prog-check${p.done ? " on" : ""}" aria-label="${p.done ? "Décocher" : "Marquer cette tâche comme faite"}"></button>` +
+      `<button type="button" class="urgent-jump prog-swap" data-tip="Changer de tâche"><span class="urgent-bullet" aria-hidden="true">&#8226;</span>${escapeAttr(p.text)}<span class="urgent-jump-cat">${escapeAttr(p.cat.title)}</span></button></li>`;
+  });
+  const wantField = n < PROG_BASE || (progMore && n < PROG_LIMIT);
+  if(wantField) rows += field("", "Choisir une tâche…");
+  let more = "";
+  if(!wantField && n < PROG_LIMIT)
+    more = `<div class="prog-more-row"><button type="button" class="add-btn prog-more" aria-label="Ajouter une tâche au programme" data-tip="Ajouter une tâche"><span class="g">+</span></button></div>`;
+  return html + `<div class="prog-panel"><ul class="urgent-list prog-list">${rows}</ul>${more}</div>`;
 }
-// propositions : les tâches de la case urgente (c'est là qu'on pioche), dans son ordre ; le texte tapé filtre
+// propositions : toutes les tâches des listes (17/12 (2)), les urgentes d'abord ; le texte tapé filtre (sans accents)
 function progSuggestions(q){
   const nq = coursesNorm(q);
-  const out = [];
-  collectUrgentItems().forEach(e=>{
-    if(e.relance) return;                      // en attente d'un tiers
-    const o = overrides[e.key] || {};
-    if(progMine({ prog: o.prog || "", progBy: o.progBy || "" })) return;   // déjà au programme
-    if(nq && !coursesNorm(e.text).includes(nq)) return;
-    out.push({ key: e.key, cat: { title: e.catTitle }, text: e.text });
+  const urg = new Set(collectUrgentItems().filter(e => !e.relance).map(e => e.key));
+  const first = [], rest = [];
+  progEachTask((key, cat, eff)=>{
+    if(eff.waiting || eff.egg || progMine(eff)) return;
+    if(nq && !coursesNorm(eff.t).includes(nq)) return;
+    (urg.has(key) ? first : rest).push({ key, cat, text: eff.t, urgent: urg.has(key) });
   });
-  return out.slice(0, 8);
+  return first.concat(rest);
 }
 function renderProgBand(){
   const band = document.getElementById("progBand"), top = document.getElementById("progTop"), lucky = document.getElementById("luckyLine");
@@ -8623,11 +8610,11 @@ function wireProg(band){
   const panel = top.querySelector(".prog-panel");
   if(!panel) return;
   panel.querySelectorAll(".prog-check").forEach(c=>{
-    c.addEventListener("change", ()=>{ setDone(c.closest(".prog-card").dataset.key, c.checked); renderAll(); });
+    c.addEventListener("click", (e)=>{ e.stopPropagation(); const li = c.closest(".prog-item"); setDone(li.dataset.key, !li.classList.contains("done")); renderAll(); });
     haptic.attach(c);
   });
-  // un clic n'importe où dans une carte (sauf la case) rouvre le menu à sa place
-  panel.querySelectorAll(".lucky-pick.prog-card").forEach(card=>{
+  // un clic sur la tâche rouvre le menu à sa place (changer, ou retirer du programme)
+  panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
       if(e.target.closest(".prog-check")) return;
       progSwap = card.dataset.key; progQuery = "";
@@ -8645,7 +8632,7 @@ function wireProg(band){
   });
   panel.querySelectorAll(".prog-input").forEach(inp=>{
     const box = inp.parentElement.querySelector(".prog-sugg");
-    const swapping = inp.closest(".prog-card").dataset.key || null;
+    const swapping = inp.closest(".prog-field").dataset.key || null;
     let list = [], sel = -1;
     const choose = (key)=>{
       if(swapping) setProg(swapping, false);     // key vide : « Retirer du programme »
@@ -8659,8 +8646,8 @@ function wireProg(band){
       sel = -1;
       const opts = list.map((p, i)=> p.remove
         ? `<button type="button" class="prog-opt prog-opt-remove" role="option" data-i="${i}"><span class="prog-opt-text">Retirer du programme</span></button>`
-        : `<button type="button" class="prog-opt" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`);
-      const none = list.some(p => !p.remove) ? "" : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche urgente trouvée" : "Aucune tâche urgente"}</span>`;
+        : `<button type="button" class="prog-opt${p.urgent ? " urg" : ""}" role="option" data-i="${i}"><span class="prog-opt-text">${escapeAttr(p.text)}</span><span class="prog-cat">${escapeAttr(p.cat.title)}</span></button>`);
+      const none = list.some(p => !p.remove) ? "" : `<span class="prog-none">${inp.value.trim() ? "Aucune tâche trouvée" : "Aucune tâche"}</span>`;
       box.innerHTML = none + opts.join("");
       box.classList.add("on");
       box.querySelectorAll(".prog-opt").forEach(b=>{

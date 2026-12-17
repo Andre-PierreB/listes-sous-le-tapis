@@ -100,12 +100,13 @@ async def t_programme(pg):
     check(not await js(pg, "!!(document.activeElement && document.activeElement.classList.contains('prog-input'))"), "le champ ne doit pas prendre le curseur à l'ouverture")
     await pg.locator(f"{B} .prog-input").focus(); await pg.wait_for_timeout(150)
     offre = await js(pg, "[...document.querySelectorAll('#progBand .prog-opt-text')].map(e=>e.textContent)")
-    check("Vider le grenier" not in offre and "Tondre" in offre, f"le menu ne doit proposer que les urgentes : {offre}")
+    check(offre[:3] == ["Tondre", "Repeindre", "Ranger la cave"] and "Vider le grenier" in offre, f"le menu doit proposer toutes les tâches, les urgentes d'abord : {offre}")
     await pg.keyboard.type("tond"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     check(await pg.locator(f"{B} .prog-input").count() == 0, "pas de 2e champ d'office")
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(600)
-    w = await js(pg, "[document.querySelector('#progBand .prog-card[data-key]').getBoundingClientRect().width, document.querySelector('#progBand .prog-card.prog-empty').getBoundingClientRect().width]")
-    check(abs(w[0] - w[1]) < 0.5, f"le champ n'a pas la largeur d'une carte : {w}")
+    w = await js(pg, """(()=>{ const t=document.querySelector('#progBand .prog-item .urgent-jump'), i=document.querySelector('#progBand .prog-input');
+        return [t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft), i.getBoundingClientRect().left + parseFloat(getComputedStyle(i).paddingLeft) + 1]; })()""")
+    check(abs(w[0] - w[1]) < 0.5, f"le texte du champ n'est pas sur celui des tâches : {w}")
     await pg.locator(f"{B} .prog-input").fill("repein"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     check(await js(pg, "progList().map(p=>p.text)") == ["Tondre", "Repeindre"], "ordre ou contenu du programme")
     # plus rien dans la case urgente à cause du programme
@@ -113,10 +114,10 @@ async def t_programme(pg):
     check(len(await texts(pg, URGENT)) == 0, "le programme ne doit pas remplir la case urgente")
     # changer / retirer d'un clic dans la carte
     await js(pg, """([id]) => { overrides = loadOverrides(); overrides[itemKey(id, 2)].urgent = true; saveOverrides(overrides); renderAll(); }""", [c])
-    await pg.locator(f"{B} .prog-card", has_text="Tondre").click(position={"x": 395, "y": 10}); await pg.wait_for_timeout(250)
+    await pg.locator(f"{B} .prog-item", has_text="Tondre").locator(".prog-swap").click(); await pg.wait_for_timeout(250)
     await pg.locator(f"{B} .prog-input").fill("cave"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250)
     check(await js(pg, "progList().map(p=>p.text)") == ["Repeindre", "Ranger la cave"], "le remplacement n'a pas marché")
-    await pg.locator(f"{B} .prog-card", has_text="Ranger la cave").locator(".prog-swap").click(); await pg.wait_for_timeout(250)
+    await pg.locator(f"{B} .prog-item", has_text="Ranger la cave").locator(".prog-swap").click(); await pg.wait_for_timeout(250)
     await pg.locator(f"{B} .prog-opt-remove").click(); await pg.wait_for_timeout(250)
     check(await js(pg, "progList().map(p=>p.text)") == ["Repeindre"], "« Retirer du programme » ne retire pas")
     await js(pg, """([id]) => { overrides = loadOverrides(); overrides[itemKey(id, 2)].urgent = false; saveOverrides(overrides); renderAll(); }""", [c])
@@ -133,9 +134,9 @@ async def t_programme(pg):
     # cocher dans le programme : barrée, gardée jusqu'au lendemain ; pas faite : reste
     await pg.locator(f"{B} .prog-more").click(); await pg.wait_for_timeout(500)
     await js(pg, """([id]) => { setProg(itemKey(id, 3), true); renderAll(); }""", [c])
-    await pg.locator(f"{B} .prog-card", has_text="Repeindre").locator(".prog-check").check(); await pg.wait_for_timeout(300)
+    await pg.locator(f"{B} .prog-item", has_text="Repeindre").hover(); await pg.locator(f"{B} .prog-item", has_text="Repeindre").locator(".prog-check").click(force=True); await pg.wait_for_timeout(300)
     check(await js(pg, "([id]) => !!loadState()[itemKey(id,1)]", [c]), "la case du programme ne coche pas la tâche")
-    check("won" in await pg.locator(f"{B} .prog-card", has_text="Repeindre").get_attribute("class"), "cochée, elle doit rester barrée")
+    check("done" in await pg.locator(f"{B} .prog-item", has_text="Repeindre").get_attribute("class"), "cochée, elle doit rester barrée")
     await js(pg, "() => { const r = todayISO; todayISO = () => addDaysISO(r(), 1); renderAll(); }")
     check(await js(pg, "progList().map(p=>p.text)") == ["Vider le grenier"], "le lendemain : la cochée sort, la pas faite reste")
 
