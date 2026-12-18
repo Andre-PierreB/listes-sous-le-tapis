@@ -175,6 +175,20 @@ async def t_formulaire_commun(pg):
         v = (await lit([m, "Farine"]))[2]
         check(v == attendu, f"quantité « {saisie} » ({clics:+d}) : {v!r} au lieu de {attendu!r}")
 
+async def t_un_seul_formulaire(pg):
+    """11.59 : les réglages d'une liste prennent toute la case et ferment la tâche ouverte (et l'inverse)."""
+    c = await new_list(pg, "Atelier"); await add_tasks(pg, c, "Poncer", "Huiler")
+    card = f"#cat-{c}"
+    await pg.locator(f"{card} .item-text").first.dblclick(); await pg.wait_for_timeout(350)
+    await pg.locator(f"{card} .cat-title").dblclick(); await pg.wait_for_timeout(350)
+    check(await pg.locator(".item.editing").count() == 0, "la tâche reste ouverte derrière les réglages")
+    check(await pg.locator(f"{card} .item:visible").count() == 0, "les tâches doivent disparaître pendant les réglages")
+    b = await pg.locator(f"{card} .cat-edit-actions").bounding_box()
+    await pg.mouse.click(b["x"] + 20, b["y"] + b["height"] + 12); await pg.wait_for_timeout(250)
+    check(await pg.locator(f"{card} .cat-title-input").count() == 1, "un clic dans le vide de la case ne doit pas fermer les réglages")
+    await pg.locator(f"{card} .cat-title-input").fill("Établi"); await pg.locator(f"{card} .cat-edit-actions .edit-save").click(); await pg.wait_for_timeout(350)
+    check(await pg.locator(f"{card} .cat-title").inner_text() in ("Établi", "ÉTABLI") and await pg.locator(f"{card} .item:visible").count() == 2, "nom non enregistré ou tâches pas revenues")
+
 async def t_programme_iphone(pg):
     """11.53 : iPhone (pas de vibrate, doigt : voile « haptic ») : bande, +, −, case, tâche, titre réagissent au doigt."""
     ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

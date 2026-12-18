@@ -3001,8 +3001,8 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef ::placeholder{ color:var(--ink-faint); opacity:1; }
 .ef.ef .ef-main{ display:flex; flex-direction:column; border-bottom:2px solid var(--c); }
 .ef.ef .ef-main > *{ padding:0.15rem 0; }
-.ef.ef .ef-main > :first-child{ font-size:1.16rem; font-weight:600; line-height:1.3; padding-bottom:0.25rem; }   /* la tâche d'abord : plus grande et grasse */
-.ef.ef .ef-main > :first-child::placeholder{ font-weight:500; }
+.ef.ef .ef-main > :first-child{ font-size:1.08rem; font-weight:500; line-height:1.35; padding-bottom:0.2rem; }   /* la tâche d'abord : un peu plus grande et plus forte */
+.ef.ef .ef-main > :first-child::placeholder{ font-weight:400; }
 .ef.ef .ef-main > :last-child{ font-size:0.9rem; color:var(--ink-soft); padding-bottom:0.6rem; }
 .ef-row{ position:relative; display:flex; align-items:center; gap:0.5rem; min-height:var(--h); border-bottom:1px solid var(--line); transition:border-color .15s ease; }
 .ef-row:focus-within{ border-color:var(--c); }
@@ -3026,21 +3026,21 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef .ef-qty.libre :is(.qty-step, select){ display:none; }
 .ef.ef .ef-qty select{ -webkit-appearance:none; appearance:none; width:auto; max-width:5.2rem; height:calc(var(--h) - 0.45rem); padding:0 1.15rem 0 0.5rem; margin-left:0.2rem; font-size:0.86rem; color:var(--ink-soft); border:1px solid var(--line); border-radius:7px; cursor:pointer;
   background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 10px center / 4px 4px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 6px center / 4px 4px no-repeat, var(--surface); }
-/* en couveuse / urgent / au programme : une ligne de la fiche, sans cadre ni fond ; le mot est toujours écrit (au doigt,
-   pas d'infobulle) ; allumé, seule la couleur change (pas la graisse : rien ne bouge) */
-.ef-tog{ display:flex; justify-content:space-between; min-height:var(--h); border-bottom:1px solid var(--line); }
-.ef-tog.deux{ justify-content:flex-start; gap:1.4rem; }
-.ef-tog button{ appearance:none; min-width:0; border:0; margin:0; padding:0; background:none; color:var(--ink-soft); font-family:var(--font-task); font-size:0.74rem; line-height:1.2; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:0.25rem; transition:color .12s ease; }
-.ef-tog button svg{ flex:none; display:block; width:14px; height:14px; opacity:.75; }
-.ef-tog button::after{ display:none !important; }
+/* en couveuse / urgent / au programme : la capsule des boutons de ligne des listes, à droite comme les autres valeurs ;
+   le nom vient au survol, et à gauche de la ligne quand c'est allumé (au doigt, pas de survol) */
+.ef-tog{ flex:none; display:flex; border-radius:999px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+.ef-tog button{ --w:30px; appearance:none; border:0; margin:0; padding:0; width:var(--w); height:26px; border-radius:999px; background:none; color:var(--ink-faint); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color .12s ease; }
+@media (hover:none){ .ef-tog button{ --w:42px; height:34px; } .ef-tog svg{ width:18px; height:18px; } }
+.ef-tog svg{ flex:none; display:block; }
 @media (hover:hover){ .ef-tog button:hover{ color:var(--ink); } }
-.ef-tog .active svg{ opacity:1; }
 .ef-tog .edit-egg.active, .ef-tog .edit-egg.active:hover{ color:color-mix(in srgb, #8A7A4E 85%, var(--ink)); }
 .ef-tog .edit-egg.active .egg{ fill:color-mix(in srgb, #E9DDB5 85%, transparent); }
 .ef-tog .edit-urgent.active, .ef-tog .edit-urgent.active:hover{ color:var(--urgent-ink); }
-.ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, var(--urgent) 35%, transparent); }
+.ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, var(--urgent) 32%, transparent); }
 .ef-tog .edit-prog.active, .ef-tog .edit-prog.active:hover{ color:var(--phrase); }
 .ef-tog .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 80%, transparent); }
+.ef-row.etat .ef-lb{ flex:0 1 auto; line-height:1.3; }
+.ef-date > svg{ flex:none; color:var(--ink-faint); margin-right:-0.15rem; }
 /* Annuler / valider : deux moitiés ; celui qui valide est plein, à la couleur de la liste */
 .ef.ef .edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:0.8rem 0 0; }
 .ef.ef .edit-actions:has(.edit-remove){ grid-template-columns:auto minmax(0, 1fr) minmax(0, 1.25fr); }
@@ -3049,7 +3049,10 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef .edit-actions :is(.edit-save, .add-save){ --g:color-mix(in srgb, var(--c) 78%, #2A2725); background:var(--g); border-color:var(--g); color:#fff; }
 @media (hover:hover){ .ef.ef .edit-actions :is(.edit-save, .add-save):hover{ --g:color-mix(in srgb, var(--c) 66%, #2A2725); } }
 .ef.ef button:focus-visible{ outline:2px solid var(--c); outline-offset:1px; }
-@media (max-width:720px){ .ef-tog{ padding:0.5rem 0; } .ef-tog button{ flex-direction:column; justify-content:flex-end; font-size:0.69rem; gap:0.2rem; } .ef-tog button svg{ width:17px; height:17px; } .ef.ef .ef-main > :first-child{ font-size:1.1rem; } .ef-lb .long{ display:none; } .ef.ef .ef-qty{ gap:0.15rem; } .ef-row.qte{ gap:0.3rem; } .ef.ef .ef-qty input{ width:2.2rem; } .ef.ef .ef-qty .qty-step{ width:1.8rem; } .ef.ef .ef-qty select{ flex:none; width:4.35rem; padding:0 1rem 0 0.4rem; } .ef.ef .edit-actions:has(.edit-remove) button{ font-size:0.76rem; padding:0 0.2rem; } }
+@media (max-width:720px){ .ef.ef .ef-main > :first-child{ font-size:1.04rem; } .ef-lb .long{ display:none; } .ef.ef .ef-qty{ gap:0.15rem; } .ef-row.qte{ gap:0.3rem; } .ef.ef .ef-qty input{ width:2.2rem; } .ef.ef .ef-qty .qty-step{ width:1.8rem; } .ef.ef .ef-qty select{ flex:none; width:4.35rem; padding:0 1rem 0 0.4rem; } .ef.ef .edit-actions:has(.edit-remove) button{ font-size:0.76rem; padding:0 0.2rem; } }
+/* 11.59 : réglages d'une liste : ils prennent toute la case, comme une tâche en modification */
+.category:has(> .cat-head .cat-title-input) > :is(ul.items, .courses-entry, .courses-foot, .courses-scroll, .list-scroll, .db-more, .cat-order, .cat-fold, .memo-margin){ display:none !important; }
+.category:has(> .cat-head .cat-title-input) .cat-head .add-btn{ visibility:hidden; }
 /* réglages d'une liste et nouvelle liste : mêmes boutons */
 .edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.1rem; font-family:var(--font-task); font-size:0.82rem; }
 @media (hover:none){ .edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.5rem; } }
@@ -4096,7 +4099,7 @@ body.ios-gate-on{ overflow:hidden; }
   :root .categories > .category:not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card){ height:var(--cf-h); max-height:var(--cf-h); min-height:0 !important; }
   :root .categories > .category.courses{ --courses-max:var(--cf-h) !important; }
   /* 11.40 : tâche en modification : la case suit le formulaire (au moins sa hauteur habituelle), sans défilement */
-  :root .categories > .category:has(> ul.items > li.item:is(.editing, .add-form-row)):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
+  :root .categories > .category:is(:has(> ul.items > li.item:is(.editing, .add-form-row)), :has(> .cat-head .cat-title-input)):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
   :root .categories > .category:not(.courses):not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card) > ul.items{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
 }
 /* chat et duel : fond blanc d'office, sans ombre, tant qu'aucune couleur de personne n'est choisie (ordinateur et téléphone) ;
@@ -6787,7 +6790,7 @@ function renderAddCategoryRow(){
 // ---------- 11.59 : les lignes du formulaire commun (.ef) ----------
 // Date (ou heure) écrite en clair, une croix pour l'effacer ; le champ du système, invisible, couvre la ligne.
 function efDateRow(label, cls, value, type){
-  return `<div class="ef-row ef-date"><span class="ef-lb">${label}</span><span class="ef-txt" aria-hidden="true"></span><input type="${type || "date"}" class="${cls}" value="${escapeAttr(value || "")}" aria-label="${label}"><button type="button" class="ef-x" aria-label="Effacer : ${label}">&times;</button></div>`;
+  return `<div class="ef-row ef-date"><span class="ef-lb">${label}</span>${type === "time" ? "" : CAL_SVG}<span class="ef-txt" aria-hidden="true"></span><input type="${type || "date"}" class="${cls}" value="${escapeAttr(value || "")}" aria-label="${label}"><button type="button" class="ef-x" aria-label="Effacer : ${label}">&times;</button></div>`;
 }
 function efDateText(v, type){
   if(!v) return type === "time" ? "—" : "Choisir";
@@ -9384,15 +9387,15 @@ const triangleSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${
 // droite (↳) ; back = retour, la même tournée d'un demi-tour (↰).
 const hookArrowSvg = (size, back) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${back ? ' style="transform:rotate(180deg)"' : ""}><path d="M6 3.5v8a5.5 5.5 0 0 0 5.5 5.5H19"/><path d="M15 13l4 4-4 4"/></svg>`;
 const noteSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>`;
-const EGG_TIP = { on:"En couvaison — cliquer pour retirer", off:"Mettre en couvaison" };
-const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Marquer comme urgent" };
+const EGG_TIP = { on:"En couveuse — cliquer pour retirer", off:"En couveuse, pour plus tard" };
+const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Urgent" };
 // L'œuf et le triangle en bas à droite des formulaires (création, modification, nouvelle liste).
-const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Mettre au programme" };
+const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Au programme" };
 // 11.44 : prog (true / false) ajoute le soleil à droite du triangle, seulement dans la modification d'une tâche
 function formToggles(egg, urgent, prog){
-  return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couvaison" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}<span>En couveuse</span></button>
-          <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}<span>Urgent</span></button>` +
-    (prog === undefined ? "" : `<button type="button" class="edit-prog${prog ? " active" : ""}" aria-pressed="${prog ? "true" : "false"}" aria-label="Au programme" data-tip="${prog ? PROG_TIP.on : PROG_TIP.off}">${progSvg(16, prog)}<span>Au programme</span></button>`);
+  return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couveuse" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}</button>
+          <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}</button>` +
+    (prog === undefined ? "" : `<button type="button" class="edit-prog${prog ? " active" : ""}" aria-pressed="${prog ? "true" : "false"}" aria-label="Au programme" data-tip="${prog ? PROG_TIP.on : PROG_TIP.off}">${progSvg(16, prog)}</button>`);
 }
 
 // Triangle « urgent » dans les formulaires de création / modification :
@@ -9400,6 +9403,8 @@ function formToggles(egg, urgent, prog){
 function wireEditUrgent(li){
   // Triangle « urgent » et œuf « en couvaison » : deux interrupteurs qui
   // s'excluent (allumer l'un éteint l'autre), lus au moment d'enregistrer.
+  const lb = li.querySelector(".ef-row.etat .ef-lb");
+  const say = ()=>{ if(lb) lb.textContent = [egg.on && "En couveuse", urg.on && "Urgent", sun && sun.on && "Au programme"].filter(Boolean).join(" · ") || "Marquer"; };   // ce qui est allumé, en toutes lettres
   const make = (sel, tipOn, tipOff)=>{
     const b = li.querySelector(sel);
     const st = { b, on: b.classList.contains("active") };
@@ -9418,6 +9423,8 @@ function wireEditUrgent(li){
   urg.b.addEventListener("click", (e)=>{ e.preventDefault(); urg.set(!urg.on); if(urg.on) egg.set(false); });
   egg.b.addEventListener("click", (e)=>{ e.preventDefault(); egg.set(!egg.on); if(egg.on){ urg.set(false); if(sun) sun.set(false); } });
   if(sun) sun.b.addEventListener("click", (e)=>{ e.preventDefault(); sun.set(!sun.on); if(sun.on) egg.set(false); });
+  [urg.b, egg.b].concat(sun ? [sun.b] : []).forEach(b => b.addEventListener("click", say));
+  say();
   // 7.25 : le clic garde le curseur dans le champ en cours, et Entrée sur
   // un des deux boutons enregistre au lieu de re-basculer le bouton.
   [urg.b, egg.b].concat(sun ? [sun.b] : []).forEach(b=>{
@@ -9545,8 +9552,8 @@ function buildItemLi(cat, idx, base, key, opts){
           ${dueParts.time ? efDateRow("Heure", "edit-due-time", dueParts.time, "time") : ""}
           <div class="ef-row"><span class="ef-lb">Liste</span><select class="edit-cat" aria-label="Liste">${catOptions}</select></div>
           ${eff.who ? `<div class="ef-row"><span class="ef-lb">Avec</span><input type="text" class="edit-who" value="${escapeAttr(eff.who)}" aria-label="Avec"></div>` : ""}
+          <div class="ef-row etat"><span class="ef-lb"></span><span class="ef-tog">${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}</span></div>
         </div>
-        <div class="ef-tog${eff.waiting ? " deux" : ""}">${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}</div>
         <div class="edit-actions">
           <button type="button" class="edit-cancel">Annuler</button>
           <button type="button" class="edit-save">Enregistrer</button>
@@ -10064,7 +10071,22 @@ function returnDueRelances(){
   });
   if(o){ overrides = o; saveOverrides(o); }
 }
+// 11.59 : un seul formulaire ouvert à la fois : le dernier ouvert ferme les autres (comme un clic à côté : sans enregistrer)
+let editsOpen = {};
+function onlyOneEdit(){
+  const now = { t: editingKey, a: editingCoursesKey, p: addingCat, n: addingCategory, l: editingCategoryTitle };
+  const last = Object.keys(now).find(k => now[k] && now[k] !== editsOpen[k]);
+  if(last){
+    if(last !== "t") editingKey = null;
+    if(last !== "a") editingCoursesKey = null;
+    if(last !== "p") addingCat = null;
+    if(last !== "n") addingCategory = false;
+    if(last !== "l" && editingCategoryTitle) cancelCatEdit();
+  }
+  editsOpen = { t: editingKey, a: editingCoursesKey, p: addingCat, n: addingCategory, l: editingCategoryTitle };
+}
 function renderAll(){
+  onlyOneEdit();
   if(externalPending && !hasActiveEdit()){
     externalPending = false;
     DATA.length = 0;
@@ -12230,7 +12252,7 @@ function render(){
       if(state[k]) doneInCat++;
     });
     if(!courses && visibleCount && doneInCat === visibleCount) card.classList.add("done");
-    const folded = isFolded(cat.id) && fullpageCat !== cat.id && addingCat !== cat.id;   // 10.68 : en pleine page, une case fermée s'affiche ouverte ; 10.69 : de même le temps d'un ajout par le +
+    const folded = isFolded(cat.id) && fullpageCat !== cat.id && addingCat !== cat.id && editingCategoryTitle !== cat.id;   // 10.68 : en pleine page, une case fermée s'affiche ouverte ; 10.69 : de même le temps d'un ajout par le +
     if(folded) card.classList.add("collapsed");
     // 10.18 : une liste de courses repliée se dépliait d'un clic ; 10.66 : toutes les cases fermées (wireFolded)
     const leftCount = visibleCount - doneInCat + eggsInCat;   // 10.64 : tâches à faire + œufs en couvaison (jamais les cochées)
@@ -12519,8 +12541,9 @@ function render(){
             <input type="text" class="add-title" placeholder="Nouvelle tâche">
             <input type="text" class="add-note" placeholder="Détail">
           </div>
-          <div class="ef-rows">${efDateRow("Échéance", "add-due", "")}</div>
-          <div class="ef-tog">${formToggles(false, false, false)}</div>
+          <div class="ef-rows">${efDateRow("Échéance", "add-due", "")}
+            <div class="ef-row etat"><span class="ef-lb"></span><span class="ef-tog">${formToggles(false, false, false)}</span></div>
+          </div>
           <div class="edit-actions">
             <button type="button" class="add-cancel">Annuler</button>
             <button type="button" class="add-save">Ajouter</button>
@@ -13773,7 +13796,8 @@ document.addEventListener("click", (e)=>{
   }
   if(editingCategoryTitle){
     const titleInputEl = document.querySelector(".cat-title-input");
-    if(titleInputEl && titleInputEl.contains(e.target)) return;
+    const own = titleInputEl && titleInputEl.closest(".category");
+    if(own ? own.contains(e.target) : titleInputEl && titleInputEl.contains(e.target)) return;   // 11.59 : un clic dans le vide de la case ne referme pas, comme pour une tâche
     if(e.target.closest(".cat-swatches")) return; // choisir une couleur garde le renommage ouvert
     if(e.target.closest(".cat-share")) return;    // 10.2 : cocher un nom aussi
     // 10.53 : clic à côté = Annuler (couleur et partage d'avant), comme Échap
