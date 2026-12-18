@@ -3,6 +3,10 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.56 : programme au doigt comme les listes (un toucher montre « En cours » et la croix, cachés sinon ; un
+    double-toucher ouvre le changement de tâche). Poignée, case (téléphone) et texte calés à chaque rendu sur une vraie
+    ligne de liste mesurée dans le navigateur (Safari place les lignes ~20 px autrement que Chrome) ; plus de décalage
+    de 4 px de la poignée sur ordi.
   - 11.55 : iPhone : « Une petite en passant ? » s'ouvre de nouveau au doigt (le clic rejoué pour la vibration
     venait de la case, pas de sa tête : ignoré depuis 11.39). Programme : bouton « En cours » à côté de la croix
     (relance comme dans la case urgente, la tâche sort du programme) ; menu rangé par liste, intertitres non

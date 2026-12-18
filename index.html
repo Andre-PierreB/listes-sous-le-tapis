@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.55 -->
+<!-- Sous le tapis — version AUTONOME 11.56 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1238,14 +1238,19 @@ header{
 /* 11.54 : la ligne prise comme dans les listes : elle s'étend à gauche jusqu'à la poignée (le survol la couvre),
    interligne de la case urgente, même écart bord de ligne → poignée → case → texte (mesuré sur une ligne de liste) ; la case ne bouge pas */
 .prog-list > li{ margin-left:calc(-2rem - 47.9px); padding-left:calc(0.3rem + 47.9px); }   /* interligne : celui de la case urgente */
-.prog-list .drag-handle{ position:absolute; left:8.8px; top:0; color:var(--ink-faint); }   /* 11.55 : 4 px plus près de la case (demandé) */
+.prog-list .drag-handle{ position:absolute; left:var(--pg-hx, 4.8px); top:0; color:var(--ink-faint); }
+/* 11.56 : calage final sur une vraie ligne de liste, mesurée dans le navigateur même (alignProgOnLists) : Safari ne
+   place pas les lignes comme Chrome, les valeurs mesurées ici ne suffisaient pas (iPhone : case et texte 20 px trop à droite) */
+.prog-band .prog-panel{ margin-left:var(--pg-dx, 0px); }
+.prog-list .urgent-jump, .prog-list .prog-field{ margin-left:var(--pg-tx, 0px); }
 .prog-list li:hover .drag-handle{ opacity:1; }
 @media (max-width:720px){
   .prog-list > li{ margin-left:calc(-2rem - 50.6px); padding-left:calc(0.3rem + 50.6px); }
-  .prog-list .drag-handle{ left:5.4px; }
+  .prog-list .drag-handle{ left:var(--pg-hx, 5.4px); }
 }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
-@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:58px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
+/* 11.56 : au doigt, les boutons n'apparaissent qu'au toucher de la ligne (comme dans les listes), sur un fond qui masque le texte */
+@media (hover:none){ .prog-list li.revealed .prog-actions{ top:calc(0.3rem + var(--task-size) * 0.65); background:linear-gradient(to right, transparent, var(--uhover) 14px); padding-left:16px; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
@@ -4347,7 +4352,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.55</span>
+    <span class="version-tag">v11.56</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8031,7 +8036,7 @@ function revealRow(li, toggle){
 // 11.21 : double-toucher sur une tâche : le 1er toucher fait apparaître ses boutons, le 2e tombait parfois sur l'un
 // d'eux (urgent). Un bouton qui vient d'apparaître ne répond pas pendant le temps d'un double-toucher.
 document.addEventListener("click", e=>{
-  const c = e.target.closest && e.target.closest(".item-controls");
+  const c = e.target.closest && e.target.closest(".item-controls, .prog-actions");   // 11.56 : aussi les boutons du programme
   const li = c && c.closest("li");
   if(li && li._revealedAt && Date.now() - li._revealedAt < 450){ e.stopPropagation(); e.preventDefault(); }
 }, true);
@@ -8677,7 +8682,31 @@ function renderProgBand(){
     const add = document.querySelector(".category:not(.collapsed) .cat-head-right .add-btn");
     const cat = add && add.closest(".category");
     if(cat){ const d = cat.getBoundingClientRect().right - add.getBoundingClientRect().right; if(d > 0) band.style.setProperty("--prog-plus-r", d + "px"); }
+    alignProgOnLists(band);
   }
+}
+// 11.56 : poignée, case et texte du programme posés exactement comme ceux d'une ligne de liste, mesurés à l'écran
+// (chaque navigateur a ses marges : on ne devine plus, on mesure ; une correction par rendu suffit, c'est linéaire)
+function alignProgOnLists(band){
+  const li = document.querySelector(".category:not(.collapsed):not(.courses) ul.items > li.item:not(.is-egg):not(.editing)");
+  const pi = band.querySelector(".prog-item");
+  if(!li || !pi) return;
+  const L = (el)=> el && el.getBoundingClientRect().left;
+  const cat = li.closest(".category"), lh = li.querySelector(".drag-handle"), lc = li.querySelector('input[type="checkbox"]'), lt = li.querySelector(".item-title");
+  const ph = pi.querySelector(".drag-handle"), pc = pi.querySelector(".prog-check"), pt = pi.querySelector(".prog-swap");
+  if(!lh || !lc || !lt || !ph || !pc || !pt) return;
+  const num = (v)=> parseFloat(band.style.getPropertyValue(v)) || 0;
+  const bandL = L(band), catL = L(cat);
+  const textL = (b)=> L(b) + parseFloat(getComputedStyle(b).paddingLeft);
+  // la case elle-même : au téléphone seulement (sur ordi, elle reste sous le début du texte des points urgents)
+  const dCase = matchMedia("(max-width:560px)").matches ? (L(lc) - catL) - (L(pc) - bandL) : 0;
+  const dHandle = (L(lh) - L(lc)) - (L(ph) - L(pc));
+  const dText = (L(lt) - L(lc)) - (textL(pt) - L(pc));
+  if(Math.abs(dCase) < 0.3 && Math.abs(dHandle) < 0.3 && Math.abs(dText) < 0.3) return;
+  const hx0 = band.style.getPropertyValue("--pg-hx") ? num("--pg-hx") : (L(ph) - L(pi));
+  band.style.setProperty("--pg-dx", (num("--pg-dx") + dCase) + "px");
+  band.style.setProperty("--pg-hx", (hx0 + dHandle) + "px");
+  band.style.setProperty("--pg-tx", (num("--pg-tx") + dText) + "px");
 }
 function toggleProg(on){
   haptic.tap();
@@ -8754,6 +8783,13 @@ function wireProg(band){
   panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
       if(e.target.closest(".prog-check, .prog-actions, .drag-handle")) return;
+      // 11.56 : au doigt, comme dans les listes : un toucher montre les boutons, un double-toucher ouvre le changement
+      if(matchMedia("(hover:none)").matches){
+        const now = Date.now(), dbl = card._tapAt && now - card._tapAt < 400;
+        card._tapAt = now;
+        if(!dbl){ revealRow(card, true); return; }
+        card._tapAt = 0;
+      }
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");
