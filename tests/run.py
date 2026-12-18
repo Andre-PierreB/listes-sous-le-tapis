@@ -131,10 +131,9 @@ async def t_ajout_fenetre(pg):
         await p.wait_for_timeout(300)
         await p.locator(f"#cat-{c} .add-btn").click(); await p.wait_for_timeout(600)
         check(await p.locator(f"#cat-{c} ul.items > li:visible").count() == 1, "pendant l'ajout, la liste doit disparaître")
-        r = await js(p, """id => { const c = document.getElementById('cat-' + id), b = s => c.querySelector(s).getBoundingClientRect(), k = c.getBoundingClientRect();
-            const d = b('.add-due'), t = b('.add-due-time'), n = b('.add-note'); return { sep: t.left >= d.right || t.top >= d.bottom, dans: Math.max(d.right, t.right) <= n.right + 1, carte: n.right <= k.right,
-            x: textLeft(c.querySelector('.add-title')) }; }""", c)
-        check(r["sep"] and r["dans"] and r["carte"], f"échéance / heure : chevauchement ou débordement {r}")
+        r = await js(p, """id => { const c = document.getElementById('cat-' + id), k = c.getBoundingClientRect();
+            return [...c.querySelectorAll('.ef *')].filter(e => e.getBoundingClientRect().width).filter(e => e.getBoundingClientRect().right > k.right - 4 || e.getBoundingClientRect().left < k.left).length; }""", c)
+        check(r == 0, f"le formulaire déborde de la case ({r} éléments)")
         await p.locator(f"#cat-{c} .add-title").fill("Vider la pharmacie")
         await p.locator(f"#cat-{c} .edit-prog").click(); await p.locator(f"#cat-{c} .add-save").click(); await p.wait_for_timeout(400)
         check(await js(p, "progList().map(p=>p.text)") == ["Vider la pharmacie"], "le soleil de l'ajout n'envoie pas au programme")
@@ -143,6 +142,36 @@ async def t_ajout_fenetre(pg):
         check(await p.locator(f"#cat-{m} ul.items > li:visible").count() == 1, "pendant l'ajout, le mémo doit disparaître")
         await p.locator(f"#cat-{m} .add-cancel").click(); await p.wait_for_timeout(300)
     await ctx.close()
+
+async def t_formulaire_commun(pg):
+    """11.59 : date en clair et sa croix ; heure et « avec » déjà enregistrés gardés, plus proposés ailleurs ; quantité
+    avec unité (« 125g » tapé d'un coup, − / + par cran, quantité sans nombre gardée)."""
+    c = await new_list(pg, "Bureau"); await add_tasks(pg, c, "Simple", "Rendez-vous")
+    await js(pg, """id => { const i = getEffectiveItems(DATA.find(x => x.id === id)).findIndex(b => b.t === 'Rendez-vous'), k = itemKey(id, i); overrides = loadOverrides();
+        overrides[k] = { due: '2027-03-04T10:30', who: 'Carlos' }; saveOverrides(overrides); renderAll(); }""", c)
+    lit = lambda t: js(pg, """([id, t]) => { const cat = DATA.find(x => x.id === id), i = getEffectiveItems(cat).findIndex((b, i) => getEffective(itemKey(id, i), b).t === t);
+        const e = getEffective(itemKey(id, i), getEffectiveItems(cat)[i]); return [e.due || '', e.who || '', e.q || '']; }""", t)
+    ouvre = lambda t: pg.locator(f"#cat-{t[0]} .item", has_text=t[1]).locator(".item-text").dblclick()
+    await ouvre((c, "Simple")); await pg.wait_for_timeout(400)
+    check(await pg.locator(".editing .edit-due-time, .editing .edit-who").count() == 0, "heure et « avec » ne doivent plus être proposés")
+    await js(pg, "() => { const d = document.querySelector('.editing .edit-due'); d.value = addDaysISO(todayISO(), 1); d.dispatchEvent(new Event('change')); }")
+    check(await pg.locator(".editing .ef-txt").first.inner_text() == "Demain", "la date n'est pas écrite en clair")
+    await pg.locator(".editing .ef-x").first.click()
+    check(await js(pg, "document.querySelector('.editing .edit-due').value") == "", "la croix n'efface pas la date")
+    await pg.locator(".editing .edit-cancel").click(); await pg.wait_for_timeout(300)
+    await ouvre((c, "Rendez-vous")); await pg.wait_for_timeout(400)
+    await pg.locator(".editing .edit-note").fill("au calme"); await pg.locator(".editing .edit-save").click(); await pg.wait_for_timeout(300)
+    check((await lit([c, "Rendez-vous"]))[:2] == ["2027-03-04T10:30", "Carlos"], "l'heure ou le nom déjà enregistrés sont perdus")
+    m = await new_list(pg, "Marché", memo=True); await add_tasks(pg, m, "Farine", "Sel")
+    for saisie, clics, attendu in (("125g", 0, "125 g"), ("125 g", 1, "150 g"), ("130g", -1, "125 g"), ("3", 1, "4"), ("2 boîtes", 0, "2 boîtes"), ("un peu", 0, "un peu"), ("", 0, "")):
+        await ouvre((m, "Farine")); await pg.wait_for_timeout(350)
+        q = pg.locator(".editing .courses-edit-qty"); u = pg.locator(".editing .ef-unit")
+        if await u.is_visible(): await u.select_option("")
+        await q.fill(saisie); await q.evaluate("e => e.blur()")
+        if clics: await pg.locator(".editing .qty-step").nth(1 if clics > 0 else 0).click()
+        await pg.locator(".editing .edit-save").click(); await pg.wait_for_timeout(250)
+        v = (await lit([m, "Farine"]))[2]
+        check(v == attendu, f"quantité « {saisie} » ({clics:+d}) : {v!r} au lieu de {attendu!r}")
 
 async def t_programme_iphone(pg):
     """11.53 : iPhone (pas de vibrate, doigt : voile « haptic ») : bande, +, −, case, tâche, titre réagissent au doigt."""
