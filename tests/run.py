@@ -785,6 +785,35 @@ async def t_signets(pg):
     check(not await js(tel, "document.getElementById('signets').classList.contains('open')"), "au doigt, toucher ailleurs ne ferme pas la pile")
     await ctx.close()
 
+async def t_echo_en_retard(pg):
+    """11.58.1 : l'écho en retard d'un de nos envois ne fait pas réapparaître un article rayé ; les gestes de l'autre arrivent toujours."""
+    faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
+    ctx = await pg.context.browser.new_context(viewport={"width": 1300, "height": 900})
+    async def rep(r): await r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/javascript"}, body=faux)
+    await ctx.route("**/firebasejs/**", rep)
+    p2 = await ctx.new_page()
+    p2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+    await p2.goto(pg.url); await p2.wait_for_timeout(1000)
+    c = await new_list(p2, "Shopping", memo=True)
+    await add_tasks(p2, c, "Pain", "Lait", "Oeufs", "Riz")
+    await js(p2, "() => { localStorage.setItem(Store.ns + 'sync', JSON.stringify({ uid:'moi1', bases:{} })); Sync.start(); }"); await p2.wait_for_timeout(2500)
+    await js(p2, "id => { Store.setListSharing(id, ['moi1', 'hiske'], { hiske:'Hiske' }); renderAll(); }", c); await p2.wait_for_timeout(1200)
+    raye = "id => [1, 3].map(i => !!state[id + ':' + i])"
+    # nos deux envois reviennent 1,5 s plus tard, l'un après l'autre
+    await js(p2, "() => { __S.lag = 1500; }")
+    await js(p2, "id => setStruck(id + ':1', true)", c); await p2.wait_for_timeout(900)
+    await js(p2, "id => setStruck(id + ':3', true)", c)
+    for k in range(40):
+        await p2.wait_for_timeout(100)
+        check(await js(p2, raye, c) == [True, True], f"un article rayé réapparaît ({(k + 1) * 100} ms après)")
+    # l'autre personne dé-raye, puis ajoute : ça doit arriver
+    await js(p2, """id => { __S.lag = 100; const p = Object.keys(__S.docs).find(k => /lists\\//.test(k) && __S.docs[k].id === id), d = JSON.parse(JSON.stringify(__S.docs[p]));
+        d.items[3].done = false; d.items.push({ id:'thiske1', base:{ t:'Beurre' } }); __S.put(p, d); }""", c)
+    await p2.wait_for_timeout(700)
+    check(await js(p2, raye, c) == [True, False], "le geste de l'autre personne n'arrive plus")
+    check(await js(p2, "id => getEffectiveItems(DATA.find(x => x.id === id)).some(b => b.t === 'Beurre')", c), "l'ajout de l'autre personne n'arrive plus")
+    await ctx.close()
+
 # --- lancement --------------------------------------------------------------
 async def main():
     args = [a for a in sys.argv[1:] if a != "complet"]

@@ -14971,6 +14971,11 @@ const Sync = (()=>{
   let state = null;            // { uid, email, bases } (seul l'onglet « chef » l'écrit)
   let linked = false;
   let pushTimer = 0, pushing = false, pushAgain = false, retryTimer = 0;
+  // 11.58.1 : date en ligne (updatedAt) de la dernière version lue par un envoi d'ici, par fiche. L'écoute peut livrer
+  // une version plus ancienne après coup (l'écho en retard d'un de nos propres envois) : déjà prise en compte, on
+  // l'ignore. Avant, elle remettait l'ancien état : un article rayé réapparaissait.
+  const readAt = {};
+  const atOf = d => { const t = d && d.updatedAt; return t && typeof t.toMillis === "function" ? t.toMillis() : 0; };
   let onStatusChange = null;
   let lastErr = "";            // 10.9 : dernière erreur de synchro (fenêtre de la plume)
   let invites = [];            // 10.2 : mes invitations pas encore ouvertes { code, createdAt }
@@ -15121,12 +15126,12 @@ const Sync = (()=>{
     stopListening();
     unsubs.push(fb.onSnapshot(fb.doc(db, USERS, uid), snap=>{
       if(snap.metadata.hasPendingWrites) return;
-      incoming("user", null, snap.exists() ? cleanUser(SyncMerge.fromCloud(snap.data())) : null);
+      incoming("user", null, snap.exists() ? cleanUser(SyncMerge.fromCloud(snap.data())) : null, atOf(snap.data()));
     }, onListenError));
     unsubs.push(fb.onSnapshot(fb.query(fb.collection(db, LISTS), fb.where("members", "array-contains", uid)), qs=>{
       if(qs.metadata.hasPendingWrites) return;
       qs.docChanges().forEach(ch=>{
-        incoming("list:" + ch.doc.id, ch.doc.id, ch.type === "removed" ? null : cleanList(ch.doc.id, SyncMerge.fromCloud(ch.doc.data())));
+        incoming("list:" + ch.doc.id, ch.doc.id, ch.type === "removed" ? null : cleanList(ch.doc.id, SyncMerge.fromCloud(ch.doc.data())), atOf(ch.doc.data()));
       });
       if(!pushing) status(dirty() ? "pending" : "ok");
     }, onListenError));
@@ -15191,8 +15196,9 @@ const Sync = (()=>{
     return { id:null, doc:null };
   }
   function cloudIdOf(L){ return L.cloudId || (user.uid + "_" + L.id); }
-  function incoming(key, cloudId, remote){
+  function incoming(key, cloudId, remote, at){
     if(!state) return;
+    if(remote && at && at <= (readAt[key] || 0)) return;   // 11.58.1 : plus ancienne que ce qu'un envoi a déjà lu
     const docs = Store.readDocs();
     const { id, doc: rawLocal } = localDocFor(key, docs);
     const local = (rawLocal && key !== "user") ? normalizeOne(rawLocal) : rawLocal;
@@ -15290,8 +15296,10 @@ const Sync = (()=>{
   async function pushOne(key, coll, docId, localId, doc, raw){
     const ref = fb.doc(db, coll, docId);
     const base = state.bases[key];
+    let at = 0;
     const out = await fb.runTransaction(db, async tx=>{
       const snap = await tx.get(ref);
+      at = snap.exists() ? atOf(snap.data()) : 0;
       const remote = snap.exists() ? (key === "user" ? cleanUser(SyncMerge.fromCloud(snap.data())) : cleanList(docId, SyncMerge.fromCloud(snap.data()))) : null;
       const merged = (!remote || canon(remote) === base) ? doc : merge(key, base, doc, remote);
       if(!remote || canon(merged) !== canon(remote)){
@@ -15299,6 +15307,7 @@ const Sync = (()=>{
       }
       return merged;
     });
+    if(at > (readAt[key] || 0)) readAt[key] = at;   // 11.58.1
     state.bases[key] = canon(out);
     saveState();
     // ici, la fiche a peut-être encore bougé pendant l'envoi
