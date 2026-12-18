@@ -117,6 +117,33 @@ async def t_programme_glisser(pg):
     await pg.reload(); await pg.wait_for_timeout(900)
     check(await js(pg, "progList().map(p=>p.text)") == apres, "l'ordre du programme ne tient pas au rechargement")
 
+async def t_ajout_fenetre(pg):
+    """11.58 : le + ouvre la même fenêtre que la modification (liste masquée, même colonne) ; échéance et heure ne se
+    chevauchent pas ; le soleil envoie la nouvelle tâche au programme ; un mémo aussi se vide pendant l'ajout."""
+    ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    tel = await ctx.new_page()
+    await tel.goto(pg.url); await tel.wait_for_timeout(1200)
+    for p in (pg, tel):
+        c = await new_list(p, "Bricolage")
+        await add_tasks(p, c, "Poncer", "Huiler")
+        m = await new_list(p, "Courses", memo=True)
+        await add_tasks(p, m, "Pain", "Lait")
+        await p.wait_for_timeout(300)
+        await p.locator(f"#cat-{c} .add-btn").click(); await p.wait_for_timeout(600)
+        check(await p.locator(f"#cat-{c} ul.items > li:visible").count() == 1, "pendant l'ajout, la liste doit disparaître")
+        r = await js(p, """id => { const c = document.getElementById('cat-' + id), b = s => c.querySelector(s).getBoundingClientRect(), k = c.getBoundingClientRect();
+            const d = b('.add-due'), t = b('.add-due-time'), n = b('.add-note'); return { sep: t.left >= d.right || t.top >= d.bottom, dans: Math.max(d.right, t.right) <= n.right + 1, carte: n.right <= k.right,
+            x: textLeft(c.querySelector('.add-title')) }; }""", c)
+        check(r["sep"] and r["dans"] and r["carte"], f"échéance / heure : chevauchement ou débordement {r}")
+        await p.locator(f"#cat-{c} .add-title").fill("Vider la pharmacie")
+        await p.locator(f"#cat-{c} .edit-prog").click(); await p.locator(f"#cat-{c} .add-save").click(); await p.wait_for_timeout(400)
+        check(await js(p, "progList().map(p=>p.text)") == ["Vider la pharmacie"], "le soleil de l'ajout n'envoie pas au programme")
+        check(await p.locator(f"#cat-{c} .item:visible").count() == 3, "après l'ajout, la liste doit revenir")
+        await p.locator(f"#cat-{m} .add-btn").click(); await p.wait_for_timeout(500)
+        check(await p.locator(f"#cat-{m} ul.items > li:visible").count() == 1, "pendant l'ajout, le mémo doit disparaître")
+        await p.locator(f"#cat-{m} .add-cancel").click(); await p.wait_for_timeout(300)
+    await ctx.close()
+
 async def t_programme_iphone(pg):
     """11.53 : iPhone (pas de vibrate, doigt : voile « haptic ») : bande, +, −, case, tâche, titre réagissent au doigt."""
     ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
