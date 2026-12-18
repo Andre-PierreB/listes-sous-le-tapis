@@ -3,6 +3,12 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.59 : un seul formulaire pour modifier et ajouter, tâches et mémos : le texte en tête, une ligne par réglage, sans
+    cadre bleu. Échéance en clair (« Définir », « Demain », « jeu. 31 déc. ») ; heure et interlocuteur plus proposés
+    (gardés là où il y en a déjà). Œuf, urgent, programme : trois pictos à gauche, le nom de ce qui est allumé à droite.
+    Quantité : − nombre + et unité (« 125g » se range seul, unités accordées). Réglages d'une liste sur toute la case.
+    Un seul formulaire ouvert à la fois. Synchro (11.58.1) : l'écho en retard d'un envoi ne fait plus réapparaître un
+    article rayé. Tests : formulaire_commun, un_seul_formulaire, echo_en_retard.
   - 11.58 : le + ouvre la même fenêtre que la modification (liste ou mémo masqué, même colonne ; mémo : la marge reste,
     le formulaire à sa droite) ; soleil dans l'ajout d'une tâche. iPhone : champs date et heure sans l'habillage du
     système (ils débordaient l'un sur l'autre et hors de la case) ; au téléphone, l'un sous l'autre. Test : ajout_fenetre.

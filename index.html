@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.58 -->
+<!-- Sous le tapis — version AUTONOME 11.59 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2758,26 +2758,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 /* modifier un article : nom, puis quantité avec − / + */
 .courses-item.editing{ align-items:center; }
 .category.courses .add-form-row{ position:relative; z-index:1; background:var(--memo-b); box-shadow:0 -8px 0 var(--memo-b); }   /* 10.71 : les champs d'ajout masquent la marge du mémo (elle passait devant) ; 11.40 : plus la modification, qui laisse voir la marge */
-.courses-item.editing .drag-handle, .courses-item.editing .strike-dot{ visibility:hidden; }
-.courses-edit{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; } /* 10.19 : le détail passe dessous */
-.courses-edit input{
-  font-family:var(--font-memo); font-size:0.95rem; line-height:1.4; color:var(--ink);
-  background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
-  padding:0.3rem 0.5rem; min-width:0;
-}
-.courses-edit input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
-.courses-edit-name{ flex:1 1 0; width:0; } /* largeur prise sur la ligne, jamais au-delà (téléphone) */
-/* 10.80 : nom et détail en zones qui grandissent avec le texte ; nom long : toute la ligne, quantité dessous */
-.courses-edit textarea{ display:block; font-family:var(--font-memo); font-size:0.95rem; line-height:1.4; color:var(--ink); background:var(--surface-2);
-  border:1px solid var(--line); border-radius:8px; padding:0.3rem 0.5rem; min-width:0; resize:none; overflow:hidden; }
-.courses-edit textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
-.courses-edit textarea.courses-edit-note{ font-size:0.86rem; }
-.courses-edit.long .courses-edit-name{ flex:1 0 100%; width:100%; }
-@media (max-width:720px){ .courses-edit .courses-edit-name{ flex:1 0 100%; width:100%; } }   /* 11.22 : téléphone : l'article sur toute la ligne, la quantité dessous (le champ était trop étroit) */
 .edit-form textarea.grow{ display:block; overflow:hidden; }
-.courses-qty-edit{ flex:none; display:flex; align-items:center; gap:2px; }
-.courses-edit .courses-edit-qty{ width:3.4rem; text-align:center; padding-left:0.25rem; padding-right:0.25rem; }
-.courses-edit .courses-edit-note{ flex:1 0 100%; font-size:0.86rem; } /* 10.19 : détail, comme dans les autres listes */
 .qty-step{
   appearance:none; flex:none; width:26px; height:26px;
   border:1px solid var(--line); background:var(--surface); color:var(--ink-soft);
@@ -2991,25 +2972,6 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .edit-form input:not(:disabled):hover, .edit-form select:hover, .edit-form textarea:hover{ border-color:var(--accent); }
 .edit-form input:focus, .edit-form input[type="text"]:focus, .edit-form select:focus, .edit-form textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
 .edit-form input:disabled{ opacity:.4; cursor:not-allowed; }
-.edit-label{
-  display:flex;
-  flex-direction:column;
-  gap:0.25rem;
-  font-family:'Courier Prime', 'Courier New', Courier, monospace;
-  font-size:0.7rem;
-  font-weight:600;
-  letter-spacing:0.05em;
-  text-transform:uppercase;
-  color:var(--ink-soft);
-}
-.edit-label:has(input:disabled){ color:var(--ink-faint); }
-.edit-label-row{
-  display:flex;
-  gap:0.5rem;
-}
-.edit-label-row .edit-label{flex:1; min-width:0;}   /* 11.40 : min-width:0 : au téléphone les champs débordaient de la case */
-.edit-label input, .edit-label select{ width:100%; min-width:0; box-sizing:border-box; }
-.edit-clear-due{ flex:none; }
 
 /* 11.40 : modifier une tâche = une fenêtre dans la case. Le titre de la liste reste ;
    les autres tâches, la saisie rapide, la flèche de tri, « +n ↓ » et la barre de
@@ -3030,73 +2992,78 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category.courses > ul.items > li.add-form-row.aligned{ background:none; box-shadow:none; }   /* 11.58 : ajout dans un mémo : la marge reste, le formulaire est à sa droite */
 .category.courses > ul.items > li.add-form-row.aligned > .edit-form{ margin-left:var(--edit-dx-memo, 0px); width:calc(100% - var(--edit-dx-memo, 0px)); box-sizing:border-box; }
 .category.courses:has(> ul.items > li.add-form-row:not(.aligned)) > .memo-margin{ display:none; }   /* 17/12 : colonne du texte des articles (mesurée) */
-@media (max-width:720px){
-  /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
-  .item.editing .edit-label-row:first-of-type{ flex-wrap:wrap; }
-  .item.editing .edit-label-row:first-of-type > .edit-label{ flex:1 1 100%; }
-  /* 17/12 : le formulaire est plus étroit (il part de la colonne du texte) : l'échéance a sa ligne, l'heure et la
-     croix la suivante ; les boutons œuf / urgent restent à gauche, Annuler / Enregistrer passent dessous, à droite */
-  .item.editing .edit-label-row:nth-of-type(2){ flex-wrap:wrap; }
-  .item.editing .edit-label-row:nth-of-type(2) > .edit-label:first-child{ flex:1 1 100%; }
-  .add-form-row .edit-label-row{ flex-wrap:wrap; }   /* 11.58 : ajout : échéance puis heure, chacune sa ligne, comme en modification */
-  .add-form-row .edit-label-row > .edit-label{ flex:1 1 100%; }
-  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions{ flex-wrap:wrap; row-gap:0.5rem; }
-  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions::before{ content:""; flex-basis:100%; order:2; }   /* saut de ligne */
-  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > *{ order:1; }
-  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > :is(.edit-cancel, .edit-save, .add-cancel, .add-save){ order:3; }
-  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > :is(.edit-cancel, .add-cancel){ margin-left:auto; }
-}
-.edit-label-row .edit-label-cat{flex:1.4;}
-.edit-label-row .edit-label-who{flex:1;}
-.edit-label input[type="date"],
-.edit-label input[type="time"]{
-  font-family:'Public Sans', system-ui, sans-serif;
-  text-transform:none;
-  letter-spacing:normal;
-  font-size:0.86rem;
-  padding:0.4rem 0.55rem;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:var(--surface-2);
-  color:var(--ink);
-}
-/* 11.58 : iPhone : les champs date et heure d'origine ajoutent leur marge à la largeur demandée (ils débordaient sur le
-   voisin et hors de la case) ; sans l'habillage du système, ils tiennent dans leur colonne. Hauteur tenue même vide. */
-@media (hover:none){
-  .edit-label input[type="date"], .edit-label input[type="time"]{ -webkit-appearance:none; appearance:none; max-width:100%; min-height:2.6rem; }
-}
-.edit-clear-due{
-  align-self:flex-end;
-  flex:none;
-  appearance:none;
-  border:1px solid var(--line);
-  background:var(--surface-2);
-  color:var(--ink-faint);
-  width:2.15rem;
-  height:2.15rem;
-  border-radius:8px;
-  font-size:0.95rem;
-  line-height:1;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-}
-.edit-clear-due:hover{
-  background:var(--urgent-soft);
-  color:var(--urgent-ink);
-  border-color:var(--urgent);
-}
-.cat-edit-actions{ margin:0.5rem 0 0.2rem; justify-content:flex-end; }   /* 10.53 : bas de la modification d'une liste */
-.courses-edit .edit-actions{ flex-basis:100%; margin-top:0.1rem; }
-/* 11.22 : téléphone : « Enregistrer » sortait de la case (les trois boutons ne tiennent pas dans la colonne du texte) :
-   Annuler et Enregistrer sur la ligne, à droite ; Retirer passe dessous, à gauche */
-@media (max-width:720px){
-  .courses-edit .edit-actions{ flex-wrap:wrap; justify-content:flex-end; row-gap:0.2rem; }
-  .courses-edit .edit-actions button{ padding-left:0.55rem; padding-right:0.55rem; }
-  .courses-edit .edit-actions::before{ content:""; order:1; flex-basis:100%; }   /* passage à la ligne */
-  .courses-edit .edit-actions .edit-remove{ order:2; padding-left:0; }   /* pas toute la largeur : pas de « Retirer » par erreur */
-}
+/* 11.59 : UN formulaire pour modifier et ajouter, tâches et mémos (.ef) : le texte, une ligne par réglage, une barre
+   pour les trois états, puis les boutons, tout sur les deux mêmes bords. Choisi contre des champs encadrés (18/12). */
+.ef.ef{ --h:2.1rem; --c:var(--cat-color, var(--accent)); padding:0; gap:0; font-family:var(--font-task); min-width:0; flex:1; display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; }
+@media (hover:none){ .ef.ef{ --h:2.5rem; } }
+.ef.ef :is(input, textarea, select){ box-sizing:border-box; width:100%; min-width:0; margin:0; border:0; border-radius:0; background:transparent; outline:none; color:var(--ink); font-family:inherit; font-size:0.95rem; line-height:1.4; padding:0; }
+.ef.ef :is(input, textarea, select):focus{ outline:none !important; }   /* plus de cadre bleu : le trait de couleur (A) ou le bord (B) suffit */
+.ef.ef ::placeholder{ color:var(--ink-faint); opacity:1; }
+.ef.ef .ef-main{ display:flex; flex-direction:column; border-bottom:2px solid var(--c); }
+.ef.ef .ef-main > *{ padding:0.15rem 0; }
+.ef.ef .ef-main > :first-child{ font-size:1.08rem; font-weight:500; line-height:1.35; padding-bottom:0.2rem; }   /* la tâche d'abord : un peu plus grande et plus forte */
+.ef.ef .ef-main > :first-child::placeholder{ font-weight:400; }
+.ef.ef .ef-main > :last-child{ font-size:0.9rem; color:var(--ink-soft); padding-bottom:0.6rem; }
+.ef-row{ position:relative; display:flex; align-items:center; gap:0.5rem; min-height:var(--h); border-bottom:1px solid var(--line); transition:border-color .15s ease; }
+.ef-row:focus-within{ border-color:var(--c); }
+.ef-lb{ flex:none; margin-right:auto; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.7rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-soft); }
+.ef-txt{ font-size:0.9rem; white-space:nowrap; color:var(--ink); }
+.ef-txt.vide{ color:var(--ink-faint); }
+/* date et heure : la valeur en clair ; le vrai champ, invisible, couvre la ligne et ouvre le calendrier de l'appareil */
+.ef.ef .ef-date input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; -webkit-appearance:none; appearance:none; }
+.ef-x{ position:relative; z-index:1; flex:none; appearance:none; border:0; background:none; padding:0; width:1rem; height:var(--h); padding-top:2px; text-align:right; font-size:1.05rem; line-height:1; color:var(--ink-faint); cursor:pointer; }
+.ef-x:hover{ color:var(--ink); }
+.ef-x[hidden]{ display:none; }
+.ef.ef .ef-row > select{ -webkit-appearance:none; appearance:none; flex:1; width:auto; font-size:0.9rem; text-align:right; text-align-last:right; text-overflow:ellipsis; padding-right:1.5rem; height:var(--h); cursor:pointer;
+  background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 0 center / 5px 5px no-repeat; }
+.ef.ef .ef-row > input.edit-who{ flex:1; padding-right:1.5rem; text-align:right; font-size:0.9rem; height:var(--h); }
+.ef select option{ color:var(--ink); background:var(--surface); }
+/* quantité : − nombre + et l'unité */
+.ef.ef .ef-qty{ display:flex; align-items:center; gap:0.25rem; min-width:0; }
+.ef.ef .ef-qty .qty-step{ width:calc(var(--h) - 0.35rem); height:calc(var(--h) - 0.45rem); border-radius:7px; }
+.ef.ef .ef-qty input{ flex:none; width:2.9rem; text-align:center; height:calc(var(--h) - 0.45rem); }
+.ef.ef .ef-qty.libre input{ width:7rem; }
+.ef.ef .ef-qty.libre :is(.qty-step, select){ display:none; }
+.ef.ef .ef-qty select{ -webkit-appearance:none; appearance:none; width:auto; max-width:5.2rem; height:calc(var(--h) - 0.45rem); padding:0 1.15rem 0 0.5rem; margin-left:0.2rem; font-size:0.86rem; color:var(--ink-soft); border:1px solid var(--line); border-radius:7px; cursor:pointer;
+  background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 10px center / 4px 4px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 6px center / 4px 4px no-repeat, var(--surface); }
+/* en couveuse / urgent / au programme : trois pictos à gauche, sans cadre, à la place d'un nom de ligne ; le nom vient au
+   survol, et à droite, comme une valeur, quand c'est allumé (au doigt, pas de survol) */
+.ef-tog{ flex:none; display:flex; margin:0 auto 0 -8px; }
+.ef-tog button{ --w:30px; appearance:none; border:0; margin:0; padding:0; width:var(--w); height:26px; border-radius:999px; background:none; color:var(--ink-faint); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color .12s ease; }
+@media (hover:none){ .ef-tog{ margin-left:-12px; } .ef-tog button{ --w:40px; height:var(--h); } .ef-tog svg{ width:19px; height:19px; } }
+.ef-tog svg{ flex:none; display:block; }
+@media (hover:hover){ .ef-tog button:hover{ color:var(--ink); } }
+.ef-tog .edit-egg.active, .ef-tog .edit-egg.active:hover{ color:color-mix(in srgb, #8A7A4E 85%, var(--ink)); }
+.ef-tog .edit-egg.active .egg{ fill:color-mix(in srgb, #E9DDB5 85%, transparent); }
+.ef-tog .edit-urgent.active, .ef-tog .edit-urgent.active:hover{ color:var(--urgent-ink); }
+.ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, var(--urgent) 32%, transparent); }
+.ef-tog .edit-prog.active, .ef-tog .edit-prog.active:hover{ color:var(--phrase); }
+.ef-tog .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 80%, transparent); }
+.ef-tog button::after{ right:auto !important; left:0; }
+.ef-etat{ min-width:0; font-size:0.8rem; line-height:1.25; text-align:right; color:var(--ink-soft); }
+/* bout de ligne : une même colonne pour le calendrier (date vide), la croix (date posée) et la flèche de la liste */
+.ef-cal{ flex:none; width:1rem; display:flex; justify-content:flex-end; color:var(--ink-faint); }
+.ef-cal svg{ width:15px; height:15px; display:block; }
+.ef-x:not([hidden]) + .ef-cal{ display:none; }
+/* Annuler / valider : deux moitiés ; celui qui valide est plein, à la couleur de la liste */
+.ef.ef .edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:0.8rem 0 0; }
+.ef.ef .edit-actions:has(.edit-remove){ grid-template-columns:auto minmax(0, 1fr) minmax(0, 1.25fr); }
+.ef.ef .edit-actions button{ margin:0; min-height:var(--h); padding:0 0.4rem; font-family:var(--font-task); font-size:0.82rem; white-space:nowrap; }
+.ef.ef .edit-actions .edit-remove{ padding:0 0.4rem 0 0; }
+.ef.ef .edit-actions :is(.edit-save, .add-save){ --g:color-mix(in srgb, var(--c) 78%, #2A2725); background:var(--g); border-color:var(--g); color:#fff; }
+@media (hover:hover){ .ef.ef .edit-actions :is(.edit-save, .add-save):hover{ --g:color-mix(in srgb, var(--c) 66%, #2A2725); } }
+.ef.ef button:focus-visible{ outline:2px solid var(--c); outline-offset:1px; }
+@media (max-width:720px){ .ef.ef .ef-main > :first-child{ font-size:1.04rem; } .ef-lb .long{ display:none; } .ef.ef .ef-qty{ gap:0.15rem; } .ef-row.qte{ gap:0.3rem; } .ef.ef .ef-qty input{ width:2.2rem; } .ef.ef .ef-qty .qty-step{ width:1.8rem; } .ef.ef .ef-qty select{ flex:none; width:4.35rem; padding:0 1rem 0 0.4rem; } .ef.ef .edit-actions:has(.edit-remove) button{ font-size:0.76rem; padding:0 0.2rem; } }
+/* 11.59 : réglages d'une liste : ils prennent toute la case, comme une tâche en modification */
+.category:has(> .cat-head .cat-title-input) > :is(ul.items, .courses-entry, .courses-foot, .courses-scroll, .list-scroll, .db-more, .cat-order, .cat-fold, .memo-margin){ display:none !important; }
+.category:has(> .cat-head .cat-title-input) .cat-head .add-btn{ visibility:hidden; }
+/* réglages d'une liste et nouvelle liste : mêmes boutons */
+.edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.1rem; font-family:var(--font-task); font-size:0.82rem; }
+@media (hover:none){ .edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.5rem; } }
+.edit-actions:is(.cat-edit-actions, .nl-row > *) :is(.edit-save, .add-save){ --g:color-mix(in srgb, var(--cat-color, var(--accent)) 78%, #2A2725); background:var(--g); border-color:var(--g); color:#fff; }
+.edit-actions.cat-edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+.edit-actions.cat-edit-actions > button{ margin:0; }
+.cat-edit-actions{ margin:0.5rem 0 0.2rem; }   /* 10.53 : bas de la modification d'une liste */
 .courses-edit .edit-remove{ margin-right:auto; color:var(--ink-faint); border-color:transparent; background:none; }   /* 10.71 : à gauche, discret */
 .cat-share-link.cat-remove{ color:var(--ink-faint); text-decoration-color:color-mix(in srgb, currentColor 40%, transparent); transition:color .12s ease; }   /* 11.19 : discret, terre cuite au survol */
 .cat-share-link.cat-remove:hover, .cat-share-link.cat-remove.sure{ color:var(--late); }
@@ -4136,7 +4103,7 @@ body.ios-gate-on{ overflow:hidden; }
   :root .categories > .category:not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card){ height:var(--cf-h); max-height:var(--cf-h); min-height:0 !important; }
   :root .categories > .category.courses{ --courses-max:var(--cf-h) !important; }
   /* 11.40 : tâche en modification : la case suit le formulaire (au moins sa hauteur habituelle), sans défilement */
-  :root .categories > .category:has(> ul.items > li.item:is(.editing, .add-form-row)):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
+  :root .categories > .category:is(:has(> ul.items > li.item:is(.editing, .add-form-row)), :has(> .cat-head .cat-title-input)):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
   :root .categories > .category:not(.courses):not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card) > ul.items{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
 }
 /* chat et duel : fond blanc d'office, sans ombre, tant qu'aucune couleur de personne n'est choisie (ordinateur et téléphone) ;
@@ -4365,7 +4332,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.58</span>
+    <span class="version-tag">v11.59</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -6824,11 +6791,90 @@ function renderAddCategoryRow(){
 }
 
 // 7.24 : l'heure n'a de sens qu'avec une échéance
+// ---------- 11.59 : les lignes du formulaire commun (.ef) ----------
+// Date (ou heure) écrite en clair, une croix pour l'effacer ; le champ du système, invisible, couvre la ligne.
+function efDateRow(label, cls, value, type){
+  return `<div class="ef-row ef-date"><span class="ef-lb">${label}</span><span class="ef-txt" aria-hidden="true"></span><input type="${type || "date"}" class="${cls}" value="${escapeAttr(value || "")}" aria-label="${label}"><button type="button" class="ef-x" aria-label="Effacer : ${label}">&times;</button><span class="ef-cal" aria-hidden="true">${type === "time" ? "" : CAL_SVG}</span></div>`;
+}
+function efDateText(v, type){
+  if(!v) return type === "time" ? "—" : "Définir";
+  if(type === "time") return v;
+  if(v === todayISO()) return "Aujourd'hui";
+  if(v === addDaysISO(todayISO(), 1)) return "Demain";
+  const [y, m, d] = v.split("-").map(Number), o = { weekday:"short", day:"numeric", month:"short" };
+  if(y !== new Date().getFullYear()) { o.year = "numeric"; delete o.weekday; }
+  return new Date(y, m - 1, d).toLocaleDateString("fr-BE", o);
+}
+function wireEfDates(form){
+  form.querySelectorAll(".ef-date").forEach(row=>{
+    const inp = row.querySelector("input"), txt = row.querySelector(".ef-txt"), x = row.querySelector(".ef-x");
+    const show = ()=>{ txt.textContent = efDateText(inp.value, inp.type); txt.classList.toggle("vide", !inp.value); x.hidden = !inp.value; };
+    inp.addEventListener("input", show); inp.addEventListener("change", show);
+    inp.addEventListener("click", ()=>{ try{ inp.showPicker(); }catch(e){} });
+    x.addEventListener("click", ()=>{ inp.value = ""; inp.dispatchEvent(new Event("change")); });
+    show();
+  });
+}
+// Quantité : un nombre (− / +) et son unité : « 125 » + « g ». « 125g » tapé d'un coup se range tout seul ; une
+// quantité sans nombre (« un peu ») garde un champ libre. La valeur enregistrée reste le même texte qu'avant.
+const EF_UNITS = ["g", "kg", "ml", "cl", "l", "paquet", "boîte", "bouteille", "pot", "sachet", "botte", "tranche"];
+function efQtySplit(q){
+  const m = normCoursesQty(q).match(/^(\d+(?:,\d+)?)(?: (.+))?$/);
+  return m ? { n: m[1], u: m[2] ? coursesUnitSing(m[2]) : "" } : { n: String(q || "").trim(), u: "" };
+}
+function efQtyRow(q, cls){
+  const v = efQtySplit(q), units = EF_UNITS.includes(v.u) || !v.u ? EF_UNITS : EF_UNITS.concat(v.u);
+  const libre = !!v.n && !/^\d/.test(v.n);
+  return `<div class="ef-row qte"><span class="ef-lb">Q<span class="long">uanti</span>té</span><span class="ef-qty${libre ? " libre" : ""}">
+    <button type="button" class="qty-step" data-d="-1" aria-label="Moins">&minus;</button>
+    <input type="text" class="${cls}" value="${escapeAttr(v.n)}" placeholder="1" inputmode="${libre ? "text" : "decimal"}" aria-label="Quantité" autocomplete="off" enterkeyhint="done">
+    <button type="button" class="qty-step" data-d="1" aria-label="Plus">+</button>
+    <select class="ef-unit" aria-label="Unité"><option value="">pce</option>${units.map(u => `<option value="${escapeAttr(u)}"${u === v.u ? " selected" : ""}>${escapeAttr(u)}</option>`).join("")}</select></span></div>`;
+}
+function efQtyValue(form){   // ce qui s'enregistre : "", « 2 », « 125 g », « un peu »
+  const n = form.querySelector(".ef-qty input").value.trim(), u = form.querySelector(".ef-unit").value;
+  if(!n) return "";
+  return normCoursesQty(/^\d+(?:[.,]\d+)?$/.test(n) && u ? n + " " + u : n);
+}
+function wireEfQty(form){
+  const inp = form.querySelector(".ef-qty input"), sel = form.querySelector(".ef-unit");
+  const num = ()=> parseFloat(inp.value.replace(",", "."));
+  // les unités du menu s'accordent avec le nombre affiché
+  const accord = ()=>{ [...sel.options].forEach(o => { o.textContent = o.value ? coursesUnitFor(inp.value || "1", o.value) : (num() >= 2 ? "pces" : "pce"); }); };
+  inp.addEventListener("input", accord);
+  // « 125g » tapé : le nombre reste dans le champ, l'unité passe à côté
+  inp.addEventListener("change", ()=>{
+    const v = efQtySplit(inp.value);
+    if(!v.u) return;
+    if(![...sel.options].some(o => o.value === v.u)) sel.add(new Option(v.u, v.u));
+    inp.value = v.n; sel.value = v.u; accord();
+  });
+  const step = (d)=>{
+    if(inp.value.trim() && !/^\d+(?:[.,]\d+)?$/.test(inp.value.trim())) return;
+    const u = sel.value, pas = u === "g" || u === "ml" ? 25 : u === "cl" ? 5 : u === "kg" || u === "l" ? 0.5 : 1;
+    const cur = inp.value.trim() ? num() : (pas === 1 ? 1 : 0);
+    // au cran suivant : 125 → 150, 130 → 150 ; jamais sous un cran
+    const n = Math.max(pas, d > 0 ? (Math.floor(cur / pas + 1e-6) + 1) * pas : (Math.ceil(cur / pas - 1e-6) - 1) * pas);
+    inp.value = !u && n === 1 ? "" : String(n).replace(".", ",");
+    accord(); haptic.tick();
+  };
+  accord();
+  form.querySelectorAll(".qty-step").forEach(b=>{
+    b.addEventListener("mousedown", e => e.preventDefault());   // le curseur reste où il est
+    // 11.40 : au doigt, − et + répondent au lever du doigt : sur iPhone, des touchers rapprochés passaient pour
+    // un double-toucher et Safari ne fabriquait pas le click (journal du 17/12 : 5 touchers, 1 seul click)
+    let tapAt = 0;
+    const go = ()=> step(parseInt(b.dataset.d, 10));
+    b.addEventListener("pointerdown", e=>{ if(e.pointerType !== "mouse") e.preventDefault(); });   // le clavier reste ouvert
+    b.addEventListener("pointerup", e=>{ if(e.pointerType === "mouse") return; e.stopPropagation(); tapAt = Date.now(); go(); });
+    b.addEventListener("click", e=>{ e.stopPropagation(); if(Date.now() - tapAt < 800) return; go(); });
+  });
+}
 function linkTimeToDate(dateInp, timeInp){
   if(!dateInp || !timeInp) return ()=>{};
   const sync = ()=>{
     const off = !dateInp.value;
-    if(off) timeInp.value = "";
+    if(off && timeInp.value){ timeInp.value = ""; timeInp.dispatchEvent(new Event("change")); }
     timeInp.disabled = off;
   };
   dateInp.addEventListener("input", sync);
@@ -7370,9 +7416,18 @@ const COURSES_UNIT_CANON = { kilo:"kg", kilos:"kg", gr:"g", gramme:"g", grammes:
 const COURSES_LEAD_RE = new RegExp(`^(?:[x×]\\s*)?(\\d+(?:[.,]\\d+)?)(?:\\s*(${COURSES_UNITS})\\.?(?=\\s)|\\s*[x×](?=\\s)|(?=\\s))\\s+(?:de\\s+|d['’]\\s*)?(\\S.*)$`, "i");
 const COURSES_TAIL_RE = new RegExp(`^(.*\\S)\\s+(?:[x×]\\s*(\\d+)|(\\d+(?:[.,]\\d+)?)\\s*(kg|g|gr|l|cl|ml)\\.?)$`, "i");
 const COURSES_QTY_RE = new RegExp(`^(?:[x×]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(?:(${COURSES_UNITS})\\.?|[x×])?$`, "i");
+// 11.59 : l'unité s'accorde (« 1 boîte », « 2 boîtes », « 1,5 bouteille » : pluriel à partir de 2) ; g, kg, cl… jamais
+function coursesUnitSing(u){
+  const v = u.toLocaleLowerCase("fr").replace(/^boites?$/, "boîte").replace(/^pieces?$/, "pièce").replace(/^tetes?$/, "tête");
+  return COURSES_UNIT_CANON[v] || (v.length > 3 ? v.replace(/s$/, "") : v);
+}
+function coursesUnitFor(num, unit){
+  const u = coursesUnitSing(unit);
+  return u.length > 2 && parseFloat(String(num).replace(",", ".")) >= 2 ? u + "s" : u;
+}
 function coursesQty(num, unit){
-  const u = unit ? unit.toLocaleLowerCase("fr") : "";
-  return num.replace(".", ",") + (u ? " " + (COURSES_UNIT_CANON[u] || u) : "");
+  const u = unit ? (/^pcs?$/i.test(unit) ? unit.toLowerCase() : coursesUnitFor(num, unit)) : "";
+  return num.replace(".", ",") + (u ? " " + u : "");
 }
 function parseCoursesLine(line){
   const s = coursesCleanLine(line);
@@ -9336,13 +9391,13 @@ const triangleSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${
 // droite (↳) ; back = retour, la même tournée d'un demi-tour (↰).
 const hookArrowSvg = (size, back) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${back ? ' style="transform:rotate(180deg)"' : ""}><path d="M6 3.5v8a5.5 5.5 0 0 0 5.5 5.5H19"/><path d="M15 13l4 4-4 4"/></svg>`;
 const noteSvg = size => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>`;
-const EGG_TIP = { on:"En couvaison — cliquer pour retirer", off:"Mettre en couvaison" };
-const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Marquer comme urgent" };
+const EGG_TIP = { on:"En couveuse — cliquer pour retirer", off:"En couveuse, pour plus tard" };
+const URGENT_TIP = { on:"Urgent — cliquer pour retirer", off:"Urgent" };
 // L'œuf et le triangle en bas à droite des formulaires (création, modification, nouvelle liste).
-const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Mettre au programme" };
+const PROG_TIP = { on:"Au programme — cliquer pour retirer", off:"Au programme" };
 // 11.44 : prog (true / false) ajoute le soleil à droite du triangle, seulement dans la modification d'une tâche
 function formToggles(egg, urgent, prog){
-  return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couvaison" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}</button>
+  return `<button type="button" class="edit-egg${egg ? " active" : ""}" aria-pressed="${egg ? "true" : "false"}" aria-label="En couveuse" data-tip="${egg ? EGG_TIP.on : EGG_TIP.off}">${eggSvg(16)}</button>
           <button type="button" class="edit-urgent${urgent ? " active" : ""}" aria-pressed="${urgent ? "true" : "false"}" aria-label="Urgent" data-tip="${urgent ? URGENT_TIP.on : URGENT_TIP.off}">${triangleSvg(16)}</button>` +
     (prog === undefined ? "" : `<button type="button" class="edit-prog${prog ? " active" : ""}" aria-pressed="${prog ? "true" : "false"}" aria-label="Au programme" data-tip="${prog ? PROG_TIP.on : PROG_TIP.off}">${progSvg(16, prog)}</button>`);
 }
@@ -9352,6 +9407,8 @@ function formToggles(egg, urgent, prog){
 function wireEditUrgent(li){
   // Triangle « urgent » et œuf « en couvaison » : deux interrupteurs qui
   // s'excluent (allumer l'un éteint l'autre), lus au moment d'enregistrer.
+  const lb = li.querySelector(".ef-etat");
+  const say = ()=>{ if(lb) lb.textContent = [egg.on && "En couveuse", urg.on && "Urgent", sun && sun.on && "Au programme"].filter(Boolean).join(", ").replace(/, A/, ", a"); };   // ce qui est allumé, en toutes lettres
   const make = (sel, tipOn, tipOff)=>{
     const b = li.querySelector(sel);
     const st = { b, on: b.classList.contains("active") };
@@ -9370,6 +9427,8 @@ function wireEditUrgent(li){
   urg.b.addEventListener("click", (e)=>{ e.preventDefault(); urg.set(!urg.on); if(urg.on) egg.set(false); });
   egg.b.addEventListener("click", (e)=>{ e.preventDefault(); egg.set(!egg.on); if(egg.on){ urg.set(false); if(sun) sun.set(false); } });
   if(sun) sun.b.addEventListener("click", (e)=>{ e.preventDefault(); sun.set(!sun.on); if(sun.on) egg.set(false); });
+  [urg.b, egg.b].concat(sun ? [sun.b] : []).forEach(b => b.addEventListener("click", say));
+  say();
   // 7.25 : le clic garde le curseur dans le champ en cours, et Entrée sur
   // un des deux boutons enregistre au lieu de re-basculer le bouton.
   [urg.b, egg.b].concat(sun ? [sun.b] : []).forEach(b=>{
@@ -9487,28 +9546,19 @@ function buildItemLi(cat, idx, base, key, opts){
       .map(c => `<option value="${escapeAttr(c.id)}" ${c.id === cat.id ? "selected" : ""}>${escapeAttr(c.title)}</option>`).join("");
     li.className = "item editing";
     li.innerHTML = `
-      <div class="edit-form">
-        <textarea rows="1" class="edit-title grow" placeholder="Titre" enterkeyhint="done">${escapeAttr(eff.t)}</textarea>
-        <textarea rows="1" class="edit-note grow" placeholder="Détail (optionnel)" enterkeyhint="done">${escapeAttr(eff.note || "")}</textarea>
-        <div class="edit-label-row">
-          <label class="edit-label edit-label-cat">Catégorie
-            <select class="edit-cat">${catOptions}</select>
-          </label>
-          <label class="edit-label edit-label-who">Interlocuteur
-            <input type="text" class="edit-who" value="${escapeAttr(eff.who || "")}" placeholder="Nom">
-          </label>
+      <div class="edit-form ef">
+        <div class="ef-main">
+          <textarea rows="1" class="edit-title grow" placeholder="Titre" enterkeyhint="done">${escapeAttr(eff.t)}</textarea>
+          <textarea rows="1" class="edit-note grow" placeholder="Détail" enterkeyhint="done">${escapeAttr(eff.note || "")}</textarea>
         </div>
-        <div class="edit-label-row">
-          <label class="edit-label">${eff.waiting ? "Relance le" : "Échéance"}
-            <input type="date" class="edit-due" value="${escapeAttr(dueParts.date)}">
-          </label>
-          <label class="edit-label">Heure
-            <input type="time" class="edit-due-time" value="${escapeAttr(dueParts.time)}">
-          </label>
-          <button type="button" class="edit-clear-due" aria-label="Effacer la date et l'heure" title="Effacer la date et l'heure">&times;</button>
+        <div class="ef-rows">
+          ${efDateRow(eff.waiting ? "Relance" : "Échéance", "edit-due", dueParts.date)}
+          ${dueParts.time ? efDateRow("Heure", "edit-due-time", dueParts.time, "time") : ""}
+          <div class="ef-row"><span class="ef-lb">Liste</span><select class="edit-cat" aria-label="Liste">${catOptions}</select></div>
+          ${eff.who ? `<div class="ef-row"><span class="ef-lb">Avec</span><input type="text" class="edit-who" value="${escapeAttr(eff.who)}" aria-label="Avec"></div>` : ""}
+          <div class="ef-row etat"><span class="ef-tog">${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}</span><span class="ef-etat" aria-hidden="true"></span></div>
         </div>
         <div class="edit-actions">
-          ${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}
           <button type="button" class="edit-cancel">Annuler</button>
           <button type="button" class="edit-save">Enregistrer</button>
         </div>
@@ -9521,21 +9571,16 @@ function buildItemLi(cat, idx, base, key, opts){
     const catSelect = li.querySelector(".edit-cat");
     const dueInput = li.querySelector(".edit-due");
     const dueTimeInput = li.querySelector(".edit-due-time");
-    const syncTime = linkTimeToDate(li.querySelector(".edit-due"), dueTimeInput);
+    linkTimeToDate(dueInput, dueTimeInput);   // 11.59 : heure et « avec » : plus proposés, mais gardés et modifiables là où il y en a déjà
     const whoInput = li.querySelector(".edit-who");
-    li.querySelector(".edit-clear-due").addEventListener("click", ()=>{
-      dueInput.value = "";
-      dueTimeInput.value = "";
-      syncTime();
-      dueInput.focus();
-    });
+    wireEfDates(li);
     const save = ()=>{
       let progKey = key;   // 11.44 : où appliquer le soleil (la tâche change de clé si elle change de liste)
       try{
         const newTitle = oneLine(titleInput.value) || base.t;
         const newNote = oneLine(noteInput.value);
-        const newDue = dueInput.value ? (dueTimeInput.value ? dueInput.value + "T" + dueTimeInput.value : dueInput.value) : "";
-        const newWho = whoInput.value.trim();
+        const newDue = dueInput.value ? (dueTimeInput && dueTimeInput.value ? dueInput.value + "T" + dueTimeInput.value : dueInput.value) : "";
+        const newWho = whoInput ? whoInput.value.trim() : "";
         const targetCatId = catSelect.value;
         if(targetCatId && targetCatId !== cat.id){
           // Changement de catégorie : la tâche change de "case", mais on
@@ -9626,7 +9671,7 @@ function buildItemLi(cat, idx, base, key, opts){
     };
     li.querySelector(".edit-save").addEventListener("click", save);
     li.querySelector(".edit-cancel").addEventListener("click", ()=>{ editingKey = null; renderAll(); });
-    [titleInput, noteInput, catSelect, dueInput, dueTimeInput, whoInput].forEach(inp=>{
+    [titleInput, noteInput, catSelect, dueInput, dueTimeInput, whoInput].filter(Boolean).forEach(inp=>{
       inp.addEventListener("keydown", e=>{
         if(e.key === "Enter"){ e.preventDefault(); save(); }
         if(e.key === "Escape"){ editingKey = null; renderAll(); }
@@ -9643,22 +9688,18 @@ function buildItemLi(cat, idx, base, key, opts){
     li.className = "item courses-item editing";
     li.dataset.key = key;
     li.innerHTML = `
-      <span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>
-      <span class="strike-dot" aria-hidden="true"></span>
-      <span class="courses-edit">
-        <textarea rows="1" class="courses-edit-name grow" aria-label="Article" autocomplete="off" enterkeyhint="done">${escapeAttr(eff.t)}</textarea>
-        <span class="courses-qty-edit">
-          <button type="button" class="qty-step" data-d="-1" aria-label="Un de moins">&minus;</button>
-          <input type="text" class="courses-edit-qty" value="${escapeAttr(eff.q)}" placeholder="Qté" aria-label="Quantité" autocomplete="off" enterkeyhint="done">
-          <button type="button" class="qty-step" data-d="1" aria-label="Un de plus">+</button>
-        </span>
-        <textarea rows="1" class="courses-edit-note grow" placeholder="Détail (optionnel)" aria-label="Détail" autocomplete="off" enterkeyhint="done">${escapeAttr(eff.note || "")}</textarea>
-        <span class="edit-actions">
+      <div class="edit-form ef courses-edit">
+        <div class="ef-main">
+          <textarea rows="1" class="courses-edit-name grow" aria-label="Article" autocomplete="off" enterkeyhint="done">${escapeAttr(eff.t)}</textarea>
+          <textarea rows="1" class="courses-edit-note grow" placeholder="Détail" aria-label="Détail" autocomplete="off" enterkeyhint="done">${escapeAttr(eff.note || "")}</textarea>
+        </div>
+        <div class="ef-rows">${efQtyRow(eff.q, "courses-edit-qty")}</div>
+        <div class="edit-actions">
           <button type="button" class="edit-remove">Retirer</button>
           <button type="button" class="edit-cancel">Annuler</button>
           <button type="button" class="edit-save">Enregistrer</button>
-        </span>
-      </span>
+        </div>
+      </div>
     `;
     // 10.71 : Retirer l'article depuis sa modification (au doigt, on y arrive par un appui long)
     li.querySelector(".edit-remove").addEventListener("click", e=>{ e.stopPropagation(); editingCoursesKey = null; removeCoursesItem(key); actionToast("coursesErase"); renderAll(); });
@@ -9666,27 +9707,9 @@ function buildItemLi(cat, idx, base, key, opts){
     li.querySelector(".edit-cancel").addEventListener("click", e=>{ e.stopPropagation(); editingCoursesKey = null; renderAll(); });
     li.querySelector(".edit-save").addEventListener("click", e=>{ e.stopPropagation(); commitCoursesEdit(); });
     const nameInp = li.querySelector(".courses-edit-name"), qtyInp = li.querySelector(".courses-edit-qty");
-    // 10.80 : texte long : le nom prend toute la ligne (la quantité passe dessous) et la zone grandit avec le texte
-    const ce = li.querySelector(".courses-edit"), longName = ()=> ce.classList.toggle("long", nameInp.value.length > 28);
-    longName(); nameInp.addEventListener("input", longName);
     li.querySelectorAll("textarea.grow").forEach(growField);
     const noteInp = li.querySelector(".courses-edit-note");
-    li.querySelectorAll(".qty-step").forEach(b=>{
-      b.addEventListener("mousedown", e => e.preventDefault());   // le curseur reste où il est
-      const step = ()=>{
-        const cur = qtyInp.value.trim();
-        if(cur && !/^\d+$/.test(cur)) return;   // « 500 g » : à corriger à la main
-        const n = Math.max(1, (cur ? parseInt(cur, 10) : 1) + parseInt(b.dataset.d, 10));
-        qtyInp.value = n > 1 ? String(n) : "";
-        haptic.tick();
-      };
-      // 11.40 : au doigt, − et + répondent au lever du doigt : sur iPhone, des touchers rapprochés passaient pour
-      // un double-toucher et Safari ne fabriquait pas le click (journal du 17/12 : 5 touchers, 1 seul click)
-      let tapAt = 0;
-      b.addEventListener("pointerdown", e=>{ if(e.pointerType !== "mouse") e.preventDefault(); });   // le clavier reste ouvert
-      b.addEventListener("pointerup", e=>{ if(e.pointerType === "mouse") return; e.stopPropagation(); tapAt = Date.now(); step(); });
-      b.addEventListener("click", e=>{ e.stopPropagation(); if(Date.now() - tapAt < 800) return; step(); });
-    });
+    wireEfQty(li);
     [nameInp, qtyInp, noteInp].forEach(inp => inp.addEventListener("keydown", e=>{
       if(e.isComposing) return;
       if(e.key === "Enter"){ e.preventDefault(); commitCoursesEdit(); }
@@ -10052,7 +10075,22 @@ function returnDueRelances(){
   });
   if(o){ overrides = o; saveOverrides(o); }
 }
+// 11.59 : un seul formulaire ouvert à la fois : le dernier ouvert ferme les autres (comme un clic à côté : sans enregistrer)
+let editsOpen = {};
+function onlyOneEdit(){
+  const now = { t: editingKey, a: editingCoursesKey, p: addingCat, n: addingCategory, l: editingCategoryTitle };
+  const last = Object.keys(now).find(k => now[k] && now[k] !== editsOpen[k]);
+  if(last){
+    if(last !== "t") editingKey = null;
+    if(last !== "a") editingCoursesKey = null;
+    if(last !== "p") addingCat = null;
+    if(last !== "n") addingCategory = false;
+    if(last !== "l" && editingCategoryTitle) cancelCatEdit();
+  }
+  editsOpen = { t: editingKey, a: editingCoursesKey, p: addingCat, n: addingCategory, l: editingCategoryTitle };
+}
 function renderAll(){
+  onlyOneEdit();
   if(externalPending && !hasActiveEdit()){
     externalPending = false;
     DATA.length = 0;
@@ -10112,7 +10150,7 @@ function commitCoursesEdit(){
       if(cat && base){
         const eff = getEffective(key, base);
         const raw = coursesCleanLine(li.querySelector(".courses-edit-name").value);
-        let t = raw, q = normCoursesQty(li.querySelector(".courses-edit-qty").value);
+        let t = raw, q = efQtyValue(li);
         const note = oneLine(li.querySelector(".courses-edit-note").value);
         if(!q){ const p = parseCoursesLine(raw); if(p.q){ t = p.t; q = p.q; } }
         if(!t) t = eff.t;
@@ -12218,7 +12256,7 @@ function render(){
       if(state[k]) doneInCat++;
     });
     if(!courses && visibleCount && doneInCat === visibleCount) card.classList.add("done");
-    const folded = isFolded(cat.id) && fullpageCat !== cat.id && addingCat !== cat.id;   // 10.68 : en pleine page, une case fermée s'affiche ouverte ; 10.69 : de même le temps d'un ajout par le +
+    const folded = isFolded(cat.id) && fullpageCat !== cat.id && addingCat !== cat.id && editingCategoryTitle !== cat.id;   // 10.68 : en pleine page, une case fermée s'affiche ouverte ; 10.69 : de même le temps d'un ajout par le +
     if(folded) card.classList.add("collapsed");
     // 10.18 : une liste de courses repliée se dépliait d'un clic ; 10.66 : toutes les cases fermées (wireFolded)
     const leftCount = visibleCount - doneInCat + eggsInCat;   // 10.64 : tâches à faire + œufs en couvaison (jamais les cochées)
@@ -12457,22 +12495,25 @@ function render(){
       const li = document.createElement("li");
       li.className = "item add-form-row";
       li.innerHTML = `
-        <div class="edit-form">
-          <input type="text" class="add-title" placeholder="Nouvel article" autocomplete="off">
-          <input type="text" class="add-qty" placeholder="Quantité (optionnel)" autocomplete="off">
-          <input type="text" class="add-note" placeholder="Détail (optionnel)" autocomplete="off">
+        <div class="edit-form ef">
+          <div class="ef-main">
+            <input type="text" class="add-title" placeholder="Nouvel article" autocomplete="off">
+            <input type="text" class="add-note" placeholder="Détail" autocomplete="off">
+          </div>
+          <div class="ef-rows">${efQtyRow("", "add-qty")}</div>
           <div class="edit-actions">
             <button type="button" class="add-cancel">Annuler</button>
             <button type="button" class="add-save">Ajouter</button>
           </div>
         </div>`;
       const tIn = li.querySelector(".add-title"), qIn = li.querySelector(".add-qty"), nIn = li.querySelector(".add-note");
+      wireEfQty(li);
       const save = ()=>{
         const t = coursesCleanLine(tIn.value);
         if(!t){ tIn.focus(); return; }
         try{
           const item = { t: capFirst(t) };
-          const q = normCoursesQty(qIn.value);
+          const q = efQtyValue(li);
           if(q) item.q = q;
           const note = nIn.value.trim();
           if(note) item.note = note;
@@ -12499,19 +12540,15 @@ function render(){
       const li = document.createElement("li");
       li.className = "item add-form-row";
       li.innerHTML = `
-        <div class="edit-form">
-          <input type="text" class="add-title" placeholder="Nouvelle tâche">
-          <input type="text" class="add-note" placeholder="Détail (optionnel)">
-          <div class="edit-label-row">
-            <label class="edit-label">Échéance
-              <input type="date" class="add-due">
-            </label>
-            <label class="edit-label">Heure
-              <input type="time" class="add-due-time">
-            </label>
+        <div class="edit-form ef">
+          <div class="ef-main">
+            <input type="text" class="add-title" placeholder="Nouvelle tâche">
+            <input type="text" class="add-note" placeholder="Détail">
+          </div>
+          <div class="ef-rows">${efDateRow("Échéance", "add-due", "")}
+            <div class="ef-row etat"><span class="ef-tog">${formToggles(false, false, false)}</span><span class="ef-etat" aria-hidden="true"></span></div>
           </div>
           <div class="edit-actions">
-            ${formToggles(false, false, false)}
             <button type="button" class="add-cancel">Annuler</button>
             <button type="button" class="add-save">Ajouter</button>
           </div>
@@ -12521,13 +12558,12 @@ function render(){
       const urgentToggle = wireEditUrgent(li);
       const noteInput = li.querySelector(".add-note");
       const dueInput = li.querySelector(".add-due");
-      const dueTimeInput = li.querySelector(".add-due-time");
-      linkTimeToDate(li.querySelector(".add-due"), dueTimeInput);
+      wireEfDates(li);
       const save = ()=>{
         const t = titleInput.value.trim();
         if(!t) return;
         const note = noteInput.value.trim();
-        const due = dueInput.value ? (dueTimeInput.value ? dueInput.value + "T" + dueTimeInput.value : dueInput.value) : "";
+        const due = dueInput.value || "";
         const newItem = {t};
         if(note) newItem.note = note;
         if(due) newItem.due = due;
@@ -12554,7 +12590,7 @@ function render(){
         renderAll();
       });
       li.querySelector(".add-cancel").addEventListener("click", ()=>{ addingCat = null; renderAll(); });
-      [titleInput, noteInput, dueInput, dueTimeInput].forEach(inp=>{
+      [titleInput, noteInput, dueInput].forEach(inp=>{
         inp.addEventListener("keydown", e=>{
           if(e.key === "Enter"){ e.preventDefault(); save(); }
           if(e.key === "Escape"){ addingCat = null; renderAll(); }
@@ -13764,7 +13800,8 @@ document.addEventListener("click", (e)=>{
   }
   if(editingCategoryTitle){
     const titleInputEl = document.querySelector(".cat-title-input");
-    if(titleInputEl && titleInputEl.contains(e.target)) return;
+    const own = titleInputEl && titleInputEl.closest(".category");
+    if(own ? own.contains(e.target) : titleInputEl && titleInputEl.contains(e.target)) return;   // 11.59 : un clic dans le vide de la case ne referme pas, comme pour une tâche
     if(e.target.closest(".cat-swatches")) return; // choisir une couleur garde le renommage ouvert
     if(e.target.closest(".cat-share")) return;    // 10.2 : cocher un nom aussi
     // 10.53 : clic à côté = Annuler (couleur et partage d'avant), comme Échap
@@ -14934,6 +14971,11 @@ const Sync = (()=>{
   let state = null;            // { uid, email, bases } (seul l'onglet « chef » l'écrit)
   let linked = false;
   let pushTimer = 0, pushing = false, pushAgain = false, retryTimer = 0;
+  // 11.58.1 : date en ligne (updatedAt) de la dernière version lue par un envoi d'ici, par fiche. L'écoute peut livrer
+  // une version plus ancienne après coup (l'écho en retard d'un de nos propres envois) : déjà prise en compte, on
+  // l'ignore. Avant, elle remettait l'ancien état : un article rayé réapparaissait.
+  const readAt = {};
+  const atOf = d => { const t = d && d.updatedAt; return t && typeof t.toMillis === "function" ? t.toMillis() : 0; };
   let onStatusChange = null;
   let lastErr = "";            // 10.9 : dernière erreur de synchro (fenêtre de la plume)
   let invites = [];            // 10.2 : mes invitations pas encore ouvertes { code, createdAt }
@@ -15084,12 +15126,12 @@ const Sync = (()=>{
     stopListening();
     unsubs.push(fb.onSnapshot(fb.doc(db, USERS, uid), snap=>{
       if(snap.metadata.hasPendingWrites) return;
-      incoming("user", null, snap.exists() ? cleanUser(SyncMerge.fromCloud(snap.data())) : null);
+      incoming("user", null, snap.exists() ? cleanUser(SyncMerge.fromCloud(snap.data())) : null, atOf(snap.data()));
     }, onListenError));
     unsubs.push(fb.onSnapshot(fb.query(fb.collection(db, LISTS), fb.where("members", "array-contains", uid)), qs=>{
       if(qs.metadata.hasPendingWrites) return;
       qs.docChanges().forEach(ch=>{
-        incoming("list:" + ch.doc.id, ch.doc.id, ch.type === "removed" ? null : cleanList(ch.doc.id, SyncMerge.fromCloud(ch.doc.data())));
+        incoming("list:" + ch.doc.id, ch.doc.id, ch.type === "removed" ? null : cleanList(ch.doc.id, SyncMerge.fromCloud(ch.doc.data())), atOf(ch.doc.data()));
       });
       if(!pushing) status(dirty() ? "pending" : "ok");
     }, onListenError));
@@ -15154,8 +15196,9 @@ const Sync = (()=>{
     return { id:null, doc:null };
   }
   function cloudIdOf(L){ return L.cloudId || (user.uid + "_" + L.id); }
-  function incoming(key, cloudId, remote){
+  function incoming(key, cloudId, remote, at){
     if(!state) return;
+    if(remote && at && at <= (readAt[key] || 0)) return;   // 11.58.1 : plus ancienne que ce qu'un envoi a déjà lu
     const docs = Store.readDocs();
     const { id, doc: rawLocal } = localDocFor(key, docs);
     const local = (rawLocal && key !== "user") ? normalizeOne(rawLocal) : rawLocal;
@@ -15253,8 +15296,10 @@ const Sync = (()=>{
   async function pushOne(key, coll, docId, localId, doc, raw){
     const ref = fb.doc(db, coll, docId);
     const base = state.bases[key];
+    let at = 0;
     const out = await fb.runTransaction(db, async tx=>{
       const snap = await tx.get(ref);
+      at = snap.exists() ? atOf(snap.data()) : 0;
       const remote = snap.exists() ? (key === "user" ? cleanUser(SyncMerge.fromCloud(snap.data())) : cleanList(docId, SyncMerge.fromCloud(snap.data()))) : null;
       const merged = (!remote || canon(remote) === base) ? doc : merge(key, base, doc, remote);
       if(!remote || canon(merged) !== canon(remote)){
@@ -15262,6 +15307,7 @@ const Sync = (()=>{
       }
       return merged;
     });
+    if(at > (readAt[key] || 0)) readAt[key] = at;   // 11.58.1
     state.bases[key] = canon(out);
     saveState();
     // ici, la fiche a peut-être encore bougé pendant l'envoi
