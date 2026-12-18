@@ -3,6 +3,11 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.55 : iPhone : « Une petite en passant ? » s'ouvre de nouveau au doigt (le clic rejoué pour la vibration
+    venait de la case, pas de sa tête : ignoré depuis 11.39). Programme : bouton « En cours » à côté de la croix
+    (relance comme dans la case urgente, la tâche sort du programme) ; menu rangé par liste, intertitres non
+    cliquables, toute la largeur de la bande au téléphone ; téléphone : lignes sans étiquette de liste ; ordi :
+    poignée 4 px plus près de la case.
   - 11.54 : sur ordi, cases à cocher des listes à 14 px comme celles du programme (dessinées réduites, place
     inchangée ; téléphone : 18 px) ; programme : survol des listes (bleu-vert, coche blanche), lignes prises comme
     celles des listes (survol jusqu'à la poignée, mêmes écarts poignée → case → texte), interligne de la case urgente.
