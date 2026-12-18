@@ -134,6 +134,12 @@ async def t_programme_iphone(pg):
         await tap("#progBand .prog-more"); check(await q.locator("#progBand .prog-input").count() == 1, "iPhone : le + ne marche pas")
         await tap("#progBand .prog-less"); check(await q.locator("#progBand .prog-input").count() == 0, "iPhone : le − ne marche pas")
         await tap("#progBand .prog-check"); check(await js(q, "progList().map(p=>p.done)") == [True], "iPhone : la case ne coche pas")
+        # 11.55 : « Une petite en passant ? » s'ouvre au doigt (le clic rejoué venait de la case, ignoré)
+        await add_tasks(q, c, "Ranger le garage", "Trier les papiers", "Réparer la lampe")
+        await js(q, "localStorage.removeItem(LUCKY_KEY); renderAll()")
+        if await q.locator("#luckyLine:not([hidden]) .lucky-head").count():
+            await tap("#luckyLine .lucky-head"); await q.wait_for_timeout(800)
+            check(await q.locator("#luckyLine .lucky-opts").count() == 1, "iPhone : « Une petite en passant ? » ne s'ouvre pas")
         await tap("#progBand .prog-lead"); check(await js(q, "progOpen") is False, "iPhone : le titre ne referme pas")
     finally:
         await ctx.close()
