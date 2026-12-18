@@ -140,6 +140,8 @@ async def t_ajout_fenetre(pg):
         check(await p.locator(f"#cat-{c} .item:visible").count() == 3, "après l'ajout, la liste doit revenir")
         await p.locator(f"#cat-{m} .add-btn").click(); await p.wait_for_timeout(500)
         check(await p.locator(f"#cat-{m} ul.items > li:visible").count() == 1, "pendant l'ajout, le mémo doit disparaître")
+        d = await js(p, "id => { const f = document.querySelector('#cat-' + id + ' .ef').getBoundingClientRect().right; return Math.max(...[...document.querySelectorAll('#cat-' + id + ' .ef *')].map(e => e.getBoundingClientRect().right)) - f; }", m)
+        check(d <= 1, f"la quantité dépasse du formulaire de {d:.0f} px")
         await p.locator(f"#cat-{m} .add-cancel").click(); await p.wait_for_timeout(300)
     await ctx.close()
 
@@ -163,7 +165,7 @@ async def t_formulaire_commun(pg):
     await pg.locator(".editing .edit-note").fill("au calme"); await pg.locator(".editing .edit-save").click(); await pg.wait_for_timeout(300)
     check((await lit([c, "Rendez-vous"]))[:2] == ["2027-03-04T10:30", "Carlos"], "l'heure ou le nom déjà enregistrés sont perdus")
     m = await new_list(pg, "Marché", memo=True); await add_tasks(pg, m, "Farine", "Sel")
-    for saisie, clics, attendu in (("125g", 0, "125 g"), ("125 g", 1, "150 g"), ("130g", -1, "125 g"), ("3", 1, "4"), ("2 boîtes", 0, "2 boîtes"), ("un peu", 0, "un peu"), ("", 0, "")):
+    for saisie, clics, attendu in (("125g", 0, "125 g"), ("125 g", 1, "150 g"), ("130g", -1, "125 g"), ("3", 1, "4"), ("2 boîtes", 0, "2 boîtes"), ("2 boîte", 0, "2 boîtes"), ("1 boites", 0, "1 boîte"), ("1,5 bouteille", 0, "1,5 bouteille"), ("1 paquet", 1, "2 paquets"), ("2 paquets", -1, "1 paquet"), ("un peu", 0, "un peu"), ("", 0, "")):
         await ouvre((m, "Farine")); await pg.wait_for_timeout(350)
         q = pg.locator(".editing .courses-edit-qty"); u = pg.locator(".editing .ef-unit")
         if await u.is_visible(): await u.select_option("")

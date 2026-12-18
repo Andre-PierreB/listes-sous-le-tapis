@@ -2993,8 +2993,7 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .category.courses > ul.items > li.add-form-row.aligned > .edit-form{ margin-left:var(--edit-dx-memo, 0px); width:calc(100% - var(--edit-dx-memo, 0px)); box-sizing:border-box; }
 .category.courses:has(> ul.items > li.add-form-row:not(.aligned)) > .memo-margin{ display:none; }   /* 17/12 : colonne du texte des articles (mesurée) */
 /* 11.59 : UN formulaire pour modifier et ajouter, tâches et mémos (.ef) : le texte, une ligne par réglage, une barre
-   pour les trois états, puis les boutons, tout sur les deux mêmes bords. Deux habillages à l'essai, même HTML :
-   A « fiche » (sans cadre, d'office) et B « champs » (html.ef-b, sur le banc seulement). */
+   pour les trois états, puis les boutons, tout sur les deux mêmes bords. Choisi contre des champs encadrés (18/12). */
 .ef.ef{ --h:2.1rem; --c:var(--cat-color, var(--accent)); padding:0; gap:0; font-family:var(--font-task); min-width:0; flex:1; display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; }
 @media (hover:none){ .ef.ef{ --h:2.5rem; } }
 .ef.ef :is(input, textarea, select){ box-sizing:border-box; width:100%; min-width:0; margin:0; border:0; border-radius:0; background:transparent; outline:none; color:var(--ink); font-family:inherit; font-size:0.95rem; line-height:1.4; padding:0; }
@@ -3002,7 +3001,9 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef ::placeholder{ color:var(--ink-faint); opacity:1; }
 .ef.ef .ef-main{ display:flex; flex-direction:column; border-bottom:2px solid var(--c); }
 .ef.ef .ef-main > *{ padding:0.15rem 0; }
-.ef.ef .ef-main > :last-child{ font-size:0.9rem; color:var(--ink-soft); padding-bottom:0.5rem; }
+.ef.ef .ef-main > :first-child{ font-size:1.16rem; font-weight:600; line-height:1.3; padding-bottom:0.25rem; }   /* la tâche d'abord : plus grande et grasse */
+.ef.ef .ef-main > :first-child::placeholder{ font-weight:500; }
+.ef.ef .ef-main > :last-child{ font-size:0.9rem; color:var(--ink-soft); padding-bottom:0.6rem; }
 .ef-row{ position:relative; display:flex; align-items:center; gap:0.5rem; min-height:var(--h); border-bottom:1px solid var(--line); transition:border-color .15s ease; }
 .ef-row:focus-within{ border-color:var(--c); }
 .ef-lb{ flex:none; margin-right:auto; font-family:'Courier Prime', 'Courier New', Courier, monospace; font-size:0.7rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-soft); }
@@ -3025,57 +3026,37 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef .ef-qty.libre :is(.qty-step, select){ display:none; }
 .ef.ef .ef-qty select{ -webkit-appearance:none; appearance:none; width:auto; max-width:5.2rem; height:calc(var(--h) - 0.45rem); padding:0 1.15rem 0 0.5rem; margin-left:0.2rem; font-size:0.86rem; color:var(--ink-soft); border:1px solid var(--line); border-radius:7px; cursor:pointer;
   background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 10px center / 4px 4px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 6px center / 4px 4px no-repeat, var(--surface); }
-/* en couveuse / urgent / au programme : une barre, picto et mot (au doigt, pas d'infobulle : le mot doit être là) */
-.ef-tog{ display:grid; grid-template-columns:repeat(3, 1fr); margin-top:0.75rem; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
-.ef-tog.deux{ grid-template-columns:repeat(2, 1fr); }
-.ef-tog button{ appearance:none; min-width:0; border:0; border-radius:0; margin:0; padding:0.4rem 0.1rem 0.35rem; background:none; color:var(--ink-soft); font-family:var(--font-task); font-size:0.72rem; line-height:1.2; white-space:nowrap; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:0.2rem; transition:background .12s ease, color .12s ease; }
-.ef-tog button + button{ border-left:1px solid var(--line); }
-.ef-tog button svg{ flex:none; display:block; }
+/* en couveuse / urgent / au programme : une ligne de la fiche, sans cadre ni fond ; le mot est toujours écrit (au doigt,
+   pas d'infobulle) ; allumé, seule la couleur change (pas la graisse : rien ne bouge) */
+.ef-tog{ display:flex; justify-content:space-between; min-height:var(--h); border-bottom:1px solid var(--line); }
+.ef-tog.deux{ justify-content:flex-start; gap:1.4rem; }
+.ef-tog button{ appearance:none; min-width:0; border:0; margin:0; padding:0; background:none; color:var(--ink-soft); font-family:var(--font-task); font-size:0.74rem; line-height:1.2; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:0.25rem; transition:color .12s ease; }
+.ef-tog button svg{ flex:none; display:block; width:14px; height:14px; opacity:.75; }
 .ef-tog button::after{ display:none !important; }
-@media (hover:hover){ .ef-tog button:hover{ background:var(--surface-2); color:var(--ink); } }
-.ef-tog .active{ font-weight:600; }
-.ef-tog .edit-egg .speck{ opacity:0.7; }
-.ef-tog .edit-egg.active, .ef-tog .edit-egg.active:hover{ background:var(--eggshell); color:color-mix(in srgb, #8A7A4E 80%, var(--ink)); }
-.ef-tog .edit-egg.active .egg{ fill:color-mix(in srgb, #E9DDB5 70%, transparent); }
-.ef-tog .edit-urgent.active, .ef-tog .edit-urgent.active:hover{ background:var(--urgent-soft); color:var(--urgent-ink); }
-.ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, currentColor 20%, transparent); }
-.ef-tog .edit-prog.active, .ef-tog .edit-prog.active:hover{ background:var(--lucky-bg); color:var(--phrase); }
-.ef-tog .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 70%, transparent); }
+@media (hover:hover){ .ef-tog button:hover{ color:var(--ink); } }
+.ef-tog .active svg{ opacity:1; }
+.ef-tog .edit-egg.active, .ef-tog .edit-egg.active:hover{ color:color-mix(in srgb, #8A7A4E 85%, var(--ink)); }
+.ef-tog .edit-egg.active .egg{ fill:color-mix(in srgb, #E9DDB5 85%, transparent); }
+.ef-tog .edit-urgent.active, .ef-tog .edit-urgent.active:hover{ color:var(--urgent-ink); }
+.ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, var(--urgent) 35%, transparent); }
+.ef-tog .edit-prog.active, .ef-tog .edit-prog.active:hover{ color:var(--phrase); }
+.ef-tog .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 80%, transparent); }
 /* Annuler / valider : deux moitiés ; celui qui valide est plein, à la couleur de la liste */
-.ef.ef .edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:0.6rem 0 0; }
+.ef.ef .edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:0.8rem 0 0; }
 .ef.ef .edit-actions:has(.edit-remove){ grid-template-columns:auto minmax(0, 1fr) minmax(0, 1.25fr); }
 .ef.ef .edit-actions button{ margin:0; min-height:var(--h); padding:0 0.4rem; font-family:var(--font-task); font-size:0.82rem; white-space:nowrap; }
 .ef.ef .edit-actions .edit-remove{ padding:0 0.4rem 0 0; }
 .ef.ef .edit-actions :is(.edit-save, .add-save){ --g:color-mix(in srgb, var(--c) 78%, #2A2725); background:var(--g); border-color:var(--g); color:#fff; }
 @media (hover:hover){ .ef.ef .edit-actions :is(.edit-save, .add-save):hover{ --g:color-mix(in srgb, var(--c) 66%, #2A2725); } }
 .ef.ef button:focus-visible{ outline:2px solid var(--c); outline-offset:1px; }
-@media (max-width:720px){ .ef-tog:not(.deux){ grid-template-columns:1.12fr 0.78fr 1.25fr; } .ef-tog button{ font-size:0.66rem; } .ef-lb .long{ display:none; } .ef.ef .ef-qty{ gap:0.15rem; } .ef.ef .ef-qty input{ width:2.5rem; } .ef.ef .ef-qty .qty-step{ width:1.95rem; } .ef.ef .ef-qty select{ flex:none; width:3.9rem; padding:0 1rem 0 0.4rem; } .ef.ef .edit-actions:has(.edit-remove) button{ font-size:0.76rem; padding:0 0.2rem; } }
-/* B « champs » */
-:root.ef-b .ef.ef{ gap:0.5rem; }
-:root.ef-b .ef.ef .ef-main{ border:0; gap:0.5rem; }
-:root.ef-b .ef.ef .ef-main > *{ min-height:var(--h); padding:calc((var(--h) - 1.4 * 0.95rem) / 2 - 1px) 0.6rem; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); transition:border-color .15s ease, background .15s ease; }
-:root.ef-b .ef.ef .ef-main > :focus{ border-color:var(--c); background:var(--surface); }
-/* ordi : deux par ligne, le nom au-dessus ; téléphone : un par ligne, le nom à gauche (à deux, les dates et les noms de liste étaient coupés) */
-:root.ef-b .ef-rows{ display:grid; gap:0.5rem; }
-:root.ef-b .ef-row{ min-width:0; min-height:calc(var(--h) + 0.2rem); padding:0 0.6rem; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); }
-:root.ef-b .ef-row:focus-within{ background:var(--surface); border-color:var(--c); }
-@media (min-width:721px){
-  :root.ef-b .ef-rows{ grid-template-columns:1fr 1fr; }
-  :root.ef-b .ef-row{ gap:0 0.3rem; padding:calc(0.7rem + 0.45rem) 0.5rem 0 0.6rem; min-height:calc(var(--h) + 1rem); align-items:flex-start; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); min-width:0; }
-  :root.ef-b .ef-row:last-child:nth-child(odd){ grid-column:1 / -1; }
-  :root.ef-b .ef-row > .ef-lb{ position:absolute; left:0.6rem; top:0.4rem; font-size:0.62rem; pointer-events:none; }
-  :root.ef-b .ef-row > .ef-txt{ margin-right:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:calc(var(--h) - 0.45rem); }
-  :root.ef-b .ef-row > .ef-x{ height:calc(var(--h) - 0.45rem); }
-  :root.ef-b .ef.ef .ef-row > :is(select, input.edit-who){ text-align:left; text-align-last:left; height:calc(var(--h) - 0.45rem); }
-}
-@media (max-width:720px){ :root.ef-b .ef.ef .ef-qty select{ width:3.55rem; } }
-:root.ef-b .ef-row.qte{ align-items:center; padding:0 0.35rem 0 0.6rem; min-height:calc(var(--h) + 0.2rem); }
-:root.ef-b .ef-row.qte > .ef-lb{ position:static; font-size:0.7rem; }
-:root.ef-b .ef-tog, :root.ef-b .ef.ef .edit-actions{ margin-top:0; }
-.ef-essai{ position:fixed; left:10px; bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); z-index:400; display:flex; border-radius:999px; overflow:hidden; background:var(--ink); box-shadow:0 4px 18px rgba(30,40,45,.28); }
-.ef-essai button{ appearance:none; border:0; background:none; color:var(--bg); opacity:.6; padding:0.6rem 1rem; font:600 0.8rem 'Public Sans', system-ui, sans-serif; cursor:pointer; }
-.ef-essai button.on{ opacity:1; background:color-mix(in srgb, var(--bg) 22%, transparent); }
-.cat-edit-actions{ margin:0.5rem 0 0.2rem; justify-content:flex-end; }   /* 10.53 : bas de la modification d'une liste */
+@media (max-width:720px){ .ef-tog{ padding:0.5rem 0; } .ef-tog button{ flex-direction:column; justify-content:flex-end; font-size:0.69rem; gap:0.2rem; } .ef-tog button svg{ width:17px; height:17px; } .ef.ef .ef-main > :first-child{ font-size:1.1rem; } .ef-lb .long{ display:none; } .ef.ef .ef-qty{ gap:0.15rem; } .ef-row.qte{ gap:0.3rem; } .ef.ef .ef-qty input{ width:2.2rem; } .ef.ef .ef-qty .qty-step{ width:1.8rem; } .ef.ef .ef-qty select{ flex:none; width:4.35rem; padding:0 1rem 0 0.4rem; } .ef.ef .edit-actions:has(.edit-remove) button{ font-size:0.76rem; padding:0 0.2rem; } }
+/* réglages d'une liste et nouvelle liste : mêmes boutons */
+.edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.1rem; font-family:var(--font-task); font-size:0.82rem; }
+@media (hover:none){ .edit-actions:is(.cat-edit-actions, .nl-row > *) button{ min-height:2.5rem; } }
+.edit-actions:is(.cat-edit-actions, .nl-row > *) :is(.edit-save, .add-save){ --g:color-mix(in srgb, var(--cat-color, var(--accent)) 78%, #2A2725); background:var(--g); border-color:var(--g); color:#fff; }
+.edit-actions.cat-edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+.edit-actions.cat-edit-actions > button{ margin:0; }
+.cat-edit-actions{ margin:0.5rem 0 0.2rem; }   /* 10.53 : bas de la modification d'une liste */
 .courses-edit .edit-remove{ margin-right:auto; color:var(--ink-faint); border-color:transparent; background:none; }   /* 10.71 : à gauche, discret */
 .cat-share-link.cat-remove{ color:var(--ink-faint); text-decoration-color:color-mix(in srgb, currentColor 40%, transparent); transition:color .12s ease; }   /* 11.19 : discret, terre cuite au survol */
 .cat-share-link.cat-remove:hover, .cat-share-link.cat-remove.sure{ color:var(--late); }
@@ -6832,7 +6813,7 @@ function wireEfDates(form){
 const EF_UNITS = ["g", "kg", "ml", "cl", "l", "paquet", "boîte", "bouteille", "pot", "sachet", "botte", "tranche"];
 function efQtySplit(q){
   const m = normCoursesQty(q).match(/^(\d+(?:,\d+)?)(?: (.+))?$/);
-  return m ? { n: m[1], u: m[2] || "" } : { n: String(q || "").trim(), u: "" };
+  return m ? { n: m[1], u: m[2] ? coursesUnitSing(m[2]) : "" } : { n: String(q || "").trim(), u: "" };
 }
 function efQtyRow(q, cls){
   const v = efQtySplit(q), units = EF_UNITS.includes(v.u) || !v.u ? EF_UNITS : EF_UNITS.concat(v.u);
@@ -6841,7 +6822,7 @@ function efQtyRow(q, cls){
     <button type="button" class="qty-step" data-d="-1" aria-label="Moins">&minus;</button>
     <input type="text" class="${cls}" value="${escapeAttr(v.n)}" placeholder="1" inputmode="${libre ? "text" : "decimal"}" aria-label="Quantité" autocomplete="off" enterkeyhint="done">
     <button type="button" class="qty-step" data-d="1" aria-label="Plus">+</button>
-    <select class="ef-unit" aria-label="Unité"><option value="">pce</option>${units.map(u => `<option${u === v.u ? " selected" : ""}>${escapeAttr(u)}</option>`).join("")}</select></span></div>`;
+    <select class="ef-unit" aria-label="Unité"><option value="">pce</option>${units.map(u => `<option value="${escapeAttr(u)}"${u === v.u ? " selected" : ""}>${escapeAttr(u)}</option>`).join("")}</select></span></div>`;
 }
 function efQtyValue(form){   // ce qui s'enregistre : "", « 2 », « 125 g », « un peu »
   const n = form.querySelector(".ef-qty input").value.trim(), u = form.querySelector(".ef-unit").value;
@@ -6851,12 +6832,15 @@ function efQtyValue(form){   // ce qui s'enregistre : "", « 2 », « 125 g », 
 function wireEfQty(form){
   const inp = form.querySelector(".ef-qty input"), sel = form.querySelector(".ef-unit");
   const num = ()=> parseFloat(inp.value.replace(",", "."));
+  // les unités du menu s'accordent avec le nombre affiché
+  const accord = ()=>{ [...sel.options].forEach(o => { o.textContent = o.value ? coursesUnitFor(inp.value || "1", o.value) : (num() >= 2 ? "pces" : "pce"); }); };
+  inp.addEventListener("input", accord);
   // « 125g » tapé : le nombre reste dans le champ, l'unité passe à côté
   inp.addEventListener("change", ()=>{
     const v = efQtySplit(inp.value);
     if(!v.u) return;
     if(![...sel.options].some(o => o.value === v.u)) sel.add(new Option(v.u, v.u));
-    inp.value = v.n; sel.value = v.u;
+    inp.value = v.n; sel.value = v.u; accord();
   });
   const step = (d)=>{
     if(inp.value.trim() && !/^\d+(?:[.,]\d+)?$/.test(inp.value.trim())) return;
@@ -6865,8 +6849,9 @@ function wireEfQty(form){
     // au cran suivant : 125 → 150, 130 → 150 ; jamais sous un cran
     const n = Math.max(pas, d > 0 ? (Math.floor(cur / pas + 1e-6) + 1) * pas : (Math.ceil(cur / pas - 1e-6) - 1) * pas);
     inp.value = !u && n === 1 ? "" : String(n).replace(".", ",");
-    haptic.tick();
+    accord(); haptic.tick();
   };
+  accord();
   form.querySelectorAll(".qty-step").forEach(b=>{
     b.addEventListener("mousedown", e => e.preventDefault());   // le curseur reste où il est
     // 11.40 : au doigt, − et + répondent au lever du doigt : sur iPhone, des touchers rapprochés passaient pour
@@ -6878,19 +6863,6 @@ function wireEfQty(form){
     b.addEventListener("click", e=>{ e.stopPropagation(); if(Date.now() - tapAt < 800) return; go(); });
   });
 }
-// banc seulement : passer de A (fiche) à B (champs) sans quitter le formulaire ouvert
-if(ESSAI) (()=>{
-  const K = "essai:ef-habillage", root = document.documentElement;
-  const bar = document.createElement("div"); bar.className = "ef-essai";
-  const set = (v)=>{ root.classList.toggle("ef-b", v === "b"); bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); try{ localStorage.setItem(K, v); }catch(e){}
-    document.querySelectorAll(".ef textarea.grow").forEach(t => t.dispatchEvent(new Event("input"))); const t = document.querySelector(".add-form-row .add-title"); if(t) alignAddForm(t); };
-  bar.innerHTML = `<button type="button" data-v="a">A</button><button type="button" data-v="b">B</button>`;
-  bar.addEventListener("mousedown", e => e.preventDefault());
-  bar.addEventListener("click", e=>{ e.stopPropagation(); const b = e.target.closest("button"); if(b) set(b.dataset.v); });
-  document.body.appendChild(bar);
-  let v = "a"; try{ v = localStorage.getItem(K) === "b" ? "b" : "a"; }catch(e){}
-  set(v);
-})();
 function linkTimeToDate(dateInp, timeInp){
   if(!dateInp || !timeInp) return ()=>{};
   const sync = ()=>{
@@ -7437,9 +7409,18 @@ const COURSES_UNIT_CANON = { kilo:"kg", kilos:"kg", gr:"g", gramme:"g", grammes:
 const COURSES_LEAD_RE = new RegExp(`^(?:[x×]\\s*)?(\\d+(?:[.,]\\d+)?)(?:\\s*(${COURSES_UNITS})\\.?(?=\\s)|\\s*[x×](?=\\s)|(?=\\s))\\s+(?:de\\s+|d['’]\\s*)?(\\S.*)$`, "i");
 const COURSES_TAIL_RE = new RegExp(`^(.*\\S)\\s+(?:[x×]\\s*(\\d+)|(\\d+(?:[.,]\\d+)?)\\s*(kg|g|gr|l|cl|ml)\\.?)$`, "i");
 const COURSES_QTY_RE = new RegExp(`^(?:[x×]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(?:(${COURSES_UNITS})\\.?|[x×])?$`, "i");
+// 11.59 : l'unité s'accorde (« 1 boîte », « 2 boîtes », « 1,5 bouteille » : pluriel à partir de 2) ; g, kg, cl… jamais
+function coursesUnitSing(u){
+  const v = u.toLocaleLowerCase("fr").replace(/^boites?$/, "boîte").replace(/^pieces?$/, "pièce").replace(/^tetes?$/, "tête");
+  return COURSES_UNIT_CANON[v] || (v.length > 3 ? v.replace(/s$/, "") : v);
+}
+function coursesUnitFor(num, unit){
+  const u = coursesUnitSing(unit);
+  return u.length > 2 && parseFloat(String(num).replace(",", ".")) >= 2 ? u + "s" : u;
+}
 function coursesQty(num, unit){
-  const u = unit ? unit.toLocaleLowerCase("fr") : "";
-  return num.replace(".", ",") + (u ? " " + (COURSES_UNIT_CANON[u] || u) : "");
+  const u = unit ? (/^pcs?$/i.test(unit) ? unit.toLowerCase() : coursesUnitFor(num, unit)) : "";
+  return num.replace(".", ",") + (u ? " " + u : "");
 }
 function parseCoursesLine(line){
   const s = coursesCleanLine(line);
