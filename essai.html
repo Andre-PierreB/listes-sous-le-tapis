@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.55 -->
+<!-- Sous le tapis — version AUTONOME 11.56 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1245,7 +1245,8 @@ header{
   .prog-list .drag-handle{ left:5.4px; }
 }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
-@media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:58px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
+/* 11.56 : au doigt, les boutons n'apparaissent qu'au toucher de la ligne (comme dans les listes), sur un fond qui masque le texte */
+@media (hover:none){ .prog-list li.revealed .prog-actions{ top:calc(0.3rem + var(--task-size) * 0.65); background:linear-gradient(to right, transparent, var(--uhover) 14px); padding-left:16px; } .prog-list .prog-x{ color:var(--ink-faint); } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
@@ -4347,7 +4348,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.55</span>
+    <span class="version-tag">v11.56</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8031,7 +8032,7 @@ function revealRow(li, toggle){
 // 11.21 : double-toucher sur une tâche : le 1er toucher fait apparaître ses boutons, le 2e tombait parfois sur l'un
 // d'eux (urgent). Un bouton qui vient d'apparaître ne répond pas pendant le temps d'un double-toucher.
 document.addEventListener("click", e=>{
-  const c = e.target.closest && e.target.closest(".item-controls");
+  const c = e.target.closest && e.target.closest(".item-controls, .prog-actions");   // 11.56 : aussi les boutons du programme
   const li = c && c.closest("li");
   if(li && li._revealedAt && Date.now() - li._revealedAt < 450){ e.stopPropagation(); e.preventDefault(); }
 }, true);
@@ -8754,6 +8755,13 @@ function wireProg(band){
   panel.querySelectorAll(".prog-item").forEach(card=>{
     card.addEventListener("click", (e)=>{
       if(e.target.closest(".prog-check, .prog-actions, .drag-handle")) return;
+      // 11.56 : au doigt, comme dans les listes : un toucher montre les boutons, un double-toucher ouvre le changement
+      if(matchMedia("(hover:none)").matches){
+        const now = Date.now(), dbl = card._tapAt && now - card._tapAt < 400;
+        card._tapAt = now;
+        if(!dbl){ revealRow(card, true); return; }
+        card._tapAt = 0;
+      }
       progSwap = card.dataset.key; progQuery = "";
       renderProgBand();
       const i = document.querySelector("#progTop .prog-input");

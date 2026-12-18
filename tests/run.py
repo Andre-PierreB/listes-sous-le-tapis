@@ -133,6 +133,15 @@ async def t_programme_iphone(pg):
         await tap("#progBand"); check(await js(q, "progOpen") is True, "iPhone : la bande ne s'ouvre pas")
         await tap("#progBand .prog-more"); check(await q.locator("#progBand .prog-input").count() == 1, "iPhone : le + ne marche pas")
         await tap("#progBand .prog-less"); check(await q.locator("#progBand .prog-input").count() == 0, "iPhone : le − ne marche pas")
+        # 11.56 : un toucher montre les boutons (cachés sinon), un double-toucher ouvre le changement
+        check(await js(q, "getComputedStyle(document.querySelector('#progBand .prog-actions')).opacity") == "0", "iPhone : les boutons du programme ne doivent pas rester visibles")
+        bb = await q.locator("#progBand .prog-swap").first.bounding_box(); x, y = bb["x"] + 30, bb["y"] + bb["height"] / 2
+        await q.touchscreen.tap(x, y); await q.wait_for_timeout(500)
+        check(await q.locator("#progBand .prog-item.revealed").count() == 1 and await q.locator("#progBand .prog-field[data-key]").count() == 0, "iPhone : un toucher doit montrer les boutons, sans changer la tâche")
+        await q.wait_for_timeout(500)
+        await q.touchscreen.tap(x, y); await q.wait_for_timeout(120); await q.touchscreen.tap(x, y); await q.wait_for_timeout(600)
+        check(await q.locator("#progBand .prog-field[data-key]").count() == 1, "iPhone : un double-toucher doit ouvrir le changement de tâche")
+        await js(q, "progSwap = null; renderProgBand()"); await q.wait_for_timeout(300)
         await tap("#progBand .prog-check"); check(await js(q, "progList().map(p=>p.done)") == [True], "iPhone : la case ne coche pas")
         # 11.55 : « Une petite en passant ? » s'ouvre au doigt (le clic rejoué venait de la case, ignoré)
         await add_tasks(q, c, "Ranger le garage", "Trier les papiers", "Réparer la lampe")
