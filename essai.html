@@ -1238,11 +1238,15 @@ header{
 /* 11.54 : la ligne prise comme dans les listes : elle s'étend à gauche jusqu'à la poignée (le survol la couvre),
    interligne de la case urgente, même écart bord de ligne → poignée → case → texte (mesuré sur une ligne de liste) ; la case ne bouge pas */
 .prog-list > li{ margin-left:calc(-2rem - 47.9px); padding-left:calc(0.3rem + 47.9px); }   /* interligne : celui de la case urgente */
-.prog-list .drag-handle{ position:absolute; left:8.8px; top:0; color:var(--ink-faint); }   /* 11.55 : 4 px plus près de la case (demandé) */
+.prog-list .drag-handle{ position:absolute; left:var(--pg-hx, 4.8px); top:0; color:var(--ink-faint); }
+/* 11.56 : calage final sur une vraie ligne de liste, mesurée dans le navigateur même (alignProgOnLists) : Safari ne
+   place pas les lignes comme Chrome, les valeurs mesurées ici ne suffisaient pas (iPhone : case et texte 20 px trop à droite) */
+.prog-band .prog-panel{ margin-left:var(--pg-dx, 0px); }
+.prog-list .urgent-jump, .prog-list .prog-field{ margin-left:var(--pg-tx, 0px); }
 .prog-list li:hover .drag-handle{ opacity:1; }
 @media (max-width:720px){
   .prog-list > li{ margin-left:calc(-2rem - 50.6px); padding-left:calc(0.3rem + 50.6px); }
-  .prog-list .drag-handle{ left:5.4px; }
+  .prog-list .drag-handle{ left:var(--pg-hx, 5.4px); }
 }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 /* 11.56 : au doigt, les boutons n'apparaissent qu'au toucher de la ligne (comme dans les listes), sur un fond qui masque le texte */
@@ -8678,7 +8682,31 @@ function renderProgBand(){
     const add = document.querySelector(".category:not(.collapsed) .cat-head-right .add-btn");
     const cat = add && add.closest(".category");
     if(cat){ const d = cat.getBoundingClientRect().right - add.getBoundingClientRect().right; if(d > 0) band.style.setProperty("--prog-plus-r", d + "px"); }
+    alignProgOnLists(band);
   }
+}
+// 11.56 : poignée, case et texte du programme posés exactement comme ceux d'une ligne de liste, mesurés à l'écran
+// (chaque navigateur a ses marges : on ne devine plus, on mesure ; une correction par rendu suffit, c'est linéaire)
+function alignProgOnLists(band){
+  const li = document.querySelector(".category:not(.collapsed):not(.courses) ul.items > li.item:not(.is-egg):not(.editing)");
+  const pi = band.querySelector(".prog-item");
+  if(!li || !pi) return;
+  const L = (el)=> el && el.getBoundingClientRect().left;
+  const cat = li.closest(".category"), lh = li.querySelector(".drag-handle"), lc = li.querySelector('input[type="checkbox"]'), lt = li.querySelector(".item-title");
+  const ph = pi.querySelector(".drag-handle"), pc = pi.querySelector(".prog-check"), pt = pi.querySelector(".prog-swap");
+  if(!lh || !lc || !lt || !ph || !pc || !pt) return;
+  const num = (v)=> parseFloat(band.style.getPropertyValue(v)) || 0;
+  const bandL = L(band), catL = L(cat);
+  const textL = (b)=> L(b) + parseFloat(getComputedStyle(b).paddingLeft);
+  // la case elle-même : au téléphone seulement (sur ordi, elle reste sous le début du texte des points urgents)
+  const dCase = matchMedia("(max-width:560px)").matches ? (L(lc) - catL) - (L(pc) - bandL) : 0;
+  const dHandle = (L(lh) - L(lc)) - (L(ph) - L(pc));
+  const dText = (L(lt) - L(lc)) - (textL(pt) - L(pc));
+  if(Math.abs(dCase) < 0.3 && Math.abs(dHandle) < 0.3 && Math.abs(dText) < 0.3) return;
+  const hx0 = band.style.getPropertyValue("--pg-hx") ? num("--pg-hx") : (L(ph) - L(pi));
+  band.style.setProperty("--pg-dx", (num("--pg-dx") + dCase) + "px");
+  band.style.setProperty("--pg-hx", (hx0 + dHandle) + "px");
+  band.style.setProperty("--pg-tx", (num("--pg-tx") + dText) + "px");
 }
 function toggleProg(on){
   haptic.tap();

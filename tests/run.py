@@ -149,6 +149,16 @@ async def t_programme_iphone(pg):
         if await q.locator("#luckyLine:not([hidden]) .lucky-head").count():
             await tap("#luckyLine .lucky-head"); await q.wait_for_timeout(800)
             check(await q.locator("#luckyLine .lucky-opts").count() == 1, "iPhone : « Une petite en passant ? » ne s'ouvre pas")
+        # 11.56 : le programme suit la ligne de liste telle que le navigateur la place (Safari ≠ Chrome) : on la décale de 20 px
+        await q.add_style_tag(content=".category li.item input[type=checkbox]{ margin-left:-20px !important; }")
+        await js(q, "renderAll()"); await q.wait_for_timeout(300)
+        d = await js(q, """(() => { const li = document.querySelector('.category:not(.courses) li.item:not(.is-egg)'), pi = document.querySelector('#progBand .prog-item');
+            const L = e => e.getBoundingClientRect().left, cat = li.closest('.category'), band = document.getElementById('progBand');
+            const sw = pi.querySelector('.prog-swap'), tx = L(sw) + parseFloat(getComputedStyle(sw).paddingLeft);
+            return [ (L(li.querySelector('input')) - L(cat)) - (L(pi.querySelector('.prog-check')) - L(band)),
+                     (L(li.querySelector('.item-title')) - L(cat)) - (tx - L(band)),
+                     (L(li.querySelector('.drag-handle')) - L(cat)) - (L(pi.querySelector('.drag-handle')) - L(band)) ]; })()""")
+        check(all(abs(x) < 0.6 for x in d), f"iPhone : le programme ne suit pas l'alignement réel des listes (écarts {d})")
         await tap("#progBand .prog-lead"); check(await js(q, "progOpen") is False, "iPhone : le titre ne referme pas")
     finally:
         await ctx.close()
