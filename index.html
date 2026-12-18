@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.56 -->
+<!-- Sous le tapis — version AUTONOME 11.57 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1351,9 +1351,11 @@ header{
    bord plein, bande en haut, sans bord, arc du coin…). Pas sur les mémos,
    qui ont leur marge de cahier. */
 .category:not(.courses)::before{
-  content:""; position:absolute; left:0; top:calc(1.05rem - var(--hd-lift)); bottom:2.2rem; width:3px;   /* part toujours du titre */
-  background:var(--cat-color, var(--accent));   /* bouts droits : arrondis, elle rappelait la barre de défilement des mémos */
+  content:""; position:absolute; left:0; top:0; bottom:2.2rem; width:11px; pointer-events:none;
+  border-top-left-radius:11px 14px;   /* 11.57 : le coin de la carte (14 px, moins son bord de 3) taille le haut de la barre, ouverte comme fermée */
+  background:linear-gradient(var(--cat-color, var(--accent)) 0 0) 0 calc(1.05rem - var(--hd-lift)) / 3px 100% no-repeat;   /* barre de 3 px, part toujours du titre ; bas droit */
 }
+.category.fullpage:not(.courses)::before{ border-top-left-radius:0; }   /* pleine page : pas de coin rond, bout droit */
 .category.done{ opacity:0.62; }
 /* 10.15 : liste de courses — hauteur bornée (--courses-max, posé par
    fitCoursesCards) ; au-delà, seule la zone des articles défile, le titre,
@@ -4352,7 +4354,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.56</span>
+    <span class="version-tag">v11.57</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>

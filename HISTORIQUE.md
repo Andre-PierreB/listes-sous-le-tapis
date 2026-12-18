@@ -3,6 +3,8 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.57 : barre de couleur des listes : le haut suit l'arrondi de la case, ouverte comme fermée (avant, seule la case
+    fermée la taillait, en cachant ce qui dépasse). Bas droit. Pleine page inchangée (bout droit).
   - 11.56 : programme au doigt comme les listes (un toucher montre « En cours » et la croix, cachés sinon ; un
     double-toucher ouvre le changement de tâche). Poignée, case (téléphone) et texte calés à chaque rendu sur une vraie
     ligne de liste mesurée dans le navigateur (Safari place les lignes ~20 px autrement que Chrome) ; plus de décalage
