@@ -1235,14 +1235,14 @@ header{
 .prog-list li{ position:relative; }
 /* 11.53 : la poignée des listes, à la même distance de la case que dans les listes (mesuré : 45,9 px ordi, 50,6 téléphone),
    hors du flux : la case ne bouge pas */
-/* 11.54 : la ligne prise comme dans les listes : elle s'étend à gauche jusqu'à la poignée (le survol la couvre), même
-   hauteur, même écart bord de ligne → poignée → case → texte (mesuré sur une ligne de liste) ; la case ne bouge pas */
-.prog-list > li{ margin-left:calc(-2rem - 47.9px); padding-left:calc(0.3rem + 47.9px); padding-top:3.8px; padding-bottom:3.8px; }
-.prog-list .drag-handle{ position:absolute; left:4.8px; top:3.8px; color:var(--ink-faint); }
+/* 11.54 : la ligne prise comme dans les listes : elle s'étend à gauche jusqu'à la poignée (le survol la couvre),
+   interligne de la case urgente, même écart bord de ligne → poignée → case → texte (mesuré sur une ligne de liste) ; la case ne bouge pas */
+.prog-list > li{ margin-left:calc(-2rem - 47.9px); padding-left:calc(0.3rem + 47.9px); }   /* interligne : celui de la case urgente */
+.prog-list .drag-handle{ position:absolute; left:4.8px; top:0; color:var(--ink-faint); }
 .prog-list li:hover .drag-handle{ opacity:1; }
 @media (max-width:720px){
-  .prog-list > li{ margin-left:calc(-2rem - 50.6px); padding-left:calc(0.3rem + 50.6px); padding-top:3.4px; padding-bottom:3.4px; }
-  .prog-list .drag-handle{ left:5.4px; top:3.4px; }
+  .prog-list > li{ margin-left:calc(-2rem - 50.6px); padding-left:calc(0.3rem + 50.6px); }
+  .prog-list .drag-handle{ left:5.4px; }
 }
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 @media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */

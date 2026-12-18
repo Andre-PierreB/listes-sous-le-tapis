@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.53 -->
+<!-- Sous le tapis — version AUTONOME 11.54 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1235,21 +1235,27 @@ header{
 .prog-list li{ position:relative; }
 /* 11.53 : la poignée des listes, à la même distance de la case que dans les listes (mesuré : 45,9 px ordi, 50,6 téléphone),
    hors du flux : la case ne bouge pas */
-.prog-list .drag-handle{ position:absolute; left:calc(4.8px - 45.9px); top:0; color:var(--ink-faint); }
+/* 11.54 : la ligne prise comme dans les listes : elle s'étend à gauche jusqu'à la poignée (le survol la couvre),
+   interligne de la case urgente, même écart bord de ligne → poignée → case → texte (mesuré sur une ligne de liste) ; la case ne bouge pas */
+.prog-list > li{ margin-left:calc(-2rem - 47.9px); padding-left:calc(0.3rem + 47.9px); }   /* interligne : celui de la case urgente */
+.prog-list .drag-handle{ position:absolute; left:4.8px; top:0; color:var(--ink-faint); }
 .prog-list li:hover .drag-handle{ opacity:1; }
-@media (max-width:720px){ .prog-list .drag-handle{ left:calc(5.4px - 50.6px); } }
+@media (max-width:720px){
+  .prog-list > li{ margin-left:calc(-2rem - 50.6px); padding-left:calc(0.3rem + 50.6px); }
+  .prog-list .drag-handle{ left:5.4px; }
+}
 .prog-list .prog-actions{ background:none; box-shadow:none; padding-left:0; }   /* 11.51 : la croix seule, sans capsule */
 @media (hover:none){ .prog-list .prog-actions{ opacity:1; pointer-events:auto; background:none; box-shadow:none; top:calc(0.3rem + var(--task-size) * 0.65); } .prog-list .prog-x{ color:var(--ink-faint); } .prog-list .prog-swap{ padding-right:30px; } }   /* 11.53 : la croix sur la 1re ligne, le texte lui laisse sa place */   /* au doigt : la croix reste visible, discrète */
 .prog-item.done .prog-swap{ text-decoration:line-through; text-decoration-thickness:1px; opacity:0.6; }
 /* 17/12 (soir) : des cases à cocher toujours visibles plutôt que des puces */
 .prog-list .urgent-bullet{ display:none; }
-.prog-list .urgent-jump{ padding-left:7.8px; color:color-mix(in srgb, var(--ink) 78%, var(--lucky-bg)); }   /* 17/12 (soir) : texte en noir un rien adouci, à l'essai ; titre et cases restent en bleu */   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
+.prog-list .urgent-jump{ padding-left:9.8px; color:color-mix(in srgb, var(--ink) 78%, var(--lucky-bg)); }   /* 17/12 (soir) : texte en noir un rien adouci, à l'essai ; titre et cases restent en bleu */   /* sans puce : le texte suit la case, à l'écart des listes (13,4 px avec l'écart de la ligne) */
 .prog-list .prog-check{ opacity:1; }
 .prog-check.on{ border-color:var(--urgent-ink); }
 .prog-check.on::after{ opacity:1; }
 .prog-field-row:hover{ background:none !important; }
 .prog-field-row > .urgent-check{ visibility:hidden; }   /* même rangée qu'une tâche : le texte du champ tombe sur celui des tâches */
-.prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 7.8px; }
+.prog-field{ position:relative; flex:1; min-width:0; padding:0.15rem 0 0.15rem 9.8px; }
 .prog-field > .prog-input{ margin-left:calc(-0.6rem - 1px); width:calc(100% + 0.6rem + 1px); }
 .prog-band{ position:relative; }
 /* 17/12 (nuit) : le + sur la ligne du titre, à droite, à la même distance du bord que celui des listes (mesurée
@@ -2472,6 +2478,19 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 /* 10.38 : tant qu'elle n'est pas descendue, la case cochée reste bleu-vert */
 .item.lingering input[type="checkbox"]:checked{ background:var(--accent); border-color:var(--accent); }
 .item input[type="checkbox"]:checked::after{ opacity:1; }
+/* 11.54 : sur ordi, la petite case du programme (14 px) partout : dessinée réduite (transform), sa place ne change pas
+   (même centre, texte au même endroit, le survol l'agrandit toujours). Au téléphone, on garde 18 px, pour le doigt. */
+@media (min-width:721px){
+  .item input[type="checkbox"]{ transform:scale(0.7778); border-width:1.9px; }
+  .prog-list .prog-check{ border-color:var(--ink-faint); }
+  .prog-list .prog-check::after{ border-color:white; }
+  .prog-list .prog-check.on{ background:var(--ink-faint); border-color:var(--ink-faint); }
+}
+/* 11.54 : dans le programme aussi, le survol des listes (case bleu-vert, coche blanche) */
+@media (hover:hover){
+  .prog-list .prog-check:not(.on):hover{ background:var(--accent); border-color:var(--accent); }
+  .prog-list .prog-check:not(.on):hover::after{ opacity:1; border-color:white; }
+}
 @media (hover:hover){
   .item input[type="checkbox"]:hover{ scale:var(--pop-scale); }
   .item input[type="checkbox"]:not(:checked):hover{ background:var(--accent); border-color:var(--accent); }
@@ -4324,7 +4343,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.53</span>
+    <span class="version-tag">v11.54</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>

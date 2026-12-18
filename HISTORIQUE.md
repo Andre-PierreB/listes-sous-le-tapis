@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.54 : sur ordi, cases à cocher des listes à 14 px comme celles du programme (dessinées réduites, place
+    inchangée ; téléphone : 18 px) ; programme : survol des listes (bleu-vert, coche blanche), lignes prises comme
+    celles des listes (survol jusqu'à la poignée, mêmes écarts poignée → case → texte), interligne de la case urgente.
   - 11.53 : iPhone : le voile qui fait vibrer restait posé sur la bande « Au programme » une fois ouverte et avalait
     tous les touchers (rien ne marchait : +, cases, tâches, titre) ; retiré à chaque rendu, posé bande fermée
     seulement ; cases du programme touchables au doigt. Téléphone : tâches du programme dans la mise en page des
