@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.57 -->
+<!-- Sous le tapis — version AUTONOME 11.58 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -3016,16 +3016,20 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
    défilement s'effacent ; le premier champ arrive sous le titre. La case prend la
    hauteur du formulaire (au moins sa hauteur habituelle sur ordi), sans défilement :
    les champs sont toujours au même endroit, quelle que soit la tâche. */
-.category:has(> ul.items > li.item.editing) > ul.items > li:not(.editing){ display:none; }
-.category:has(> ul.items > li.item.editing) > ul.items{ overflow:visible !important; max-height:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
-.category:has(> ul.items > li.item.editing) > :is(.cat-order, .db-more, .list-scroll, .cat-fold){ display:none !important; }
-.category:has(> ul.items > li.item.editing) .cat-quick-wrap{ display:none !important; }
+/* 11.58 : de même pour l'ajout par le + (liste ou mémo) : avant, son formulaire se dépliait dans la liste */
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) > ul.items > li:not(.editing, .add-form-row){ display:none; }
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) > ul.items{ overflow:visible !important; max-height:none !important; -webkit-mask-image:none !important; mask-image:none !important; }
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) > :is(.cat-order, .db-more, .list-scroll, .cat-fold){ display:none !important; }
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) .cat-quick-wrap{ display:none !important; }
 /* mémo : la marge rouge, « Ajouter un article », « Vider les rayés » et sa barre s'effacent aussi ; le formulaire prend toute la largeur, comme celui d'une tâche */
-.category:has(> ul.items > li.item.editing) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) > :is(.courses-entry, .courses-foot, .courses-scroll){ display:none !important; }   /* 17/12 : la marge rouge reste (elle dit qu'on est dans un mémo) : le formulaire reste à sa droite, comme les articles */
 .category:has(> ul.items > li.item.editing) > ul.items > li.courses-item.editing{ border-bottom:0; box-shadow:none; }   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */   /* pas de filets bleus du cahier autour de la fenêtre (17/12) */
-.category:has(> ul.items > li.item.editing) > ul.items > li.item.editing{ margin-top:0.2rem; padding-top:0; }
-.category > ul.items > li.item.editing:not(.courses-item) > .edit-form{ margin-left:var(--edit-dx-task, 0px); width:calc(100% - var(--edit-dx-task, 0px)); box-sizing:border-box; }   /* 17/12 : colonne du texte des tâches (mesurée) */
-.category > ul.items > li.courses-item.editing > .courses-edit{ margin-left:var(--edit-dx-memo, 0px); }   /* 17/12 : colonne du texte des articles (mesurée) */
+.category:has(> ul.items > li.item:is(.editing, .add-form-row)) > ul.items > li.item:is(.editing, .add-form-row){ margin-top:0.2rem; padding-top:0; }
+.category > ul.items > li.item.editing:not(.courses-item) > .edit-form, .category:not(.courses) > ul.items > li.add-form-row > .edit-form{ margin-left:var(--edit-dx-task, 0px); width:calc(100% - var(--edit-dx-task, 0px)); box-sizing:border-box; }   /* 17/12 : colonne du texte des tâches (mesurée) */
+.category > ul.items > li.courses-item.editing > .courses-edit{ margin-left:var(--edit-dx-memo, 0px); }
+.category.courses > ul.items > li.add-form-row.aligned{ background:none; box-shadow:none; }   /* 11.58 : ajout dans un mémo : la marge reste, le formulaire est à sa droite */
+.category.courses > ul.items > li.add-form-row.aligned > .edit-form{ margin-left:var(--edit-dx-memo, 0px); width:calc(100% - var(--edit-dx-memo, 0px)); box-sizing:border-box; }
+.category.courses:has(> ul.items > li.add-form-row:not(.aligned)) > .memo-margin{ display:none; }   /* 17/12 : colonne du texte des articles (mesurée) */
 @media (max-width:720px){
   /* au téléphone : catégorie et interlocuteur l'un sous l'autre (« Interlocuteur (optionnel) » ne tenait pas) */
   .item.editing .edit-label-row:first-of-type{ flex-wrap:wrap; }
@@ -3034,11 +3038,13 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
      croix la suivante ; les boutons œuf / urgent restent à gauche, Annuler / Enregistrer passent dessous, à droite */
   .item.editing .edit-label-row:nth-of-type(2){ flex-wrap:wrap; }
   .item.editing .edit-label-row:nth-of-type(2) > .edit-label:first-child{ flex:1 1 100%; }
-  .item.editing:not(.courses-item) .edit-actions{ flex-wrap:wrap; row-gap:0.5rem; }
-  .item.editing:not(.courses-item) .edit-actions::before{ content:""; flex-basis:100%; order:2; }   /* saut de ligne */
-  .item.editing:not(.courses-item) .edit-actions > *{ order:1; }
-  .item.editing:not(.courses-item) .edit-actions > :is(.edit-cancel, .edit-save){ order:3; }
-  .item.editing:not(.courses-item) .edit-actions > .edit-cancel{ margin-left:auto; }
+  .add-form-row .edit-label-row{ flex-wrap:wrap; }   /* 11.58 : ajout : échéance puis heure, chacune sa ligne, comme en modification */
+  .add-form-row .edit-label-row > .edit-label{ flex:1 1 100%; }
+  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions{ flex-wrap:wrap; row-gap:0.5rem; }
+  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions::before{ content:""; flex-basis:100%; order:2; }   /* saut de ligne */
+  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > *{ order:1; }
+  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > :is(.edit-cancel, .edit-save, .add-cancel, .add-save){ order:3; }
+  :is(.item.editing:not(.courses-item), .category:not(.courses) .add-form-row) .edit-actions > :is(.edit-cancel, .add-cancel){ margin-left:auto; }
 }
 .edit-label-row .edit-label-cat{flex:1.4;}
 .edit-label-row .edit-label-who{flex:1;}
@@ -3053,6 +3059,11 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
   border-radius:8px;
   background:var(--surface-2);
   color:var(--ink);
+}
+/* 11.58 : iPhone : les champs date et heure d'origine ajoutent leur marge à la largeur demandée (ils débordaient sur le
+   voisin et hors de la case) ; sans l'habillage du système, ils tiennent dans leur colonne. Hauteur tenue même vide. */
+@media (hover:none){
+  .edit-label input[type="date"], .edit-label input[type="time"]{ -webkit-appearance:none; appearance:none; max-width:100%; min-height:2.6rem; }
 }
 .edit-clear-due{
   align-self:flex-end;
@@ -4125,7 +4136,7 @@ body.ios-gate-on{ overflow:hidden; }
   :root .categories > .category:not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card){ height:var(--cf-h); max-height:var(--cf-h); min-height:0 !important; }
   :root .categories > .category.courses{ --courses-max:var(--cf-h) !important; }
   /* 11.40 : tâche en modification : la case suit le formulaire (au moins sa hauteur habituelle), sans défilement */
-  :root .categories > .category:has(> ul.items > li.item.editing):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
+  :root .categories > .category:has(> ul.items > li.item:is(.editing, .add-form-row)):not(.collapsed):not(.fullpage){ height:auto; max-height:none; min-height:var(--cf-h) !important; }
   :root .categories > .category:not(.courses):not(.collapsed):not(.fullpage):not(.chat-card):not(.duel-card) > ul.items{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
 }
 /* chat et duel : fond blanc d'office, sans ombre, tant qu'aucune couleur de personne n'est choisie (ordinateur et téléphone) ;
@@ -4354,7 +4365,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.57</span>
+    <span class="version-tag">v11.58</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -9435,10 +9446,10 @@ function textLeft(el){
   const cs = getComputedStyle(el), r = el.getBoundingClientRect();
   return r.left + parseFloat(cs.paddingLeft || 0) + parseFloat(cs.borderLeftWidth || 0);
 }
-function holdEditInPlace(y0, x0){
-  let t = document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
+function holdEditInPlace(y0, x0, field){
+  const t = field || document.querySelector("li.item.editing :is(.edit-title, .courses-edit-name)");   // tâche ou article de mémo
   if(t && Number.isFinite(x0)){
-    const memo = t.classList.contains("courses-edit-name"), v = memo ? "--edit-dx-memo" : "--edit-dx-task";
+    const memo = !!t.closest(".courses"), v = memo ? "--edit-dx-memo" : "--edit-dx-task";
     const root = document.documentElement;
     const cur = parseFloat(getComputedStyle(root).getPropertyValue(v)) || 0;
     const nx = Math.round((cur + x0 - textLeft(t)) * 10) / 10;
@@ -9447,6 +9458,19 @@ function holdEditInPlace(y0, x0){
   if(!Number.isFinite(y0) || !t) return;
   const d = lineMid(t) - y0;
   if(Math.abs(d) > 0.5) window.scrollBy({ top: d, left: 0, behavior: "instant" });
+}
+// 11.58 : ajout par le + : même colonne que la modification, celle du texte des tâches (mesurée sur une tâche de la
+// liste, montrée le temps de la mesure ; liste vide : la dernière mesure reste). Mémo : à droite de la marge, comme en
+// modification ; mémo vide, rien à mesurer : toute la largeur, sans marge.
+function alignAddForm(f){
+  const ul = f.closest(".category > ul.items"), row = f.closest("li.add-form-row");
+  const li = ul && ul.querySelector(":scope > li.item:not(.add-form-row)"), t = li && li.querySelector(".item-text");
+  if(!t) return;
+  li.style.display = "flex";
+  const x0 = textLeft(t);
+  li.style.display = "";
+  row.classList.add("aligned");
+  holdEditInPlace(NaN, x0, f);
 }
 function buildItemLi(cat, idx, base, key, opts){
   opts = opts || {};
@@ -10369,6 +10393,7 @@ const PAGE_SCROLL_KEEP_MS = 400;
 function revealAddField(f){
   requestAnimationFrame(()=>{
     if(!f.isConnected) return;
+    alignAddForm(f);   // 11.58
     try{ if(document.activeElement !== f) f.focus({ preventScroll:true }); const n = f.value.length; f.setSelectionRange(n, n); }catch(e){}
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // 10.80 : on ramène tout le cadre de saisie (pas seulement le champ), avec un peu d'air : il n'est plus rogné au bord
@@ -12486,7 +12511,7 @@ function render(){
             </label>
           </div>
           <div class="edit-actions">
-            ${formToggles(false, false)}
+            ${formToggles(false, false, false)}
             <button type="button" class="add-cancel">Annuler</button>
             <button type="button" class="add-save">Ajouter</button>
           </div>
@@ -12509,7 +12534,8 @@ function render(){
         if(urgentToggle.value()) newItem.urgent = true;
         if(urgentToggle.egg()) newItem.egg = true;
         try{
-          insertItem(cat, newItem);
+          const idx = insertItem(cat, newItem);
+          if(urgentToggle.prog()) setProg(itemKey(cat.id, idx), true);   // 11.58 : le soleil, comme en modification
           actionToast("add");
         }catch(err){
           console.error("[ajout] échec de l'enregistrement", err);

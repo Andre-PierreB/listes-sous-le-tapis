@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.58 : le + ouvre la même fenêtre que la modification (liste ou mémo masqué, même colonne ; mémo : la marge reste,
+    le formulaire à sa droite) ; soleil dans l'ajout d'une tâche. iPhone : champs date et heure sans l'habillage du
+    système (ils débordaient l'un sur l'autre et hors de la case) ; au téléphone, l'un sous l'autre. Test : ajout_fenetre.
   - 11.57 : barre de couleur des listes : le haut suit l'arrondi de la case, ouverte comme fermée (avant, seule la case
     fermée la taillait, en cachant ce qui dépasse). Bas droit. Pleine page inchangée (bout droit).
   - 11.56 : programme au doigt comme les listes (un toucher montre « En cours » et la croix, cachés sinon ; un
