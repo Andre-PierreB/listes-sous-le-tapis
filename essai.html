@@ -3011,12 +3011,12 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef-txt.vide{ color:var(--ink-faint); }
 /* date et heure : la valeur en clair ; le vrai champ, invisible, couvre la ligne et ouvre le calendrier de l'appareil */
 .ef.ef .ef-date input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; -webkit-appearance:none; appearance:none; }
-.ef-x{ position:relative; z-index:1; flex:none; appearance:none; border:0; background:none; padding:0; width:1.5rem; height:var(--h); margin-right:-0.35rem; font-size:1.05rem; line-height:1; color:var(--ink-faint); cursor:pointer; }
+.ef-x{ position:relative; z-index:1; flex:none; appearance:none; border:0; background:none; padding:0; width:1rem; height:var(--h); padding-top:2px; text-align:right; font-size:1.05rem; line-height:1; color:var(--ink-faint); cursor:pointer; }
 .ef-x:hover{ color:var(--ink); }
 .ef-x[hidden]{ display:none; }
-.ef.ef .ef-row > select{ -webkit-appearance:none; appearance:none; flex:1; width:auto; font-size:0.9rem; text-align:right; text-align-last:right; text-overflow:ellipsis; padding-right:1.15rem; height:var(--h); cursor:pointer;
+.ef.ef .ef-row > select{ -webkit-appearance:none; appearance:none; flex:1; width:auto; font-size:0.9rem; text-align:right; text-align-last:right; text-overflow:ellipsis; padding-right:1.5rem; height:var(--h); cursor:pointer;
   background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 0 center / 5px 5px no-repeat; }
-.ef.ef .ef-row > input.edit-who{ flex:1; text-align:right; font-size:0.9rem; height:var(--h); }
+.ef.ef .ef-row > input.edit-who{ flex:1; padding-right:1.5rem; text-align:right; font-size:0.9rem; height:var(--h); }
 .ef select option{ color:var(--ink); background:var(--surface); }
 /* quantité : − nombre + et l'unité */
 .ef.ef .ef-qty{ display:flex; align-items:center; gap:0.25rem; min-width:0; }
@@ -3026,11 +3026,11 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef.ef .ef-qty.libre :is(.qty-step, select){ display:none; }
 .ef.ef .ef-qty select{ -webkit-appearance:none; appearance:none; width:auto; max-width:5.2rem; height:calc(var(--h) - 0.45rem); padding:0 1.15rem 0 0.5rem; margin-left:0.2rem; font-size:0.86rem; color:var(--ink-soft); border:1px solid var(--line); border-radius:7px; cursor:pointer;
   background:linear-gradient(45deg, transparent 50%, var(--ink-faint) 50%) right 10px center / 4px 4px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink-faint) 50%) right 6px center / 4px 4px no-repeat, var(--surface); }
-/* en couveuse / urgent / au programme : la capsule des boutons de ligne des listes, à droite comme les autres valeurs ;
-   le nom vient au survol, et à gauche de la ligne quand c'est allumé (au doigt, pas de survol) */
-.ef-tog{ flex:none; display:flex; border-radius:999px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(40,50,60,.08); }
+/* en couveuse / urgent / au programme : trois pictos à gauche, sans cadre, à la place d'un nom de ligne ; le nom vient au
+   survol, et à droite, comme une valeur, quand c'est allumé (au doigt, pas de survol) */
+.ef-tog{ flex:none; display:flex; margin:0 auto 0 -8px; }
 .ef-tog button{ --w:30px; appearance:none; border:0; margin:0; padding:0; width:var(--w); height:26px; border-radius:999px; background:none; color:var(--ink-faint); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color .12s ease; }
-@media (hover:none){ .ef-tog button{ --w:42px; height:34px; } .ef-tog svg{ width:18px; height:18px; } }
+@media (hover:none){ .ef-tog{ margin-left:-12px; } .ef-tog button{ --w:40px; height:var(--h); } .ef-tog svg{ width:19px; height:19px; } }
 .ef-tog svg{ flex:none; display:block; }
 @media (hover:hover){ .ef-tog button:hover{ color:var(--ink); } }
 .ef-tog .edit-egg.active, .ef-tog .edit-egg.active:hover{ color:color-mix(in srgb, #8A7A4E 85%, var(--ink)); }
@@ -3039,8 +3039,12 @@ li.undo-flash{ animation:undo-flash 2.6s ease-out both; }
 .ef-tog .edit-urgent.active svg .tri{ fill:color-mix(in srgb, var(--urgent) 32%, transparent); }
 .ef-tog .edit-prog.active, .ef-tog .edit-prog.active:hover{ color:var(--phrase); }
 .ef-tog .edit-prog.active svg .ps-disc{ fill:color-mix(in srgb, var(--lucky-lemon) 80%, transparent); }
-.ef-row.etat .ef-lb{ flex:0 1 auto; line-height:1.3; }
-.ef-date > svg{ flex:none; color:var(--ink-faint); margin-right:-0.15rem; }
+.ef-tog button::after{ right:auto !important; left:0; }
+.ef-etat{ min-width:0; font-size:0.8rem; line-height:1.25; text-align:right; color:var(--ink-soft); }
+/* bout de ligne : une même colonne pour le calendrier (date vide), la croix (date posée) et la flèche de la liste */
+.ef-cal{ flex:none; width:1rem; display:flex; justify-content:flex-end; color:var(--ink-faint); }
+.ef-cal svg{ width:15px; height:15px; display:block; }
+.ef-x:not([hidden]) + .ef-cal{ display:none; }
 /* Annuler / valider : deux moitiés ; celui qui valide est plein, à la couleur de la liste */
 .ef.ef .edit-actions{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:0.8rem 0 0; }
 .ef.ef .edit-actions:has(.edit-remove){ grid-template-columns:auto minmax(0, 1fr) minmax(0, 1.25fr); }
@@ -6790,10 +6794,10 @@ function renderAddCategoryRow(){
 // ---------- 11.59 : les lignes du formulaire commun (.ef) ----------
 // Date (ou heure) écrite en clair, une croix pour l'effacer ; le champ du système, invisible, couvre la ligne.
 function efDateRow(label, cls, value, type){
-  return `<div class="ef-row ef-date"><span class="ef-lb">${label}</span>${type === "time" ? "" : CAL_SVG}<span class="ef-txt" aria-hidden="true"></span><input type="${type || "date"}" class="${cls}" value="${escapeAttr(value || "")}" aria-label="${label}"><button type="button" class="ef-x" aria-label="Effacer : ${label}">&times;</button></div>`;
+  return `<div class="ef-row ef-date"><span class="ef-lb">${label}</span><span class="ef-txt" aria-hidden="true"></span><input type="${type || "date"}" class="${cls}" value="${escapeAttr(value || "")}" aria-label="${label}"><button type="button" class="ef-x" aria-label="Effacer : ${label}">&times;</button><span class="ef-cal" aria-hidden="true">${type === "time" ? "" : CAL_SVG}</span></div>`;
 }
 function efDateText(v, type){
-  if(!v) return type === "time" ? "—" : "Choisir";
+  if(!v) return type === "time" ? "—" : "Définir";
   if(type === "time") return v;
   if(v === todayISO()) return "Aujourd'hui";
   if(v === addDaysISO(todayISO(), 1)) return "Demain";
@@ -9403,8 +9407,8 @@ function formToggles(egg, urgent, prog){
 function wireEditUrgent(li){
   // Triangle « urgent » et œuf « en couvaison » : deux interrupteurs qui
   // s'excluent (allumer l'un éteint l'autre), lus au moment d'enregistrer.
-  const lb = li.querySelector(".ef-row.etat .ef-lb");
-  const say = ()=>{ if(lb) lb.textContent = [egg.on && "En couveuse", urg.on && "Urgent", sun && sun.on && "Au programme"].filter(Boolean).join(" · ") || "Marquer"; };   // ce qui est allumé, en toutes lettres
+  const lb = li.querySelector(".ef-etat");
+  const say = ()=>{ if(lb) lb.textContent = [egg.on && "En couveuse", urg.on && "Urgent", sun && sun.on && "Au programme"].filter(Boolean).join(", ").replace(/, A/, ", a"); };   // ce qui est allumé, en toutes lettres
   const make = (sel, tipOn, tipOff)=>{
     const b = li.querySelector(sel);
     const st = { b, on: b.classList.contains("active") };
@@ -9552,7 +9556,7 @@ function buildItemLi(cat, idx, base, key, opts){
           ${dueParts.time ? efDateRow("Heure", "edit-due-time", dueParts.time, "time") : ""}
           <div class="ef-row"><span class="ef-lb">Liste</span><select class="edit-cat" aria-label="Liste">${catOptions}</select></div>
           ${eff.who ? `<div class="ef-row"><span class="ef-lb">Avec</span><input type="text" class="edit-who" value="${escapeAttr(eff.who)}" aria-label="Avec"></div>` : ""}
-          <div class="ef-row etat"><span class="ef-lb"></span><span class="ef-tog">${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}</span></div>
+          <div class="ef-row etat"><span class="ef-tog">${eff.waiting ? formToggles(eff.egg, eff.urgent) : formToggles(eff.egg, eff.urgent, progMine(eff))}</span><span class="ef-etat" aria-hidden="true"></span></div>
         </div>
         <div class="edit-actions">
           <button type="button" class="edit-cancel">Annuler</button>
@@ -12542,7 +12546,7 @@ function render(){
             <input type="text" class="add-note" placeholder="Détail">
           </div>
           <div class="ef-rows">${efDateRow("Échéance", "add-due", "")}
-            <div class="ef-row etat"><span class="ef-lb"></span><span class="ef-tog">${formToggles(false, false, false)}</span></div>
+            <div class="ef-row etat"><span class="ef-tog">${formToggles(false, false, false)}</span><span class="ef-etat" aria-hidden="true"></span></div>
           </div>
           <div class="edit-actions">
             <button type="button" class="add-cancel">Annuler</button>
