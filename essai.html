@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.61 -->
+<!-- Sous le tapis — version AUTONOME 11.62 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2025,7 +2025,7 @@ body.has-fullpage > .fp-back{ display:inline-flex; }
 .duel-card .persos.gone, .duel-card .d-revoir.gone{ visibility:hidden; }
 /* 11.61 : un mot avec le coup, à droite de Revoir (16 px au doigt, sinon Safari zoome) */
 .duel-card .d-sous .d-mot{ justify-self:end; width:calc(100% - 6rem); max-width:22rem; min-width:0; margin-right:3px; box-sizing:border-box; height:26px; padding:0 0.5rem; border:1px solid var(--line); border-radius:7px;
-  background:var(--surface); color:var(--ink); font:0.85rem 'Courier Prime', monospace; }
+  background:var(--surface); color:var(--ink); font:0.85rem 'Courier Prime', monospace; text-align:left; }
 .duel-card .d-sous .d-mot::placeholder{ color:var(--ink-faint); }
 .duel-card .d-sous .d-mot:focus{ outline:none; border-color:var(--objet); }
 .duel-card .d-mot.gone{ visibility:hidden; }
@@ -4342,7 +4342,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.61</span>
+    <span class="version-tag">v11.62</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -12063,7 +12063,7 @@ function build(){
         <div class="reglage"><span>force</span><button type="button" class="pas" data-for="d-vitesse" data-d="-1" aria-label="Moins">−</button><input class="d-vitesse" type="number" min="1" max="200" step="1" inputmode="numeric" aria-label="Force"><button type="button" class="pas" data-for="d-vitesse" data-d="1" aria-label="Plus">+</button></div>
         <div class="objets"></div>
         <button type="button" class="d-lancer">Lancer</button>
-        <div class="d-sous"><div class="persos" title="Votre faisan (l'autre joueur prend l'autre)"></div><button type="button" class="d-revoir">↺ Revoir</button><input type="text" class="d-mot" maxlength="40" placeholder="Un mot avec le coup…" aria-label="Un mot avec le coup" autocomplete="off" enterkeyhint="done"></div>
+        <div class="d-sous"><div class="persos" title="Votre faisan (l'autre joueur prend l'autre)"></div><button type="button" class="d-revoir">↺ Revoir</button><input type="text" class="d-mot" maxlength="40" placeholder="Une pensée avec le coup ?" aria-label="Une pensée avec le coup" autocomplete="off" enterkeyhint="done"></div>
         <label class="d-dur" title="Trous plus petits, vent plus costaud, cible plus étroite"><input type="checkbox" role="switch"><span class="d-dur-sw" aria-hidden="true"></span>try hard</label>
       </div>
     <div class="chat-foot duel-foot">
