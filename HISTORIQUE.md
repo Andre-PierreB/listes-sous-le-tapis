@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.61 : duel : un mot avec le coup (champ à droite de Revoir, 40 caractères, à son tour). L'autre le lit en bulle
+    en découvrant le coup : sous le faisan, petite pointe vers le bec ; toit bas : en bas, devant le faisan, pointe sur
+    le côté. Le mot voyage dans le coup (champ m), synchro inchangée. Test : duel_mot.
   - 11.60 : compteur de la semaine et graphique : une tâche revenue d'« En cours » dans sa liste puis cochée compte
     (depuis la 11.9, elle était oubliée si elle y était passée un jour). L'envoi compte toujours ; cochée dans
     « En cours » (l'autre a clôturé), elle ne compte pas. Test : compteur_en_cours.

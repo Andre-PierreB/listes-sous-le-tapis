@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.60 -->
+<!-- Sous le tapis — version AUTONOME 11.61 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -2021,8 +2021,16 @@ body.has-fullpage > .fp-back{ display:inline-flex; }
 .duel-card .d-sous{ display:grid; justify-items:center; align-items:center; }
 .duel-card .d-sous > *{ grid-area:1 / 1; }
 .duel-card .d-sous .persos{ justify-self:var(--persos-pos, start); }
-.duel-card:not(.fullpage) .d-sous .d-revoir{ justify-self:start; margin-left:0; }   /* 10.75 : fenêtre ouverte : Revoir à gauche, à la place des faisans */   /* 10.67 : à gauche, loin de « … » et des initiales (essayé centré ; avant : à droite, choisi au banc le 6/11/2026 ; trop chargé avec « … » et les initiales) */
+.duel-card .d-sous .d-revoir{ justify-self:start; margin-left:0; }   /* 10.75 : fenêtre ouverte : Revoir à gauche, à la place des faisans */   /* 10.67 : à gauche, loin de « … » et des initiales (essayé centré ; avant : à droite, choisi au banc le 6/11/2026 ; trop chargé avec « … » et les initiales) */
 .duel-card .persos.gone, .duel-card .d-revoir.gone{ visibility:hidden; }
+/* 11.61 : un mot avec le coup, à droite de Revoir (16 px au doigt, sinon Safari zoome) */
+.duel-card .d-sous .d-mot{ justify-self:end; width:calc(100% - 6rem); max-width:22rem; min-width:0; margin-right:3px; box-sizing:border-box; height:26px; padding:0 0.5rem; border:1px solid var(--line); border-radius:7px;
+  background:var(--surface); color:var(--ink); font:0.85rem 'Courier Prime', monospace; }
+.duel-card .d-sous .d-mot::placeholder{ color:var(--ink-faint); }
+.duel-card .d-sous .d-mot:focus{ outline:none; border-color:var(--objet); }
+.duel-card .d-mot.gone{ visibility:hidden; }
+.duel-card.bulle-basse .d-statut, .duel-card.bulle-basse .attente:not(.decouverte){ visibility:hidden; }   /* bulle basse : le bandeau s'efface derrière elle */
+@media (pointer:coarse){ .duel-card .d-sous .d-mot{ font-size:16px; height:32px; } }
 /* 10.77 : interrupteur « try hard », en face du choix du faisan (même rangée, à droite), visible avant le 1er coup */
 .duel-card .d-dur{ display:inline-flex; align-items:center; gap:0.4rem; font:700 0.74rem 'Courier Prime', monospace; text-transform:uppercase; letter-spacing:0.06em; color:color-mix(in srgb, var(--objet) 65%, var(--ink-soft)); cursor:pointer;
   -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; white-space:nowrap; }
@@ -2283,7 +2291,9 @@ body.has-fullpage > .fp-back{ display:inline-flex; }
   .duel-card.fullpage .d-lancer.fin{ font-size:0.8rem; padding:0.3rem 0.15rem; letter-spacing:0; }   /* 10.77 : « Nouvelle partie » tenait mal dans la colonne (tronqué) */
   .duel-card.fullpage .d-dur{ grid-column:1; grid-row:5; justify-self:center; margin:0; flex-direction:column; gap:0.2rem; font-size:0.72rem; min-height:0; }   /* 10.77 : en bas à gauche, à l'opposé des faisans */
   .duel-card.fullpage .d-sous{ grid-column:4; grid-row:5; justify-self:start; min-height:0; margin-left:1rem; }
+  .duel-card.fullpage .d-sous{ justify-self:stretch; }   /* 11.61 : toute la colonne, pour le mot */
   .duel-card.fullpage .d-sous .persos{ justify-self:start; }
+  .duel-card.fullpage .coup .d-sous .d-mot{ width:calc(100% - 6rem); font-size:16px; padding:0 0.5rem; }
   .duel-card.fullpage .persos button{ width:40px; height:32px; }
   .duel-card.fullpage .persos canvas{ width:36px; height:30px; }
   .duel-card.fullpage .duel-foot{ grid-column:5; grid-row:5; justify-content:flex-end; margin:0; }
@@ -4332,7 +4342,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.60</span>
+    <span class="version-tag">v11.61</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -11508,11 +11518,61 @@ function frame(now){
     drawParticle(p);
   }
   particles = particles.filter(p => p.life > 0 && p.y < H + 30);
+  bulle();
   hud();
   requestAnimationFrame(frame);
 }
 
 const F = px => Math.round(px * Math.max(1, 700 / cvW));   // texte du canevas lisible sur téléphone
+// 11.61 : le mot envoyé avec le dernier coup : une bulle sous le faisan qui l'a dit, devant les maisons. Elle reste jusqu'au
+// coup suivant (rien à mémoriser : elle se lit dans le coup) ; cachée tant que le coup n'est pas découvert.
+const MOT_MAX = 40;
+let bulleBasse = false;
+function basse(on){ if(on !== bulleBasse){ bulleBasse = on; ROOT.classList.toggle("bulle-basse", on); } }
+function bulle(){
+  const s = game && game.shots[game.shots.length - 1];
+  if(!s || !s.m || hideLast){ basse(false); return; }
+  const q = world.ph[s.p], fs = F(15), lh = fs * 1.2, px = fs * 0.75, py = fs * 0.55, maxW = fs * 13;
+  ctx.font = `700 ${fs}px 'Courier Prime', monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lines = [""];
+  for(let w of s.m.split(/\s+/)){
+    const cur = lines[lines.length - 1], t = cur ? cur + " " + w : w;
+    if(!cur || ctx.measureText(t).width <= maxW) lines[lines.length - 1] = t; else lines.push(w);
+    while(ctx.measureText(lines[lines.length - 1]).width > maxW){   // un mot trop long est coupé
+      const l = [...lines.pop()]; let n = l.length; while(n > 1 && ctx.measureText(l.slice(0, n).join("")).width > maxW) n--;
+      lines.push(l.slice(0, n).join(""), l.slice(n).join("")); }
+  }
+  const w = Math.max(fs * 3, ...lines.map(l => ctx.measureText(l).width)) + 2 * px, h = lines.length * lh + 2 * py, rad = Math.min(h / 2, fs * 0.9);
+  // 11.61 : sous le faisan, le petit triangle un rien au-delà du bec, penché vers lui (bec : tête à (14, -35), ×1,15
+  // dans drawPheasant). Toit bas (la bulle toucherait le bandeau d'aide) : elle reste en bas, juste au-dessus du bandeau,
+  // mais glisse devant le faisan, triangle sur son petit côté. Pas la place devant (bord de l'écran) : elle passe sur le bandeau.
+  const d = s.p ? -1 : 1, bx = q.x + d * 23, by = q.y - 40, tw = fs * 0.4;
+  const vise = (ox, oy, L) => { const a = Math.atan2(by - oy, bx - ox); ctx.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L); };   // pointe vers le bec
+  const bande = ROOT.querySelector(".d-statut:not(:empty), .attente.on");   // texte d'aide ou « En attente… »
+  const lim = H - ((bande ? bande.offsetHeight : 0) + 4) * W / cvW, gap = fs * 1.1;
+  const devant = d > 0 ? bx + gap + w <= W - 28 : bx - gap - w >= 28;
+  let x, y0, y1;
+  ctx.beginPath();
+  if(q.y + fs * 0.9 + h > lim && devant){
+    x = d > 0 ? bx + gap : bx - gap - w; y1 = lim; y0 = y1 - h;
+    const x1 = x + w, ty = clamp(by, y0 + rad + tw, y1 - rad - tw), ex = d > 0 ? x : x1;   // ex : le petit côté vers le faisan
+    ctx.moveTo(x + rad, y0); ctx.arcTo(x1, y0, x1, y1, rad);
+    if(d < 0){ ctx.lineTo(x1, ty - tw); vise(ex, ty, fs * 0.85); ctx.lineTo(x1, ty + tw); }
+    ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad);
+    if(d > 0){ ctx.lineTo(x, ty + tw); vise(ex, ty, fs * 0.85); ctx.lineTo(x, ty - tw); }
+    ctx.arcTo(x, y0, x1, y0, rad);
+    basse(false);
+  }else{
+    y0 = Math.min(q.y + fs * 0.9, H - h - 6); y1 = y0 + h; x = clamp(q.x - w / 2, 28, W - w - 28);
+    const x1 = x + w, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
+    basse(!!bande && y1 > lim);
+    ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); vise(tx, y0, fs * 0.85); ctx.lineTo(tx + tw, y0);
+    ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad);
+  }
+  ctx.closePath();
+  ctx.fillStyle = css("--surface"); ctx.fill(); ctx.lineJoin = "round"; ctx.lineWidth = fs * 0.13; ctx.strokeStyle = css("--objet"); ctx.stroke();
+  ctx.fillStyle = css("--ink"); lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y0 + py + lh * (i + 0.55)));
+}
 function hud(){
   ctx.textBaseline = "alphabetic";
   // dernier coup de chacun (pas de score : une partie = une touche)
@@ -11769,7 +11829,7 @@ function readGame(cat){
   // deux part de ce qui est dans la liste, sans devoir finir l'entraînement
   const solo = !listPeople(cat.id).some(u => u !== myUid());
   const rows = solo ? [] : live.slice(start + 1).filter(x => typeof x.b.a === "number" && typeof x.b.v === "number" && !x.b.solo);
-  const shots = solo ? soloShots.slice() : rows.map((x, k)=>({ p: k % 2, a: x.b.a, v: x.b.v, o: x.b.o in OBJETS ? x.b.o : "roue", at: x.b.at, by: taskCreator(cat, x.b) }));
+  const shots = solo ? soloShots.slice() : rows.map((x, k)=>({ p: k % 2, a: x.b.a, v: x.b.v, o: x.b.o in OBJETS ? x.b.o : "roue", at: x.b.at, by: taskCreator(cat, x.b), m: typeof x.b.m === "string" ? x.b.m.slice(0, MOT_MAX) : "" }));
   const p0 = solo ? (soloShots.length ? soloPerso : persoChoix) : rows.length ? (rows[0].b.perso === 1 ? 1 : 0) : persoChoix;
   // 10.79 : sans choix fait pour cette partie, l'interrupteur reprend le niveau de la partie d'avant
   const durKey = solo ? "solo:" + soloSeed : cat.id + ":" + (start > -1 ? live[start].i : -1);
@@ -11876,7 +11936,8 @@ function lancer(){
   const v = clamp(Math.round(Number($(".d-vitesse").value)), 1, 200);
   if(!isFinite(a) || !isFinite(v)) return;
   const o = monObjet;
-  const shot = { p, a, v, o, at: Date.now(), by: myUid() };
+  const m = $(".d-mot").value.trim().slice(0, MOT_MAX);   // 11.61 : le mot part avec le coup
+  const shot = { p, a, v, o, m, at: Date.now(), by: myUid() };
   const res = simulate(world, shot);
   ownShot = true;
   if(game.solo){   // entraînement : en mémoire seulement
@@ -11884,10 +11945,12 @@ function lancer(){
     soloShots.push(shot);
   }else{
     const item = { t: `${a} ${v} ${o}`, a, v, o, at: shot.at };
+    if(m) item.m = m;
     if(!game.shots.length){ item.perso = persoChoix; if(game.dur) item.dur = 1; }
     try{ insertItem(CAT, item); }catch(err){ console.error("[duel] coup non enregistré", err); ownShot = false; return; }
     seen[CAT.id] = (game.total || 0) + 1; saveSeen();
   }
+  $(".d-mot").value = "";
   game.shots.push(shot);
   play(shot, res, ()=>{
     ownShot = false;
@@ -11974,6 +12037,7 @@ function refreshUI(){
   const last = game.shots[game.shots.length - 1];
   $(".d-revoir").classList.toggle("gone", !last || bandMode === "decouverte" || hideLast);   // en attente de l'autre, on peut revoir son propre coup
   $(".d-revoir").disabled = busy;
+  $(".d-mot").classList.toggle("gone", !game.shots.length || lock || !!world.over);   // 11.61 : à son tour seulement (avant le 1er coup, la place est aux faisans)
   if(last) $(".d-revoir").title = `Revoir le coup ${de(PLAYERS[last.p].nom)}`;
   const focused = document.activeElement && ROOT.contains(document.activeElement) && /d-angle|d-vitesse/.test(document.activeElement.className);
   // 10.78 : remis seulement quand la situation change (coup joué, nouvelle partie, bandeau) — changer
@@ -11999,7 +12063,7 @@ function build(){
         <div class="reglage"><span>force</span><button type="button" class="pas" data-for="d-vitesse" data-d="-1" aria-label="Moins">−</button><input class="d-vitesse" type="number" min="1" max="200" step="1" inputmode="numeric" aria-label="Force"><button type="button" class="pas" data-for="d-vitesse" data-d="1" aria-label="Plus">+</button></div>
         <div class="objets"></div>
         <button type="button" class="d-lancer">Lancer</button>
-        <div class="d-sous"><div class="persos" title="Votre faisan (l'autre joueur prend l'autre)"></div><button type="button" class="d-revoir">↺ Revoir</button></div>
+        <div class="d-sous"><div class="persos" title="Votre faisan (l'autre joueur prend l'autre)"></div><button type="button" class="d-revoir">↺ Revoir</button><input type="text" class="d-mot" maxlength="40" placeholder="Un mot avec le coup…" aria-label="Un mot avec le coup" autocomplete="off" enterkeyhint="done"></div>
         <label class="d-dur" title="Trous plus petits, vent plus costaud, cible plus étroite"><input type="checkbox" role="switch"><span class="d-dur-sw" aria-hidden="true"></span>try hard</label>
       </div>
     <div class="chat-foot duel-foot">
@@ -12057,6 +12121,7 @@ function build(){
   });
   card.querySelector(".d-go").addEventListener("click", ()=>{ haptic("tic"); $(".attente").classList.remove("on"); bandMode = null; setTimeout(()=> replayLast(true), 300); });
   card.querySelectorAll(".d-angle, .d-vitesse").forEach(i => i.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); lancer(); } }));
+  card.querySelector(".d-mot").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); e.currentTarget.blur(); } });   // ne lance pas : on vise d'abord
   card.querySelectorAll(".pas").forEach(b => {
     let t1 = null, t2 = null;
     const pas = ()=>{ const inp = card.querySelector("." + b.dataset.for); if(inp.disabled) return;
