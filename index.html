@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.59 -->
+<!-- Sous le tapis — version AUTONOME 11.60 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4332,7 +4332,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.59</span>
+    <span class="version-tag">v11.60</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -5393,7 +5393,7 @@ function deleteFullCategory(catId){
     if(wasDone) trash.push({
       t: eff.t, note: eff.note || "", who: eff.who || "", due: eff.due || "",
       catId: cat.id, catTitle: cat.title, doneOn: checkedAt[key] || "",
-      purgedOn: todayISO(), kind: "done", key,
+      purgedOn: todayISO(), kind: "done", key, ...(eff.waiting ? { waiting: true } : {}),
     });
     else if(eff.waiting) waitingKeys.push(key);
     if(checkedAt[key]) delete checkedAt[key];
@@ -5715,14 +5715,11 @@ const LAST_PURGE_KEY = "fauconnerie-v2-lastpurge";
 // report d'une relance (tâche déjà en cours) ne compte pas.
 const WAIT_LOG_KEY = "fauconnerie-v2-waitlog";
 function waitLog(){ const l = loadJSONKey(WAIT_LOG_KEY, []); return Array.isArray(l) ? l : []; }
-// 11.9 : une tâche compte une fois. Envoyée « en cours » (comptée à l'envoi, 8.1) puis cochée : la coche ne recompte
-// pas. Renvoie la date du premier envoi de chaque tâche ; une coche du même jour ou après est déjà comptée.
-function waitedOn(){
-  const m = new Map();
-  waitLog().forEach(e=>{ if(e && e.key && e.on && (!m.has(e.key) || e.on < m.get(e.key))) m.set(e.key, e.on); });
-  return m;
-}
-const countedAtWaiting = (w, key, doneOn) => !!key && w.has(key) && (!doneOn || w.get(key) <= doneOn);
+// 11.60 : l'envoi « en cours » compte (8.1) ; cochée DANS « En cours », c'est l'autre qui a clôturé : la coche ne compte
+// pas. Revenue dans sa liste puis cochée : elle compte. (11.9 regardait si la tâche y était passée un jour.)
+// Le champ `waiting` reste sur la tâche cochée, même partie à la corbeille ; la corbeille le garde aussi (liste supprimée).
+function closedInWaiting(key){ const eff = key ? effByKey(key) : null; return !!(eff && eff.waiting); }
+const trashClosedInWaiting = e => e.waiting || closedInWaiting(e.key);
 // 10.53 : retire le dernier envoi « en cours » de cette tâche s'il date de
 // cette semaine (il ne compte alors plus dans le compteur ni le graphique)
 function unlogWaitingThisWeek(key){
@@ -5781,7 +5778,7 @@ function purgeCheckedBefore(thisMonday, onlyWaiting){
       if(doneOn && doneOn >= thisMonday) return; // cochée cette semaine : elle reste
       trash.push({
         t: eff.t, note: eff.note || "", who: eff.who || "", due: eff.due || "",
-        catId: cat.id, catTitle: cat.title, doneOn, purgedOn: today, kind: "done",
+        catId: cat.id, catTitle: cat.title, doneOn, purgedOn: today, kind: "done", ...(eff.waiting ? { waiting: true } : {}),
         key, // 10.0 : la tâche d'origine (rangée par son identifiant stable)
       });
       purgedKeys.push(key);
@@ -7727,7 +7724,6 @@ function getTotalItems(){
 function getWeekDoneCount(){
   const monday = mondayOf(todayISO());
   checkedAt = loadJSONKey(CHECKED_AT_KEY, {});
-  const w = waitedOn();   // 11.9
   let n = 0;
   DATA.forEach(cat=>{
     if(isSideList(cat.id)) return;   // 10.15 ; 10.57 : écrans
@@ -7735,13 +7731,12 @@ function getWeekDoneCount(){
       const key = itemKey(cat.id,i);
       if(isDeleted(key) || !state[key]) return;
       if(!checkedByMe(cat.id, key)) return; // 10.2 : seul le compteur de qui a coché bouge
-      if(countedAtWaiting(w, key, checkedAt[key])) return;   // 11.9 : déjà comptée à l'envoi « en cours »
-      if((checkedAt[key] || "") >= monday) n++;
+      if((checkedAt[key] || "") >= monday && !getEffective(key, base).waiting) n++;   // 11.60 : clôturée « en cours » : déjà comptée à l'envoi
     });
   });
   // + celles cochées cette semaine puis déjà parties à la corbeille
   loadJSONKey(TRASH_KEY, []).forEach(e=>{
-    if(e && e.kind !== "deleted" && (e.doneOn || "") >= monday && !countedAtWaiting(w, e.key, e.doneOn)) n++;
+    if(e && e.kind !== "deleted" && (e.doneOn || "") >= monday && !trashClosedInWaiting(e)) n++;
   });
   // + les envois dans « En cours » de la semaine (8.1)
   waitLog().forEach(e=>{ if(e && (e.on || "") >= monday) n++; });
@@ -9938,7 +9933,7 @@ function buildItemLi(cat, idx, base, key, opts){
       t: eff.t, note: eff.note || "", who: eff.who || "", due: eff.due || "",
       catId: cat.id, catTitle: cat.title,
       doneOn: wasDone ? (checkedAt[key] || "") : "",
-      purgedOn: todayISO(), kind: wasDone ? "done" : "deleted",
+      purgedOn: todayISO(), kind: wasDone ? "done" : "deleted", ...(eff.waiting ? { waiting: true } : {}),
       key, // 10.0 : la tâche d'origine (rangée par son identifiant stable)
     });
     if(wasDone) saveJSONKey(TRASH_KEY, trash);
@@ -12992,11 +12987,10 @@ function getTrashChartMode(){
 function setTrashChartMode(m){ try{ Store.set(TRASH_CHART_KEY, m); }catch(e){} }
 function collectDoneDates(){
   const dates = []; let undated = 0;
-  const w = waitedOn();   // 11.9 : une tâche compte une fois (envoi « en cours » puis coche)
   const tr = loadJSONKey(TRASH_KEY, []);
   (Array.isArray(tr) ? tr : []).forEach(e=>{
     if(!e || e.kind === "deleted") return;
-    if(countedAtWaiting(w, e.key, e.doneOn)) return;
+    if(trashClosedInWaiting(e)) return;   // 11.60
     if(e.doneOn) dates.push(e.doneOn); else undated++;
   });
   const st = loadState(), ca = loadJSONKey(CHECKED_AT_KEY, {});
@@ -13006,7 +13000,7 @@ function collectDoneDates(){
       const key = itemKey(cat.id, i);
       if(isDeleted(key) || !st[key]) return;
       if(!checkedByMe(cat.id, key)) return;
-      if(countedAtWaiting(w, key, ca[key])) return;
+      if(getEffective(key, base).waiting) return;   // 11.60
       if(ca[key]) dates.push(ca[key]); else undated++;
     });
   });

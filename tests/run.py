@@ -377,6 +377,28 @@ async def t_en_cours_aller_retour(pg):
     await js(pg, "k => bringBackFromWaiting(k)", f"{c}:0")
     check(len(await texts(pg, f"#cat-{c} .item")) == 1, "le retour dans la liste ne marche pas")
 
+async def t_compteur_en_cours(pg):
+    """11.60 : l'envoi compte ; cochée dans « En cours » (l'autre a clôturé) : non ; revenue dans sa liste puis cochée : oui."""
+    c = await new_list(pg, "Dossiers")
+    await add_tasks(pg, c, "Clôturée par l'autre", "Revenue", "Simple")
+    n = lambda: js(pg, "[getWeekDoneCount(), collectDoneDates().dates.length]")
+    k = await js(pg, "id => { const o = {}; getEffectiveItems(DATA.find(x => x.id === id)).forEach((b, i) => o[b.t] = itemKey(id, i)); return o; }", c)
+    # envoyées il y a un mois
+    await js(pg, """ks => { ks.forEach(k => sendToWaiting(k, ''));
+        saveJSONKey(WAIT_LOG_KEY, waitLog().map(e => ({ ...e, on: addDaysISO(todayISO(), -30) }))); renderAll(); }""", [k["Clôturée par l'autre"], k["Revenue"]])
+    check(await n() == [0, 2], f"envois anciens : {await n()}")
+    await js(pg, "k => { bringBackFromWaiting(k); setDone(k, true); renderAll(); }", k["Revenue"])
+    check(await n() == [1, 3], f"revenue puis cochée, elle doit compter : {await n()}")
+    await js(pg, "k => { setDone(k, true); renderAll(); }", k["Clôturée par l'autre"])
+    check(await n() == [1, 3], f"cochée dans « En cours », elle ne doit pas compter : {await n()}")
+    await js(pg, "k => { setDone(k, true); renderAll(); }", k["Simple"])
+    check(await n() == [2, 4], f"tâche simple : {await n()}")
+    # parties à la corbeille, liste comprise : rien ne change
+    await js(pg, "() => { purgeCheckedBefore(addDaysISO(todayISO(), 7)); renderAll(); }")
+    check(await n() == [2, 4], f"après la purge : {await n()}")
+    await js(pg, "id => { deleteCategory(id); renderAll(); }", c)
+    check(await n() == [2, 4], f"liste supprimée : {await n()}")
+
 async def t_relance_rentre(pg):
     c = await new_list(pg, "Suivis")
     await add_tasks(pg, c, "Relancer la banque", "Attendre le devis")

@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.60 : compteur de la semaine et graphique : une tâche revenue d'« En cours » dans sa liste puis cochée compte
+    (depuis la 11.9, elle était oubliée si elle y était passée un jour). L'envoi compte toujours ; cochée dans
+    « En cours » (l'autre a clôturé), elle ne compte pas. Test : compteur_en_cours.
   - 11.59 : un seul formulaire pour modifier et ajouter, tâches et mémos : le texte en tête, une ligne par réglage, sans
     cadre bleu. Échéance en clair (« Définir », « Demain », « jeu. 31 déc. ») ; heure et interlocuteur plus proposés
     (gardés là où il y en a déjà). Œuf, urgent, programme : trois pictos à gauche, le nom de ce qui est allumé à droite.
