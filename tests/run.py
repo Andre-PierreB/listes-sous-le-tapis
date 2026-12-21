@@ -642,6 +642,37 @@ async def t_duel_au_repos(pg):
     check(b - a > 5, "hors de l'écran, un coup en vol n'avance plus")
     await pg.wait_for_function("!Duel.etat().busy", timeout=12000)
 
+async def t_duel_mot(pg):
+    """11.61 : un mot part avec le coup ; l'autre ne le voit (bulle) qu'en découvrant le coup ; il s'en va au coup suivant."""
+    await pg.locator(".add-category-btn").click(); await pg.locator(".nl-duel").click(); await pg.wait_for_timeout(600)
+    await js(pg, """() => { window.__u = 'u1'; myUid = () => __u; listPeople = () => ['u1', 'u2'].filter(u => u !== __u); listOwnerUid = () => 'u1';
+        personName = u => u; personInitials = u => u; canRemoveTask = () => true; window.__c = DATA.find(x => isDuelList(x.id));
+        window.__txt = []; const f = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function(t){ __txt.push(String(t)); return f.apply(this, arguments); };
+        insertItem(__c, { t: 'nouvelle partie', duel: 'partie', seed: 11, g: 380, vent: 10, trou: 22, decor: 'pignons' }); renderAll(); }""")
+    async def bulle():
+        await js(pg, "__txt.length = 0"); await pg.wait_for_timeout(250)
+        return await js(pg, "__txt.includes('Coucou')")
+    mot = pg.locator(".d-mot").first
+    fini = lambda: pg.wait_for_function("!Duel.etat().busy", timeout=15000)
+    check(not await mot.is_visible(), "le champ est là avant le 1er coup (place des faisans)")
+    await js(pg, "() => { insertItem(__c, { t: 'x', a: 70, v: 40, o: 'roue', at: 1, by: 'u1' }); insertItem(__c, { t: 'x', a: 60, v: 45, o: 'roue', at: 2, by: 'u2', m: 'Coucou' }); renderAll(); }")
+    await pg.wait_for_timeout(300)
+    check(not await bulle(), "le mot se voit avant d'avoir découvert le coup")
+    await pg.locator(".d-go").first.click(force=True); await pg.wait_for_timeout(500)
+    check(await bulle(), "pas de bulle en découvrant le coup")
+    await fini(); await pg.wait_for_timeout(300)
+    check(await bulle(), "la bulle a disparu après le coup")
+    check(await mot.is_visible(), "pas de champ à son tour")
+    await mot.fill("  Et toc !  "); await mot.press("Enter")
+    check(await js(pg, "getEffectiveItems(__c).length") == 4, "Entrée dans le mot a lancé le coup")   # 2 débuts de partie + 2 coups
+    await js(pg, "() => { document.querySelector('.d-angle').value = 70; document.querySelector('.d-vitesse').value = 40; }")
+    await pg.locator(".d-lancer").first.click(force=True); await pg.wait_for_timeout(300)
+    check(await js(pg, "getEffectiveItems(__c).slice(-1)[0].m") == "Et toc !", "le mot n'est pas parti avec le coup")
+    check(not await bulle(), "l'ancienne bulle reste après le coup suivant")
+    await fini(); await pg.wait_for_timeout(300)
+    check(await mot.input_value() == "" and not await mot.is_visible(), "le champ n'est pas vidé ou reste hors de son tour")
+
 async def t_decalage_telephone(pg):
     """11.26 : au téléphone, le contenu des cases glisse de --ph-dx vers la gauche ; le champ des cases fermées,
     les titres et la flèche de tri restent où ils étaient ; les filets des mémos gardent leur départ. Ordi inchangé."""
