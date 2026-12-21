@@ -11540,14 +11540,12 @@ function bulle(){
       lines.push(l.slice(0, n).join(""), l.slice(n).join("")); }
   }
   const w = Math.max(fs * 3, ...lines.map(l => ctx.measureText(l).width)) + 2 * px, h = lines.length * lh + 2 * py, rad = Math.min(h / 2, fs * 0.9);
-  // sous le faisan ; toit trop bas pour la loger au-dessus du bandeau d'aide : au-dessus de ses initiales.
-  // La pointe part d'au-delà du bec (côté où il regarde) et vise le bec, un rien avant lui.
-  const d = s.p ? -1 : 1, bx = q.x + d * 23, by = q.y - 40;   // bec : tête à (14, -35), ×1,15 (drawPheasant)
+  // sous le faisan ; toit trop bas pour la loger au-dessus du bandeau d'aide : au-dessus de ses initiales, la pointe en bas
   const bas = q.y + fs * 0.9 + h <= H - F(24), sg = bas ? 1 : -1, y0 = bas ? q.y + fs * 0.9 : q.y - 66 - F(13) - fs * 0.75;
-  const tw = fs * 0.4, want = bx + d * fs * 1.6;
-  const x = clamp(want - w / 2, 28, W - w - 28), x1 = x + w, y1 = y0 + sg * h, tx = clamp(want, x + rad + tw, x1 - rad - tw);
-  const ang = Math.atan2(by - y0, bx - tx), px2 = bx - Math.cos(ang) * 4, py2 = by - Math.sin(ang) * 4;
-  ctx.beginPath(); ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(px2, py2); ctx.lineTo(tx + tw, y0);
+  const x = clamp(q.x - w / 2, 28, W - w - 28), x1 = x + w, y1 = y0 + sg * h, tw = fs * 0.4, tx = clamp(q.x, x + rad + tw, x1 - rad - tw);
+  ctx.beginPath(); ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0);
+  // 11.61 : le petit triangle garde sa longueur, mais penche vers le bec (tête à (14, -35), ×1,15 dans drawPheasant)
+  const ang = Math.atan2(q.y - 40 - y0, q.x + (s.p ? -23 : 23) - tx); ctx.lineTo(tx + Math.cos(ang) * fs * 0.75, y0 + Math.sin(ang) * fs * 0.75); ctx.lineTo(tx + tw, y0);
   ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad); ctx.closePath();
   ctx.fillStyle = css("--surface"); ctx.fill(); ctx.lineJoin = "round"; ctx.lineWidth = fs * 0.13; ctx.strokeStyle = css("--objet"); ctx.stroke();
   ctx.fillStyle = css("--ink"); lines.forEach((l, i) => ctx.fillText(l, x + w / 2, Math.min(y0, y1) + py + lh * (i + 0.55)));
