@@ -3,6 +3,7 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.62 : duel : champ du mot aligné à gauche (curseur et texte), invite « Une pensée avec le coup ? ».
   - 11.61 : duel : un mot avec le coup (champ à droite de Revoir, 40 caractères, à son tour). L'autre le lit en bulle
     en découvrant le coup : sous le faisan, petite pointe vers le bec ; toit bas : en bas, devant le faisan, pointe sur
     le côté. Le mot voyage dans le coup (champ m), synchro inchangée. Test : duel_mot.
