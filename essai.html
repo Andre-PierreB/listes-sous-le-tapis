@@ -11543,15 +11543,32 @@ function bulle(){
       lines.push(l.slice(0, n).join(""), l.slice(n).join("")); }
   }
   const w = Math.max(fs * 3, ...lines.map(l => ctx.measureText(l).width)) + 2 * px, h = lines.length * lh + 2 * py, rad = Math.min(h / 2, fs * 0.9);
-  // 11.61 : toujours sous le faisan (au plus bas, elle mord sur le bandeau d'aide). Le petit triangle part un rien
-  // au-delà du bec, côté où il regarde, et penche nettement vers lui (tête à (14, -35), ×1,15 dans drawPheasant).
+  // 11.61 : sous le faisan, le petit triangle un rien au-delà du bec, penché vers lui (bec : tête à (14, -35), ×1,15
+  // dans drawPheasant). Toit bas (la bulle toucherait le bandeau d'aide) : elle reste en bas, juste au-dessus du bandeau,
+  // mais glisse devant le faisan, triangle sur son petit côté. Pas la place devant (bord de l'écran) : elle passe sur le bandeau.
   const d = s.p ? -1 : 1, bx = q.x + d * 23, by = q.y - 40, tw = fs * 0.4;
-  const y0 = Math.min(q.y + fs * 0.9, H - h - 6), y1 = y0 + h;
-  const x = clamp(q.x - w / 2, 28, W - w - 28), x1 = x + w, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
-  const bande = ROOT.querySelector(".d-statut:not(:empty), .attente.on");   // texte d'aide ou « En attente… » : la bulle passe devant
-  basse(!!bande && y1 > H - (bande.offsetHeight + 4) * W / cvW);
-  ctx.beginPath(); ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(tx - d * fs * 0.5, y0 - fs * 0.7); ctx.lineTo(tx + tw, y0);
-  ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad); ctx.closePath();
+  const bande = ROOT.querySelector(".d-statut:not(:empty), .attente.on");   // texte d'aide ou « En attente… »
+  const lim = H - ((bande ? bande.offsetHeight : 0) + 4) * W / cvW, gap = fs * 1.1;
+  const devant = d > 0 ? bx + gap + w <= W - 28 : bx - gap - w >= 28;
+  let x, y0, y1;
+  ctx.beginPath();
+  if(q.y + fs * 0.9 + h > lim && devant){
+    x = d > 0 ? bx + gap : bx - gap - w; y1 = lim; y0 = y1 - h;
+    const x1 = x + w, ty = clamp(by, y0 + rad + tw, y1 - rad - tw), ex = d > 0 ? x : x1;   // ex : le petit côté vers le faisan
+    ctx.moveTo(x + rad, y0); ctx.arcTo(x1, y0, x1, y1, rad);
+    if(d < 0){ ctx.lineTo(x1, ty - tw); ctx.lineTo(ex + fs * 0.7, ty - fs * 0.5); ctx.lineTo(x1, ty + tw); }
+    ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad);
+    if(d > 0){ ctx.lineTo(x, ty + tw); ctx.lineTo(ex - fs * 0.7, ty - fs * 0.5); ctx.lineTo(x, ty - tw); }
+    ctx.arcTo(x, y0, x1, y0, rad);
+    basse(false);
+  }else{
+    y0 = Math.min(q.y + fs * 0.9, H - h - 6); y1 = y0 + h; x = clamp(q.x - w / 2, 28, W - w - 28);
+    const x1 = x + w, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
+    basse(!!bande && y1 > lim);
+    ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(tx - d * fs * 0.5, y0 - fs * 0.7); ctx.lineTo(tx + tw, y0);
+    ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad);
+  }
+  ctx.closePath();
   ctx.fillStyle = css("--surface"); ctx.fill(); ctx.lineJoin = "round"; ctx.lineWidth = fs * 0.13; ctx.strokeStyle = css("--objet"); ctx.stroke();
   ctx.fillStyle = css("--ink"); lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y0 + py + lh * (i + 0.55)));
 }
