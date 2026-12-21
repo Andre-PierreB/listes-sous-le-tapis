@@ -2029,6 +2029,7 @@ body.has-fullpage > .fp-back{ display:inline-flex; }
 .duel-card .d-sous .d-mot::placeholder{ color:var(--ink-faint); }
 .duel-card .d-sous .d-mot:focus{ outline:none; border-color:var(--objet); }
 .duel-card .d-mot.gone{ visibility:hidden; }
+.duel-card.bulle-basse .d-statut, .duel-card.bulle-basse .attente:not(.decouverte){ visibility:hidden; }   /* bulle basse : le bandeau s'efface derrière elle */
 @media (pointer:coarse){ .duel-card .d-sous .d-mot{ font-size:16px; height:32px; } }
 /* 10.77 : interrupteur « try hard », en face du choix du faisan (même rangée, à droite), visible avant le 1er coup */
 .duel-card .d-dur{ display:inline-flex; align-items:center; gap:0.4rem; font:700 0.74rem 'Courier Prime', monospace; text-transform:uppercase; letter-spacing:0.06em; color:color-mix(in srgb, var(--objet) 65%, var(--ink-soft)); cursor:pointer;
@@ -11526,9 +11527,11 @@ const F = px => Math.round(px * Math.max(1, 700 / cvW));   // texte du canevas l
 // 11.61 : le mot envoyé avec le dernier coup : une bulle sous le faisan qui l'a dit, devant les maisons. Elle reste jusqu'au
 // coup suivant (rien à mémoriser : elle se lit dans le coup) ; cachée tant que le coup n'est pas découvert.
 const MOT_MAX = 40;
+let bulleBasse = false;
+function basse(on){ if(on !== bulleBasse){ bulleBasse = on; ROOT.classList.toggle("bulle-basse", on); } }
 function bulle(){
   const s = game && game.shots[game.shots.length - 1];
-  if(!s || !s.m || hideLast) return;
+  if(!s || !s.m || hideLast){ basse(false); return; }
   const q = world.ph[s.p], fs = F(15), lh = fs * 1.2, px = fs * 0.75, py = fs * 0.55, maxW = fs * 13;
   ctx.font = `700 ${fs}px 'Courier Prime', monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const lines = [""];
@@ -11540,32 +11543,15 @@ function bulle(){
       lines.push(l.slice(0, n).join(""), l.slice(n).join("")); }
   }
   const w = Math.max(fs * 3, ...lines.map(l => ctx.measureText(l).width)) + 2 * px, h = lines.length * lh + 2 * py, rad = Math.min(h / 2, fs * 0.9);
-  // 11.61 : sous le faisan, le petit triangle un rien au-delà du bec, penché vers lui (bec : tête à (14, -35), ×1,15
-  // dans drawPheasant). Pas la place au-dessus du bandeau du bas (toit bas) : devant le faisan, triangle sur le petit côté.
+  // 11.61 : toujours sous le faisan (au plus bas, elle mord sur le bandeau d'aide). Le petit triangle part un rien
+  // au-delà du bec, côté où il regarde, et penche nettement vers lui (tête à (14, -35), ×1,15 dans drawPheasant).
   const d = s.p ? -1 : 1, bx = q.x + d * 23, by = q.y - 40, tw = fs * 0.4;
-  const band = Math.max(26, ...[...ROOT.querySelectorAll(".d-statut:not(:empty), .attente.on")].map(e => e.offsetHeight)) * W / cvW, lim = H - band - 6;
-  let x, y0;
-  ctx.beginPath();
-  if(q.y + fs * 0.9 + h <= lim){
-    y0 = q.y + fs * 0.9; x = clamp(q.x - w / 2, 28, W - w - 28);
-    const x1 = x + w, y1 = y0 + h, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
-    ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(tx - d * fs * 0.5, y0 - fs * 0.7); ctx.lineTo(tx + tw, y0);
-    ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad);
-  }else{
-    const gap = fs * 1.1;
-    x = clamp(d > 0 ? bx + gap : bx - gap - w, 28, W - w - 28);
-    y0 = clamp(by - h / 2, 40, lim - h);
-    const x1 = x + w, y1 = y0 + h, ty = clamp(by, y0 + rad + tw, y1 - rad - tw);
-    ctx.moveTo(x + rad, y0);
-    if(d > 0){   // triangle sur le côté gauche, vers le bec
-      ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad);
-      ctx.lineTo(x, ty + tw); ctx.lineTo(x - fs * 0.7, ty); ctx.lineTo(x, ty - tw); ctx.arcTo(x, y0, x1, y0, rad);
-    }else{       // côté droit
-      ctx.arcTo(x1, y0, x1, y1, rad); ctx.lineTo(x1, ty - tw); ctx.lineTo(x1 + fs * 0.7, ty); ctx.lineTo(x1, ty + tw);
-      ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad);
-    }
-  }
-  ctx.closePath();
+  const y0 = Math.min(q.y + fs * 0.9, H - h - 6), y1 = y0 + h;
+  const x = clamp(q.x - w / 2, 28, W - w - 28), x1 = x + w, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
+  const bande = ROOT.querySelector(".d-statut:not(:empty), .attente.on");   // texte d'aide ou « En attente… » : la bulle passe devant
+  basse(!!bande && y1 > H - (bande.offsetHeight + 4) * W / cvW);
+  ctx.beginPath(); ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(tx - d * fs * 0.5, y0 - fs * 0.7); ctx.lineTo(tx + tw, y0);
+  ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad); ctx.closePath();
   ctx.fillStyle = css("--surface"); ctx.fill(); ctx.lineJoin = "round"; ctx.lineWidth = fs * 0.13; ctx.strokeStyle = css("--objet"); ctx.stroke();
   ctx.fillStyle = css("--ink"); lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y0 + py + lh * (i + 0.55)));
 }
