@@ -11547,6 +11547,7 @@ function bulle(){
   // dans drawPheasant). Toit bas (la bulle toucherait le bandeau d'aide) : elle reste en bas, juste au-dessus du bandeau,
   // mais glisse devant le faisan, triangle sur son petit côté. Pas la place devant (bord de l'écran) : elle passe sur le bandeau.
   const d = s.p ? -1 : 1, bx = q.x + d * 23, by = q.y - 40, tw = fs * 0.4;
+  const vise = (ox, oy, L) => { const a = Math.atan2(by - oy, bx - ox); ctx.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L); };   // pointe vers le bec
   const bande = ROOT.querySelector(".d-statut:not(:empty), .attente.on");   // texte d'aide ou « En attente… »
   const lim = H - ((bande ? bande.offsetHeight : 0) + 4) * W / cvW, gap = fs * 1.1;
   const devant = d > 0 ? bx + gap + w <= W - 28 : bx - gap - w >= 28;
@@ -11556,16 +11557,16 @@ function bulle(){
     x = d > 0 ? bx + gap : bx - gap - w; y1 = lim; y0 = y1 - h;
     const x1 = x + w, ty = clamp(by, y0 + rad + tw, y1 - rad - tw), ex = d > 0 ? x : x1;   // ex : le petit côté vers le faisan
     ctx.moveTo(x + rad, y0); ctx.arcTo(x1, y0, x1, y1, rad);
-    if(d < 0){ ctx.lineTo(x1, ty - tw); ctx.lineTo(ex + fs * 0.7, ty - fs * 0.5); ctx.lineTo(x1, ty + tw); }
+    if(d < 0){ ctx.lineTo(x1, ty - tw); vise(ex, ty, fs * 0.85); ctx.lineTo(x1, ty + tw); }
     ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad);
-    if(d > 0){ ctx.lineTo(x, ty + tw); ctx.lineTo(ex - fs * 0.7, ty - fs * 0.5); ctx.lineTo(x, ty - tw); }
+    if(d > 0){ ctx.lineTo(x, ty + tw); vise(ex, ty, fs * 0.85); ctx.lineTo(x, ty - tw); }
     ctx.arcTo(x, y0, x1, y0, rad);
     basse(false);
   }else{
     y0 = Math.min(q.y + fs * 0.9, H - h - 6); y1 = y0 + h; x = clamp(q.x - w / 2, 28, W - w - 28);
     const x1 = x + w, tx = clamp(bx + d * fs * 0.6, x + rad + tw, x1 - rad - tw);
     basse(!!bande && y1 > lim);
-    ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); ctx.lineTo(tx - d * fs * 0.5, y0 - fs * 0.7); ctx.lineTo(tx + tw, y0);
+    ctx.moveTo(x + rad, y0); ctx.lineTo(tx - tw, y0); vise(tx, y0, fs * 0.85); ctx.lineTo(tx + tw, y0);
     ctx.arcTo(x1, y0, x1, y1, rad); ctx.arcTo(x1, y1, x, y1, rad); ctx.arcTo(x, y1, x, y0, rad); ctx.arcTo(x, y0, x1, y0, rad);
   }
   ctx.closePath();
