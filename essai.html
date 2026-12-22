@@ -17,7 +17,7 @@
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
 </script>
-<!-- Sous le tapis — version AUTONOME 11.62 -->
+<!-- Sous le tapis — version AUTONOME 11.63 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4342,7 +4342,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.62</span>
+    <span class="version-tag">v11.63</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -15183,6 +15183,7 @@ const Sync = (()=>{
 
   function listen(uid){
     stopListening();
+    let goneSeen = false;   // 11.63
     unsubs.push(fb.onSnapshot(fb.doc(db, USERS, uid), snap=>{
       if(snap.metadata.hasPendingWrites) return;
       incoming("user", null, snap.exists() ? cleanUser(SyncMerge.fromCloud(snap.data())) : null, atOf(snap.data()));
@@ -15192,8 +15193,30 @@ const Sync = (()=>{
       qs.docChanges().forEach(ch=>{
         incoming("list:" + ch.doc.id, ch.doc.id, ch.type === "removed" ? null : cleanList(ch.doc.id, SyncMerge.fromCloud(ch.doc.data())), atOf(ch.doc.data()));
       });
+      if(!goneSeen){
+        goneSeen = !qs.metadata.fromCache;
+        const ids = new Set(); qs.forEach(d => ids.add(d.id));
+        dropGone(uid, ids);
+      }
       if(!pushing) status(dirty() ? "pending" : "ok");
     }, onListenError));
+  }
+  // 11.63 : la liste d'un autre, supprimée ou plus partagée pendant que l'appli était fermée ici. L'écoute ne le
+  // dit pas (elle n'annonce que ce qui existe) : la case restait affichée, sans pouvoir l'effacer. Chaque absente est
+  // vérifiée en ligne avant d'être retirée ; sans réseau, on ne touche à rien. Mes propres listes : jamais.
+  async function dropGone(uid, ids){
+    for(const key of Object.keys(state.bases)){
+      const cloudId = key.slice(5);
+      if(!key.startsWith("list:") || ids.has(cloudId)) continue;
+      const owner = JSON.parse(state.bases[key]).owner;
+      if(!owner || owner === uid) continue;
+      try{
+        const snap = await fb.getDoc(fb.doc(db, LISTS, cloudId));
+        if(snap.exists() && (snap.data().members || []).includes(uid)) continue;
+      }catch(err){ if(!(err && err.code === "permission-denied")) continue; }
+      if(!user || user.uid !== uid || !leader || !linked) return;
+      if(state.bases[key] !== undefined) incoming(key, cloudId, null);
+    }
   }
   // ---------- 10.2 : invitations ----------
   // invites/<code> : { from, fromName, createdAt } ; la personne invitée y

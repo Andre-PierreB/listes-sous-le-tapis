@@ -11,7 +11,11 @@ const stamp = d => { if(d && d.updatedAt){ const m = d.updatedAt; d.updatedAt = 
 const snap = (id, d) => ({ id, exists:() => d !== undefined, data:() => stamp(cl(d)) });
 const match = (q, d) => q.w.f === "members" ? (d.members || []).includes(q.w.v) : d[q.w.f] === q.w.v;
 const inC = q => Object.keys(S.docs).filter(p => p.startsWith(q.c + "/") && match(q, S.docs[p]));
-export const getDoc = async r => { await wait(50); return snap(r.id, S.docs[r.p]); };
+// 11.63 : comme les règles en ligne, une liste dont je ne suis pas membre est refusée ; S.horsLigne : réseau coupé
+export const getDoc = async r => { await wait(50); const d = S.docs[r.p];
+  if(S.horsLigne) throw Object.assign(new Error("hors ligne"), { code:"unavailable" });
+  if(d && d.members && !d.members.includes("moi1")) throw Object.assign(new Error("refusé"), { code:"permission-denied" });
+  return snap(r.id, S.docs[r.p]); };
 export const getDocs = async q => { await wait(50); const a = inC(q).map(p => snap(p.split("/")[1], S.docs[p])); return { empty:!a.length, forEach:f => a.forEach(f) }; };
 function emit(p, d, lag){ d = cl(d); setTimeout(() => S.ls.forEach(l => l(p, d)), lag ?? S.lag); }
 S.put = (p, d, lag) => { d.updatedAt = Date.now(); S.docs[p] = cl(d); emit(p, d, lag); };

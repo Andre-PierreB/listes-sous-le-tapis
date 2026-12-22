@@ -867,6 +867,44 @@ async def t_echo_en_retard(pg):
     check(await js(p2, "id => getEffectiveItems(DATA.find(x => x.id === id)).some(b => b.t === 'Beurre')", c), "l'ajout de l'autre personne n'arrive plus")
     await ctx.close()
 
+async def t_partage_supprime_appli_fermee(pg):
+    """11.63 : un duel ou une liste supprimés par leur créateur pendant que l'appli était fermée disparaissent à l'ouverture."""
+    faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
+    for hors_ligne in (False, True):
+        ctx = await pg.context.browser.new_context(viewport={"width": 1300, "height": 900})
+        async def rep(r): await r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/javascript"}, body=faux)
+        await ctx.route("**/firebasejs/**", rep)
+        p2 = await ctx.new_page()
+        p2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+        await p2.goto(pg.url); await p2.wait_for_timeout(1000)
+        mienne = await new_list(p2, "A moi")
+        await add_tasks(p2, mienne, "Pain")
+        # état de l'appareil à la fermeture : deux duels et une liste d'un autre, déjà synchronisés ;
+        # en ligne : « parti » n'est plus partagé avec moi, « efface » n'existe plus, « reste » est toujours là
+        await js(p2, """hors => {
+            const mk = (id, type) => Object.assign({ id, cloudId:'papa_' + id, title:id, rank:50, owner:'papa', members:['papa', 'moi1'], items:[{ id:'t' + id, base:{ t:'x' } }] }, type ? { type } : {});
+            const L = [mk('parti', 'duel'), mk('efface', 'duel'), mk('reste')], lists = {}, bases = {};
+            L.forEach(l => { lists[l.cloudId] = l; });
+            Store.writeDocs({ lists });
+            const now = Store.readDocs().lists;
+            L.forEach(l => { bases['list:' + l.cloudId] = SyncMerge.canon(now[l.cloudId]); });
+            localStorage.setItem(Store.ns + 'sync', JSON.stringify({ uid:'moi1', bases }));
+            window.__S = { docs:{}, ls:[], lag:100, tx:150, log:[], horsLigne:hors };
+            const col = /essai/.test(location.pathname) ? 'essai_lists/' : 'lists/';
+            const c = x => JSON.parse(JSON.stringify(x));
+            if(!hors) __S.docs[col + 'papa_reste'] = Object.assign(c(now.papa_reste), { updatedAt:1 });
+            __S.docs[col + 'papa_parti'] = Object.assign(c(now.papa_parti), { members:['papa'], deleted:1, updatedAt:1 });
+            storeChangedElsewhere(Store.ns + 'remote'); Sync.start();
+        }""", hors_ligne)
+        await p2.wait_for_timeout(2500)
+        vues = await js(p2, "() => Object.keys(Store.readDocs().lists).filter(k => k.startsWith('papa_')).sort()")
+        if hors_ligne: check(vues == ["papa_efface", "papa_parti", "papa_reste"], f"sans réseau, rien ne doit disparaître : {vues}")
+        else:
+            check(vues == ["papa_reste"], f"une liste supprimée par son créateur reste affichée : {vues}")
+            check(await js(p2, "() => !document.getElementById('cat-papa_parti') && !document.querySelector('.duel-card')"), "le duel supprimé est encore à l'écran")
+        check(await js(p2, "id => getEffectiveItems(DATA.find(x => x.id === id)).length", mienne) == 1, "ma liste a changé")
+        await ctx.close()
+
 # --- lancement --------------------------------------------------------------
 async def main():
     args = [a for a in sys.argv[1:] if a != "complet"]
