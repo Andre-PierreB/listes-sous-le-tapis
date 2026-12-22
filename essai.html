@@ -10617,8 +10617,9 @@ function editChatMessage(cat, idx, text){
   saveOverrides(overrides);
 }
 // supprimer l'écran : ses messages sont effacés, puis la liste (vide) supprimée
+// 11.63 : un duel se joue à deux, chacun peut le supprimer (pour les deux) ; écran de chat : son créateur seulement
 function deleteChat(cat){
-  if(!iOwnList(cat.id)) return;
+  if(!iOwnList(cat.id) && !isDuelList(cat.id)) return;
   getEffectiveItems(cat).forEach((b, i)=>{ const k = itemKey(cat.id, i); if(!isDeleted(k)) removeCoursesItem(k); });
   deleteCategory(cat.id);
 }
@@ -12152,14 +12153,14 @@ function foot(cat, catIdx){
     ? `<button type="button" data-a="share"><span class="ic">+</span>Inviter</button><button type="button" data-a="share"><span class="ic">−</span>Retirer</button>`
     : `<div class="chat-menu-note">Duel ${escapeAttr(deName(personName(listOwnerUid(cat.id), cat.id)))}, en partage.</div>`)
     + `<button type="button" data-a="son"><span class="ic">♪</span>Son et vibrations : ${S.son ? "oui" : "non"}</button>`
-    + (own ? `<button type="button" class="danger" data-a="del"><span class="ic">×</span>Supprimer ce duel</button>` : "");
+    + `<button type="button" class="danger" data-a="del"><span class="ic">×</span>Supprimer ce duel</button>`;   // 11.63 : l'invité aussi
   more.onclick = e => { e.stopPropagation(); chatMenuOpen = chatMenuOpen === cat.id ? null : cat.id; renderAll(); };
   menu.onclick = e => e.stopPropagation();
   menu.querySelectorAll("button").forEach(b => b.addEventListener("click", ()=>{
     if(b.dataset.a === "share"){ chatMenuOpen = null; editingCategoryTitle = cat.id; renderAll(); return; }
     if(b.dataset.a === "son"){ try{ localStorage.setItem("sous-le-tapis-duel-son", S.son ? "0" : "1"); }catch(e){} renderAll(); return; }
     if(b.dataset.a === "del"){
-      if(!b.classList.contains("sure")){ b.classList.add("sure"); b.lastChild.textContent = "Vraiment ? La partie sera effacée"; return; }
+      if(!b.classList.contains("sure")){ b.classList.add("sure"); b.lastChild.textContent = "Vraiment ? La partie sera effacée" + (isSharedList(cat.id) ? ", pour les deux" : ""); return; }
       chatMenuOpen = null; deleteChat(cat); renderAll();
     }
   }));

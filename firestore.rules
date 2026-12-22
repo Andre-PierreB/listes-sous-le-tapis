@@ -27,12 +27,14 @@ service cloud.firestore {
         && request.resource.data.owner == request.auth.uid
         && request.auth.uid in request.resource.data.members;
     }
-    // un invité : ni les membres, ni les noms, ni la suppression de la liste,
-    // et le nombre de tâches ne diminue jamais
+    // un invité : ni les membres, ni les noms, ni la suppression de la liste
+    // (sauf un duel : chacun des deux peut le supprimer, 11.63), et le nombre
+    // de tâches ne diminue jamais
     function guestChangeOk() {
       return request.resource.data.members == resource.data.members
         && request.resource.data.get('names', null) == resource.data.get('names', null)
-        && request.resource.data.get('deleted', null) == resource.data.get('deleted', null)
+        && (request.resource.data.get('deleted', null) == resource.data.get('deleted', null)
+            || resource.data.get('type', null) == 'duel')
         && slots(request.resource.data) >= slots(resource.data);
     }
     function canUpdateList() {

@@ -905,6 +905,43 @@ async def t_partage_supprime_appli_fermee(pg):
         check(await js(p2, "id => getEffectiveItems(DATA.find(x => x.id === id)).length", mienne) == 1, "ma liste a changé")
         await ctx.close()
 
+async def t_duel_invite_supprime(pg):
+    """11.63 : l'invité d'un duel peut le supprimer, pour les deux ; une liste partagée reste à son créateur."""
+    faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
+    ctx = await pg.context.browser.new_context(viewport={"width": 1300, "height": 900})
+    async def rep(r): await r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/javascript"}, body=faux)
+    await ctx.route("**/firebasejs/**", rep)
+    p2 = await ctx.new_page()
+    p2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+    await p2.goto(pg.url); await p2.wait_for_timeout(1000)
+    await js(p2, """() => {
+        const col = /essai/.test(location.pathname) ? 'essai_lists/' : 'lists/';
+        const mk = (o, id, type) => Object.assign({ id, title:id, rank:50, owner:o, members:[o, o === 'moi1' ? 'lj' : 'moi1'], hasItems:true, items:[{ id:'t' + id, base:{ t:'nouvelle partie', duel:'partie', seed:11, g:380, vent:10, trou:22, decor:'pignons' } }], updatedAt:1 }, type ? { type } : {});
+        window.__S = { docs:{ [col + 'papa_duel']:mk('papa', 'duel', 'duel'), [col + 'papa_liste']:mk('papa', 'liste') }, ls:[], lag:100, tx:150, log:[] };
+        window.__col = col; localStorage.setItem(Store.ns + 'sync', JSON.stringify({ uid:'moi1', bases:{} })); Sync.start(); }""")
+    await p2.wait_for_timeout(2500)
+    check(await p2.locator(".duel-card").count() == 1, "le duel partagé n'est pas arrivé")
+    check(await js(p2, "() => { const c = DATA.find(x => x.id === 'papa_liste'); return !deleteFullCategory(c.id) && !isCategoryDeleted(c.id); }"), "un invité peut supprimer une liste")
+    await js(p2, "() => document.querySelector('.duel-card .chat-more').click()"); await p2.wait_for_timeout(200)
+    b = "document.querySelector('.duel-card .chat-menu [data-a=del]')"
+    check(await js(p2, f"!!{b}"), "pas de bouton pour supprimer le duel chez l'invité")
+    await js(p2, f"{b}.click()")
+    check("pour les deux" in await js(p2, f"{b}.textContent"), "l'avertissement ne dit pas que c'est pour les deux")
+    await js(p2, f"{b}.click()"); await p2.wait_for_timeout(1500)
+    check(await p2.locator(".duel-card").count() == 0, "le duel est encore à l'écran chez l'invité")
+    d = await js(p2, "() => __S.docs[__col + 'papa_duel']")
+    check(d and d.get("deleted") is not None, "la suppression n'est pas partie en ligne")
+    check(d["members"] == ["papa", "moi1"] and d["owner"] == "papa" and len(d["items"]) == 1, "l'invité a changé autre chose que la suppression")
+    check(await js(p2, "() => __S.docs[__col + 'papa_liste'].deleted === undefined"), "la liste partagée a été touchée")
+    # chez le créateur, la fiche « supprimée » arrive : son duel disparaît aussi
+    await js(p2, """() => { const m = JSON.parse(JSON.stringify(__S.docs[__col + 'papa_duel'])); Object.assign(m, { id:'mien', owner:'moi1', members:['moi1', 'lj'] }); delete m.deleted; m.items.forEach(i => delete i.edits); delete m.cloudId; __S.put(__col + 'moi1_mien', m); }""")
+    await p2.wait_for_timeout(700)
+    check(await p2.locator(".duel-card").count() == 1, "le duel du créateur n'est pas affiché")
+    await js(p2, "() => { const m = JSON.parse(JSON.stringify(__S.docs[__col + 'moi1_mien'])); m.deleted = 0; __S.put(__col + 'moi1_mien', m); }")
+    await p2.wait_for_timeout(700)
+    check(await p2.locator(".duel-card").count() == 0, "le duel supprimé par l'invité reste chez son créateur")
+    await ctx.close()
+
 # --- lancement --------------------------------------------------------------
 async def main():
     args = [a for a in sys.argv[1:] if a != "complet"]
