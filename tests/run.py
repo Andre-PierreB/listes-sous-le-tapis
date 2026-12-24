@@ -942,6 +942,46 @@ async def t_duel_invite_supprime(pg):
     check(await p2.locator(".duel-card").count() == 0, "le duel supprimé par l'invité reste chez son créateur")
     await ctx.close()
 
+async def t_quitter_liste(pg):
+    """11.63 : un invité quitte une liste ou un mémo : retiré chez lui, intact chez son créateur ; refusé en ligne : rien ne bouge."""
+    faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
+    ctx = await pg.context.browser.new_context(viewport={"width": 1300, "height": 900})
+    async def rep(r): await r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/javascript"}, body=faux)
+    await ctx.route("**/firebasejs/**", rep)
+    p2 = await ctx.new_page()
+    p2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+    await p2.goto(pg.url); await p2.wait_for_timeout(1000)
+    mienne = await new_list(p2, "A moi"); await add_tasks(p2, mienne, "Pain")
+    await js(p2, """() => {
+        const col = /essai/.test(location.pathname) ? 'essai_lists/' : 'lists/';
+        const mk = (id, type) => Object.assign({ id, title:id, rank:50, owner:'papa', members:['papa', 'moi1', 'hiske'], hasItems:true, items:[{ id:'t' + id, base:{ t:'x' + id } }], updatedAt:1 }, type ? { type } : {});
+        window.__S = { docs:{ [col + 'papa_liste']:mk('liste'), [col + 'papa_memo']:mk('memo', 'courses'), [col + 'papa_reste']:mk('reste') }, ls:[], lag:100, tx:150, log:[] };
+        window.__col = col; localStorage.setItem(Store.ns + 'sync', JSON.stringify({ uid:'moi1', bases:{} })); Sync.start(); }""")
+    await p2.wait_for_timeout(2500)
+    async def ouvrir(c):
+        await js(p2, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", c); await p2.wait_for_timeout(300)
+    b = lambda c: p2.locator(f"#cat-{c} .cat-leave")
+    await ouvrir(mienne)
+    check(await b(mienne).count() == 0 and await p2.locator(f"#cat-{mienne} .cat-remove").count() == 1, "« Quitter » proposé sur ma propre liste")
+    await ouvrir("papa_liste")
+    check(await p2.locator("#cat-papa_liste .cat-remove").count() == 1 and await b("papa_liste").count() == 1, "pas (seulement) « Quitter » chez l'invité")
+    await js(p2, "() => { __S.refus = true; }")
+    await b("papa_liste").click(); check("reste chez" in await b("papa_liste").inner_text(), "pas de confirmation")
+    await b("papa_liste").click(); await p2.wait_for_timeout(700)
+    check("toujours là" in await b("papa_liste").inner_text(), "un refus n'est pas dit")
+    check(await js(p2, "() => !!Store.readDocs().lists.papa_liste"), "refusé en ligne, mais la liste a disparu")
+    await js(p2, "() => { __S.refus = false; }")
+    for c in ("papa_liste", "papa_memo"):
+        await ouvrir(c)
+        avant = await js(p2, "k => { const d = JSON.parse(JSON.stringify(__S.docs[k])); delete d.members; delete d.updatedAt; return d; }", (await js(p2, "__col")) + c)
+        await b(c).click(); await b(c).click(); await p2.wait_for_timeout(1500)
+        check(await p2.locator(f"#cat-{c}").count() == 0 and await js(p2, "id => !Store.readDocs().lists[id]", c), f"{c} est encore là")
+        d = await js(p2, "k => __S.docs[k]", (await js(p2, "__col")) + c)
+        check(d["members"] == ["papa", "hiske"], f"membres en ligne : {d['members']}")
+        d.pop("members"); d.pop("updatedAt"); check(d == avant, "quitter a changé autre chose que les membres")
+    check(await p2.locator("#cat-papa_reste").count() == 1 and await p2.locator(f"#cat-{mienne}").count() == 1, "une autre liste a disparu")
+    await ctx.close()
+
 # --- lancement --------------------------------------------------------------
 async def main():
     args = [a for a in sys.argv[1:] if a != "complet"]

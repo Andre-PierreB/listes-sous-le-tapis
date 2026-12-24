@@ -37,11 +37,16 @@ service cloud.firestore {
             || resource.data.get('type', null) == 'duel')
         && slots(request.resource.data) >= slots(resource.data);
     }
+    // un invité peut quitter la liste : il se retire, lui seul, et ne change rien d'autre (11.63)
+    function guestLeaves() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'updatedAt'])
+        && request.resource.data.members == resource.data.members.removeAll([request.auth.uid]);
+    }
     function canUpdateList() {
       return signedIn()
         && request.auth.uid in resource.data.members
         && request.resource.data.owner == resource.data.owner
-        && (request.auth.uid == resource.data.owner || guestChangeOk());
+        && (request.auth.uid == resource.data.owner || guestChangeOk() || guestLeaves());
     }
     function canDeleteList() { return signedIn() && request.auth.uid == resource.data.owner; }
 

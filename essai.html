@@ -10339,6 +10339,42 @@ function buildCatDeleteRow(cat){
   });
   return row;
 }
+// 11.63 : « Quitter cette liste », à la même place, chez l'invité : elle disparaît de chez lui seulement. Deux clics.
+function buildCatLeaveRow(cat){
+  const row = document.createElement("div");
+  row.className = "cat-convert cat-del";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "cat-share-link cat-remove cat-leave";
+  const armText = ()=> `Vraiment ? Elle disparaît d'ici et reste chez ${personName(listOwnerUid(cat.id), cat.id)}`;
+  const armed = catRemoveArmed === cat.id;
+  b.textContent = armed ? armText() : "Quitter cette liste";
+  b.classList.toggle("sure", armed);
+  row.appendChild(b);
+  row.addEventListener("mousedown", e => { if(e.target.closest("button")) e.preventDefault(); }); // le curseur reste dans le titre
+  row.addEventListener("click", e => e.stopPropagation());
+  b.addEventListener("click", async ()=>{
+    if(catRemoveArmed !== cat.id){
+      catRemoveArmed = cat.id;
+      b.textContent = armText(); b.classList.add("sure");
+      return;
+    }
+    b.disabled = true;
+    try{ await Sync.leaveList(cat.id); }
+    catch(err){
+      console.error("[partage] quitter", err);
+      catRemoveArmed = null; b.disabled = false; b.classList.remove("sure");
+      b.textContent = err && err.code === "permission-denied" ? "Refusé par la base en ligne : la liste est toujours là" : "Pas réussi (réseau ?) : la liste est toujours là";
+      return;
+    }
+    catRemoveArmed = null;
+    if(editingCategoryTitle === cat.id){ editingCategoryTitle = null; catEditSnap = null; }
+    if(addingCat === cat.id) addingCat = null;
+    if(fullpageCat === cat.id){ fullpageCat = null; document.body.classList.remove("has-fullpage"); }
+    renderAll();
+  });
+  return row;
+}
 function buildCatCopyRow(cat){
   const row = document.createElement("div");
   row.className = "cat-convert cat-copy";
@@ -12506,7 +12542,7 @@ function render(){
       const convRow = buildCatConvertRow(cat, head);
       if(convRow) card.appendChild(convRow);
       card.appendChild(buildCatCopyRow(cat));   // 10.27
-      if(iOwnList(cat.id)) card.appendChild(buildCatDeleteRow(cat));   // 11.19
+      card.appendChild(iOwnList(cat.id) ? buildCatDeleteRow(cat) : buildCatLeaveRow(cat));   // 11.19 ; 11.63 : l'invité quitte
       // 10.53 : Annuler / Enregistrer, comme dans la modification d'une tâche.
       // Annuler remet aussi la couleur et le partage d'avant.
       const act = document.createElement("div");
@@ -15515,6 +15551,25 @@ const Sync = (()=>{
         if(!v.usedBy) tx.update(ref, { usedBy: uid, usedByName: String(name || "").slice(0, 30), usedAt: fb.serverTimestamp() });
         return { status:"ok", from: v.from, fromName: v.fromName || "" };
       });
+    },
+    // 11.63 : l'invité quitte une liste : il se retire des membres en ligne, puis elle disparaît d'ici.
+    // En cas d'échec (réseau, règles), rien n'a changé.
+    async leaveList(localId){
+      await loadFirebase();
+      const L = Store.readDocs().lists[localId];
+      if(!user || !L || !L.cloudId || !L.owner || L.owner === user.uid) throw new Error("pas une liste partagée par quelqu'un d'autre");
+      const uid = user.uid, cloudId = L.cloudId, ref = fb.doc(db, LISTS, cloudId);
+      await fb.runTransaction(db, async tx=>{
+        const snap = await tx.get(ref);
+        if(!snap.exists()) return;
+        tx.update(ref, { members: (snap.data().members || []).filter(m => m !== uid), updatedAt: fb.serverTimestamp() });
+      }).catch(async err=>{   // déjà retiré ou supprimée par son créateur : c'est quitté aussi
+        if(!(err && err.code === "permission-denied")) throw err;
+        let still = true;
+        try{ still = (await fb.getDoc(ref)).exists(); }catch(e){ still = !(e && e.code === "permission-denied"); }
+        if(still) throw err;
+      });
+      if(leader && linked && state && state.bases["list:" + cloudId] !== undefined) incoming("list:" + cloudId, cloudId, null);
     },
     async loadNow(){ return loadFirebase(); },
     storageEvent(key){

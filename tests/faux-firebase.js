@@ -24,7 +24,7 @@ export const onSnapshot = (q, f) => {
   const mk = a => ({ metadata:{}, docChanges:() => a, forEach:g => a.forEach(x => g(x.doc)) });
   const l = (p, d) => p.startsWith(q.c + "/") && match(q, d) && f(mk([{ type:"modified", doc:snap(p.split("/")[1], d) }]));
   S.ls.push(l); const init = inC(q).map(p => [p, cl(S.docs[p])]); setTimeout(() => f(mk(init.map(([p, d]) => ({ type:"added", doc:snap(p.split("/")[1], d) })))), S.lag); return () => {}; };
-export const runTransaction = async (db, fn) => { await wait(S.tx / 2); const w = []; const r = await fn({ get:async r => snap(r.id, S.docs[r.p]), set:(r, d) => w.push([r.p, d]), delete:r => w.push([r.p]) }); 
+export const runTransaction = async (db, fn) => { await wait(S.tx / 2); const w = []; const r = await fn({ get:async r => snap(r.id, S.docs[r.p]), set:(r, d) => w.push([r.p, d]), update:(r, d) => { if(S.refus) throw Object.assign(new Error("refusé"), { code:"permission-denied" }); w.push([r.p, Object.assign(cl(S.docs[r.p]), d)]); }, delete:r => w.push([r.p]) }); 
   w.forEach(([p, d]) => { if(d){ d.updatedAt = Date.now(); S.docs[p] = cl(d); S.log.push([Math.round(performance.now()), "ecrit", p]); emit(p, d); } else delete S.docs[p]; }); await wait(S.tx / 2); return r; };
 export const setDoc = async (r, d) => S.put(r.p, d), deleteDoc = async r => { delete S.docs[r.p]; };
 export const signOut = async () => {};
