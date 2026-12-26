@@ -982,6 +982,45 @@ async def t_quitter_liste(pg):
     check(await p2.locator("#cat-papa_reste").count() == 1 and await p2.locator(f"#cat-{mienne}").count() == 1, "une autre liste a disparu")
     await ctx.close()
 
+async def t_liste_icone(pg):
+    """11.64 : ?liste=… ouvre la liste en pleine page (id local, ou id en ligne arrivé par la synchro) ; icône à part ; sans elle, rien ne change."""
+    check(await js(pg, "!!document.getElementById('manifestLink') && /faisan/.test(document.querySelector('link[rel=apple-touch-icon]').href)"), "l'icône de l'appli a changé")
+    a = await new_list(pg, "Courses", memo=True); await new_list(pg, "Autre"); await add_tasks(pg, a, "Pain")
+    await js(pg, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", a)
+    check(await pg.locator(f"#cat-{a} .cat-icone button").count() == 1, "pas de lien dans la fenêtre de modification")
+    lien = await js(pg, "id => listeIconeUrl(DATA.find(c => c.id === id))", a)
+    check("liste=" + a in lien and "nom=Courses" in lien, f"lien : {lien}")
+    q = "?" + lien.split("?")[1]
+    await pg.goto(pg.url.split("?")[0] + q); await pg.wait_for_timeout(1000)
+    check(await js(pg, "fullpageCat") == a and await pg.locator(f"#cat-{a}.fullpage").count() == 1, "la liste ne s'ouvre pas en pleine page")
+    check(await js(pg, "!document.getElementById('manifestLink') && /courses/.test(document.querySelector('link[rel=apple-touch-icon]').href) && document.querySelector('meta[name=apple-mobile-web-app-title]').content === 'Courses' && /liste=/.test(location.search)"), "icône, nom ou adresse perdus")
+    await pg.locator(".fp-back").click(); await pg.wait_for_timeout(300); await js(pg, "renderAll()")
+    check(await js(pg, "fullpageCat") is None, "la pleine page se rouvre toute seule")
+    # appareil vierge : rien, puis la liste arrive en ligne (chez l'invité, puis chez son créateur)
+    faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
+    for owner, local in (("papa", "papa_liste"), ("moi1", "liste")):
+        ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 800})
+        async def rep(r): await r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/javascript"}, body=faux)
+        await ctx.route("**/firebasejs/**", rep)
+        p2 = await ctx.new_page(); errs = []; p2.on("pageerror", lambda e: errs.append(str(e)))
+        await p2.goto(pg.url.split("?")[0] + f"?liste={owner}_liste&nom=Courses"); await p2.wait_for_timeout(800)
+        check(await js(p2, "fullpageCat") is None, "pleine page sans liste")
+        await js(p2, """owner => {
+            const col = /essai/.test(location.pathname) ? 'essai_lists/' : 'lists/';
+            window.__S = { docs:{ [col + owner + '_liste']:{ id:'liste', title:'Courses', type:'courses', rank:50, owner, members:['papa', 'moi1'], hasItems:true, items:[{ id:'t1', base:{ t:'Lait' } }], updatedAt:1 } }, ls:[], lag:100, tx:150, log:[] };
+            localStorage.setItem(Store.ns + 'sync', JSON.stringify({ uid:'moi1', bases:{} })); Sync.start(); }""", owner)
+        await p2.wait_for_timeout(2500)
+        check(await js(p2, "fullpageCat") == local and await p2.locator(f"#cat-{local}.fullpage", has_text="Lait").count() == 1, f"liste de {owner} pas ouverte à l'arrivée de la synchro")
+        check(await js(p2, "id => cloudIdOfList(id)", local) == owner + "_liste", "le lien n'est pas le même chez les deux")
+        check(not errs, "erreur : " + "; ".join(errs[:2])); await ctx.close()
+    # iPhone, dans Safari : les gestes d'installation, avec le nom de la liste
+    ctx = await pg.context.browser.new_context(viewport={"width": 390, "height": 800}, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
+    p2 = await ctx.new_page(); await p2.goto(pg.url.split("?")[0] + "?liste=x&nom=Courses"); await p2.wait_for_timeout(800)
+    check(await p2.locator(".ios-gate").count() == 1 and "Courses" in await p2.locator("#listeIcone").inner_text(), "pas la bonne fenêtre d'installation")
+    if os.environ.get("CAPTURE"): await p2.screenshot(path=os.environ["CAPTURE"])
+    await p2.locator("#listeIcone .ig-skip").click(); check(await p2.locator(".ios-gate").count() == 0, "« Continuer dans Safari » ne ferme pas")
+    await ctx.close()
+
 # --- lancement --------------------------------------------------------------
 async def main():
     args = [a for a in sys.argv[1:] if a != "complet"]
