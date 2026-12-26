@@ -16,8 +16,15 @@
   // 10.53 : le banc d'essai s'installe comme sa propre icône (sinon l'icône
   // ouvrirait la vraie appli)
   if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
+  // 11.64 : adresse d'une seule liste (?liste=…&nom=…) : icône à part. Sans fiche d'installation, l'iPhone garde
+  // l'adresse complète (la fiche, elle, ramène toujours à l'accueil de l'appli).
+  if(/[?&]liste=/.test(location.search)){
+    document.getElementById("manifestLink").remove();
+    document.querySelector('link[rel="apple-touch-icon"]').href = "icon-courses-v1-180.png";
+    document.querySelector('meta[name="apple-mobile-web-app-title"]').content = (new URLSearchParams(location.search).get("nom") || "Liste").slice(0, 30);
+  }
 </script>
-<!-- Sous le tapis — version AUTONOME 11.62 -->
+<!-- Sous le tapis — version AUTONOME 11.64 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4342,7 +4349,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.62</span>
+    <span class="version-tag">v11.64</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8085,6 +8092,21 @@ function setFullpage(id){
   if(!document.querySelector(".category.fullpage, .chat-card.fullpage, .duel-card.fullpage")){ fullpageCat = null; document.body.classList.remove("has-fullpage"); }
   else window.scrollTo(0, window.scrollY);
 }
+// 11.64 : une liste a sa propre adresse (?liste=…), pour sa propre icône sur l'écran d'accueil. Elle s'ouvre en pleine
+// page dès qu'elle est là : tout de suite, ou à l'arrivée de la synchro. Une seule fois : la flèche mène au reste.
+const LISTE_ICONE = (()=>{ const q = new URLSearchParams(location.search), id = q.get("liste"); return id ? { id, nom: (q.get("nom") || "Liste").slice(0, 30) } : null; })();
+let listeAOuvrir = LISTE_ICONE && LISTE_ICONE.id;
+// l'identifiant en ligne est le même pour tous ; celui de l'appareil diffère entre créateur et invité
+function cloudIdOfList(catId){ const L = Store.mode === "doc" && Store.readDocs().lists[catId]; return (L && L.cloudId) || catId; }
+function ouvrirListeIcone(){
+  if(!listeAOuvrir) return;
+  if(fullpageCat){ listeAOuvrir = null; return; }
+  const c = DATA.find(c => !isCategoryDeleted(c.id) && (c.id === listeAOuvrir || cloudIdOfList(c.id) === listeAOuvrir));
+  if(!c) return;
+  listeAOuvrir = null;
+  setFullpage(c.id);
+}
+function listeIconeUrl(cat){ return location.origin + location.pathname + "?liste=" + encodeURIComponent(cloudIdOfList(cat.id)) + "&nom=" + encodeURIComponent(cat.title); }
 document.addEventListener("keydown", e=>{
   if(e.key === "Escape" && fullpageCat && !editingKey && !editingCoursesKey && !editingCategoryTitle) setFullpage(null);
 });
@@ -10126,6 +10148,7 @@ function renderAll(){
     }
   }
   try{ noteUndoPoint(); }catch(err){ console.error("[annuler]", err); }
+  if(listeAOuvrir) ouvrirListeIcone();   // 11.64
 }
 
 // ---- 10.15 : saisie et bas d'une liste de courses (10.38 : saisie en haut, plus de Trier) ----
@@ -10352,6 +10375,22 @@ function buildCatCopyRow(cat){
     const ok = await copyText(lines.join("\n"));   // 11.20 : sans le titre (recollé, il devenait une tâche)
     b.textContent = ok ? `Copié (${lines.length})` : "La copie n'a pas marché";
     setTimeout(()=>{ b.textContent = "Copier (toutes les tâches de la liste)"; }, 1800);
+  });
+  return row;
+}
+// 11.64 : le lien de cette liste seule, à ouvrir dans Safari pour en faire une icône
+function buildCatIconRow(cat){
+  if(Store.mode !== "doc") return null;
+  const row = document.createElement("div");
+  row.className = "cat-convert cat-icone";
+  const txt = "Copier le lien pour une icône à part";
+  row.innerHTML = `<button type="button" class="cat-share-link">${txt}</button>`;
+  row.addEventListener("mousedown", e => { if(e.target.closest("button")) e.preventDefault(); }); // le curseur reste dans le titre
+  row.addEventListener("click", e => e.stopPropagation());
+  const b = row.querySelector("button");
+  b.addEventListener("click", async ()=>{
+    b.textContent = (await copyText(listeIconeUrl(cat))) ? "Lien copié : à coller dans Safari" : "La copie n'a pas marché";
+    setTimeout(()=>{ b.textContent = txt; }, 4000);
   });
   return row;
 }
@@ -12505,6 +12544,8 @@ function render(){
       const convRow = buildCatConvertRow(cat, head);
       if(convRow) card.appendChild(convRow);
       card.appendChild(buildCatCopyRow(cat));   // 10.27
+      const iconRow = buildCatIconRow(cat);     // 11.64
+      if(iconRow) card.appendChild(iconRow);
       if(iOwnList(cat.id)) card.appendChild(buildCatDeleteRow(cat));   // 11.19
       // 10.53 : Annuler / Enregistrer, comme dans la modification d'une tâche.
       // Annuler remet aussi la couleur et le partage d'avant.
@@ -15972,7 +16013,27 @@ function showIosBand(){
     b.remove();
   });
 }
-if(Store.mode === "doc" && !isStandaloneApp() && !DEMO){   // 10.68 : vitrine : pas de bandeau d'installation
+// 11.64 : l'adresse d'une seule liste, ouverte dans Safari sur iPhone : les gestes pour en faire une icône
+function showListeIcone(){
+  const g = document.createElement("div");
+  g.className = "ios-gate"; g.id = "listeIcone";
+  g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
+  g.innerHTML = `<div class="ig-card">
+    <img class="ig-icon" src="icon-courses-v1-180.png" alt="" width="72" height="72">
+    <h1 class="ig-title">Une icône pour « ${escapeAttr(LISTE_ICONE.nom)} »</h1>
+    <ol class="ig-steps">
+      <li>Cliquez sur <b>Partager</b> <span class="ig-ico">${SHARE_SVG}</span> (parfois rangé sous <b>⋯</b>).</li>
+      <li>Cliquez sur <b>«&nbsp;Sur l'écran d'accueil&nbsp;»</b>, puis sur <b>Ajouter</b>.</li>
+      <li>Ouvrez la nouvelle icône et connectez-vous avec le compte habituel : la liste arrive ensuite.</li>
+    </ol>
+    <div class="ig-actions"><button type="button" class="ig-skip">Continuer dans Safari</button></div>
+  </div>`;
+  document.body.appendChild(g);
+  document.body.classList.add("ios-gate-on");
+  g.querySelector(".ig-skip").addEventListener("click", e=>{ e.stopPropagation(); g.remove(); document.body.classList.remove("ios-gate-on"); });
+}
+if(LISTE_ICONE && Store.mode === "doc" && isIOSDevice() && !isStandaloneApp()) showListeIcone();
+else if(Store.mode === "doc" && !isStandaloneApp() && !DEMO){   // 10.68 : vitrine : pas de bandeau d'installation
   if(isIOSDevice()){ if(neverHereBefore()) showIosGate(ESSAI); else showIosBand(); }   // 10.63 : sur le banc d'essai, on peut continuer dans Safari
   else if(neverHereBefore() && pendingInvite() && installKind() !== "none") showIosGate(true);
 }else if(Store.mode === "doc" && isStandaloneApp() && neverHereBefore() && !pendingInvite()){

@@ -3,6 +3,10 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.64 : une liste a sa propre adresse (?liste=…&nom=…), pour sa propre icône sur l'écran d'accueil (faisan bleu au
+    panier) : elle s'ouvre en pleine page dès qu'elle est là. Lien dans la fenêtre de modification d'une liste ; dans
+    Safari sur iPhone, les gestes pour ajouter l'icône. Synchro et sw.js inchangés. Publiée sans la 11.63 (suppression
+    d'un duel et « Quitter cette liste » par l'invité, règles Firebase), qui reste sur le banc. Test : liste_icone.
   - 11.62 : duel : champ du mot aligné à gauche (curseur et texte), invite « Une pensée avec le coup ? ».
   - 11.61 : duel : un mot avec le coup (champ à droite de Revoir, 40 caractères, à son tour). L'autre le lit en bulle
     en découvrant le coup : sous le faisan, petite pointe vers le bec ; toit bas : en bas, devant le faisan, pointe sur
