@@ -3,6 +3,10 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.65 : l'icône d'une seule liste ouvrait toute l'appli (vu sur iPhone) : l'iPhone garde la première fiche
+    d'installation qu'il voit, même retirée ensuite. Elle n'est plus dans la page ; le script la pose une seule fois,
+    directement la bonne, et jamais sur ?liste=… Numéro de version affiché dans les gestes d'installation. Publiée sans
+    la 11.63, toujours sur le banc.
   - 11.64 : une liste a sa propre adresse (?liste=…&nom=…), pour sa propre icône sur l'écran d'accueil (faisan bleu au
     panier) : elle s'ouvre en pleine page dès qu'elle est là. Lien dans la fenêtre de modification d'une liste ; dans
     Safari sur iPhone, les gestes pour ajouter l'icône. Synchro et sw.js inchangés. Publiée sans la 11.63 (suppression
