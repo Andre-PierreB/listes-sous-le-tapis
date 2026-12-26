@@ -20,7 +20,7 @@
     document.querySelector('meta[name="apple-mobile-web-app-title"]').content = (new URLSearchParams(location.search).get("nom") || "Liste").slice(0, 30);
   }
 </script>
-<!-- Sous le tapis — version AUTONOME 11.65 -->
+<!-- Sous le tapis — version AUTONOME 11.66 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -1612,6 +1612,21 @@ body > .fp-back{ display:none; position:fixed; z-index:160;
 .fp-back:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 @media (hover:none){ body > .fp-back:hover{ background:var(--surface-2); color:var(--ink-soft); box-shadow:inset 0 0 0 1px var(--line); } .fp-back:hover svg{ transform:none; } }
 body.has-fullpage > .fp-back{ display:inline-flex; }
+#cachees{ flex-basis:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:.2rem 1.2rem; }
+#cachees[hidden]{ display:none; }
+#cachees button{ min-height:2.4rem; }
+/* 11.66 : icône d'une seule liste : rien qui mène au reste de l'appli. Déconnecté, un bouton pour se reconnecter prend la
+   place de la flèche ; il attend un peu, pour ne pas clignoter à chaque ouverture (la connexion revient en 1 à 2 s) */
+body.seule-liste > .fp-back{ display:none; }
+body > .fp-login{ display:none; position:fixed; z-index:160; top:max(0.9rem, calc(env(safe-area-inset-top, 0px) + 0.5rem));
+  left:max(calc(50vw - 410px + 1.1rem), calc(env(safe-area-inset-left, 0px) + 0.9rem)); height:var(--fb-size); padding:0 .9rem;
+  appearance:none; border:none; border-radius:9px; cursor:pointer; font:600 .95rem "Public Sans", sans-serif;
+  background:var(--accent-soft); color:var(--accent-strong); }
+.cat-icone .cat-share-link{ display:block; }
+.cat-icone .cat-cacher{ margin-top:1.1rem; }   /* même écart qu'entre les autres lignes */
+body.seule-liste > .sync-pop{ z-index:170; }   /* au-dessus de la pleine page */
+body.seule-liste.has-fullpage.sync-coupee > .fp-login{ display:block; animation:fpLogin .2s 4s backwards; }
+@keyframes fpLogin{ from{ opacity:0; visibility:hidden; } }
 /* 11.3 : en pleine page, plus de coin corné au mémo (mal placé au bord de l'écran ; rien ne change hors pleine page) */
 .category.courses.fullpage::before{ display:none; }
 .category.fullpage{ padding-top:calc(max(0.9rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)) + var(--fb-size) + 0.9rem); }
@@ -4345,7 +4360,8 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.65</span>
+    <div id="cachees" hidden></div>
+    <span class="version-tag">v11.66</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
@@ -8081,7 +8097,12 @@ fpBack.type = "button"; fpBack.className = "fp-back"; fpBack.setAttribute("aria-
 fpBack.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>`;
 fpBack.addEventListener("click", e=>{ e.stopPropagation(); setFullpage(null); });
 document.body.appendChild(fpBack);
+const fpLogin = document.createElement("button");   // 11.66 : icône d'une seule liste, déconnectée
+fpLogin.type = "button"; fpLogin.className = "fp-login"; fpLogin.textContent = "Se connecter";
+fpLogin.addEventListener("click", e=>{ e.stopPropagation(); if(openLoginAt) openLoginAt(fpLogin); });
+document.body.appendChild(fpLogin);
 function setFullpage(id){
+  if(!id && document.body.classList.contains("seule-liste")) return;   // 11.66 : pas de sortie dans l'icône d'une seule liste
   fullpageCat = id;
   document.body.classList.toggle("has-fullpage", !!id);
   renderAll();
@@ -8101,6 +8122,23 @@ function ouvrirListeIcone(){
   if(!c) return;
   listeAOuvrir = null;
   setFullpage(c.id);
+  if(fullpageCat) document.body.classList.add("seule-liste");   // 11.66
+}
+// 11.66 : « Cacher ici » : un mémo qui a son icône ne s'affiche plus parmi les listes. Réglage de la fiche « moi » (champ
+// caches { idListe: 1 }) : suivi sur tous mes appareils, rien ne change pour les autres. La liste elle-même n'est pas touchée.
+function listesCachees(){ try{ return Store.userField("caches") || {}; }catch(e){ return {}; } }
+function estCachee(catId){ return isCoursesList(catId) && !!listesCachees()[catId] && fullpageCat !== catId; }
+function cacherListe(catId, on){
+  const m = listesCachees();
+  if(on) m[catId] = 1; else delete m[catId];
+  Store.setUserField("caches", Object.keys(m).length ? m : undefined);
+  renderAll();
+}
+function renderCachees(){
+  const box = document.getElementById("cachees"), m = listesCachees();
+  const l = DATA.filter(c => m[c.id] && isCoursesList(c.id) && !isCategoryDeleted(c.id));
+  box.hidden = !l.length;
+  box.innerHTML = l.map(c => `<button type="button" class="cat-share-link" data-id="${escapeAttr(c.id)}">Réafficher « ${escapeAttr(c.title || "Sans titre")} »</button>`).join("");
 }
 function listeIconeUrl(cat){ return location.origin + location.pathname + "?liste=" + encodeURIComponent(cloudIdOfList(cat.id)) + "&nom=" + encodeURIComponent(cat.title); }
 document.addEventListener("keydown", e=>{
@@ -10145,6 +10183,7 @@ function renderAll(){
   }
   try{ noteUndoPoint(); }catch(err){ console.error("[annuler]", err); }
   if(listeAOuvrir) ouvrirListeIcone();   // 11.64
+  renderCachees();   // 11.66
 }
 
 // ---- 10.15 : saisie et bas d'une liste de courses (10.38 : saisie en haut, plus de Trier) ----
@@ -10412,7 +10451,7 @@ function buildCatCopyRow(cat){
 }
 // 11.64 : le lien de cette liste seule, à ouvrir dans Safari pour en faire une icône
 function buildCatIconRow(cat){
-  if(Store.mode !== "doc") return null;
+  if(Store.mode !== "doc" || document.body.classList.contains("seule-liste")) return null;
   const row = document.createElement("div");
   row.className = "cat-convert cat-icone";
   const txt = "Copier le lien pour une icône à part";
@@ -10424,6 +10463,17 @@ function buildCatIconRow(cat){
     b.textContent = (await copyText(listeIconeUrl(cat))) ? "Lien copié : à coller dans Safari" : "La copie n'a pas marché";
     setTimeout(()=>{ b.textContent = txt; }, 4000);
   });
+  if(isCoursesList(cat.id)){   // 11.66
+    const h = document.createElement("button");
+    h.type = "button"; h.className = "cat-share-link cat-cacher"; h.textContent = "Cacher ici (elle reste dans son icône)";
+    h.addEventListener("click", ()=>{
+      editingCategoryTitle = null; catEditSnap = null;
+      if(addingCat === cat.id) addingCat = null;
+      if(fullpageCat === cat.id){ fullpageCat = null; document.body.classList.remove("has-fullpage"); }
+      cacherListe(cat.id, true);
+    });
+    row.appendChild(h);
+  }
   return row;
 }
 // Hauteur d'une liste de courses : au plus celle de la plus haute des autres
@@ -12362,6 +12412,7 @@ function render(){
     const cat = DATA[catIdx];
     if(isChatList(cat.id)){ if(!CHAT_OFF) built.push({ node: buildChatCard(cat, catIdx) }); return; }   // 10.57 ; 11.22 : CHAT_OFF
     if(isDuelList(cat.id)){ built.push({ node: Duel.card(cat, catIdx) }); return; }   // 10.63
+    if(estCachee(cat.id)) return;   // 11.66
     const items = getEffectiveItems(cat);
     const courses = isCoursesList(cat.id);
     const card = document.createElement("div");
@@ -14174,6 +14225,10 @@ document.addEventListener("visibilitychange", ()=>{
   try{ runWeeklyPurge(); }catch(err){ console.error("[corbeille]", err); }
   renderAll(); // rafraîchit aussi le trèfle si on a changé de jour
 });
+document.getElementById("cachees").addEventListener("click", e=>{   // 11.66
+  const b = e.target.closest("button"); if(!b) return;
+  e.stopPropagation(); cacherListe(b.dataset.id, false);
+});
 document.getElementById("shareLink").addEventListener("click", (e)=>{
   e.stopPropagation();
   if(shareOpen) closeSharePanel(); else openSharePanel();
@@ -15677,6 +15732,7 @@ const Sync = (()=>{
       tag.classList.toggle("logged-out", st === "off" && !offline);   // 10.40 : masqué sur l'accueil vide
     }
     plume.classList.toggle("waiting", st === "pending" || st === "connecting");
+    document.body.classList.toggle("sync-coupee", (st === "off" || st === "error") && !offline);   // 11.66
     document.body.classList.toggle("signed-out", st === "off" && !offline);   // 10.40 : « Se connecter » sous la plume (accueil vide)
     const who = Sync.status.email ? " (" + Sync.status.email + ")" : "";
     plume.setAttribute("aria-label", LABEL[st] || LABEL.off);

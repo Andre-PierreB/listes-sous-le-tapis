@@ -987,15 +987,35 @@ async def t_liste_icone(pg):
     check(await js(pg, "!!document.getElementById('manifestLink') && /faisan/.test(document.querySelector('link[rel=apple-touch-icon]').href)"), "l'icône de l'appli a changé")
     a = await new_list(pg, "Courses", memo=True); await new_list(pg, "Autre"); await add_tasks(pg, a, "Pain")
     await js(pg, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", a)
-    check(await pg.locator(f"#cat-{a} .cat-icone button").count() == 1, "pas de lien dans la fenêtre de modification")
+    check(await pg.locator(f"#cat-{a} .cat-icone button:not(.cat-cacher)").count() == 1, "pas de lien dans la fenêtre de modification")
     lien = await js(pg, "id => listeIconeUrl(DATA.find(c => c.id === id))", a)
     check("liste=" + a in lien and "nom=Courses" in lien, f"lien : {lien}")
     q = "?" + lien.split("?")[1]
     await pg.goto(pg.url.split("?")[0] + q); await pg.wait_for_timeout(1000)
     check(await js(pg, "fullpageCat") == a and await pg.locator(f"#cat-{a}.fullpage").count() == 1, "la liste ne s'ouvre pas en pleine page")
     check(await js(pg, "!document.getElementById('manifestLink') && /courses/.test(document.querySelector('link[rel=apple-touch-icon]').href) && document.querySelector('meta[name=apple-mobile-web-app-title]').content === 'Courses' && /liste=/.test(location.search)"), "icône, nom ou adresse perdus")
-    await pg.locator(".fp-back").click(); await pg.wait_for_timeout(300); await js(pg, "renderAll()")
-    check(await js(pg, "fullpageCat") is None, "la pleine page se rouvre toute seule")
+    # 11.66 : aucune sortie vers le reste de l'appli
+    await js(pg, "document.activeElement && document.activeElement.blur()"); await pg.keyboard.press("Escape"); await js(pg, "setFullpage(null)")
+    check(await js(pg, "fullpageCat") == a and not await pg.locator(".fp-back").is_visible(), "on peut sortir de l'icône vers les autres listes")
+    await js(pg, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", a)
+    check(await pg.locator(f"#cat-{a} .cat-icone").count() == 0, "« Cacher ici » proposé dans l'icône")
+    # 11.66 : cachée parmi les listes, toujours là dans son icône, réaffichable, rien d'effacé
+    await pg.goto(pg.url.split("?")[0]); await pg.wait_for_timeout(700)
+    b = await js(pg, "DATA.find(c => c.title === 'Autre').id")
+    await js(pg, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", b)
+    check(await pg.locator(".cat-cacher").count() == 0, "« Cacher ici » proposé sur une liste de tâches")
+    await js(pg, "id => { editingCategoryTitle = id; catEditSnap = null; renderAll(); }", a)
+    await pg.locator(f"#cat-{a} .cat-cacher").click(); await pg.wait_for_timeout(300)
+    for _ in range(2):   # tout de suite, puis après avoir rouvert l'appli
+        check(await pg.locator(f"#cat-{a}").count() == 0 and await pg.locator(f"#cat-{b}").count() == 1, "la liste n'est pas cachée (ou une autre l'est)")
+        check("Courses" in await pg.locator("#cachees").inner_text(), "pas de moyen de la réafficher")
+        check(await js(pg, "id => buildSnapshot().categories.some(c => c.id === id && c.items.length === 1)", a), "la liste cachée n'est plus sauvegardée")
+        await pg.reload(); await pg.wait_for_timeout(700)
+    base = pg.url
+    await pg.goto(base + q); await pg.wait_for_timeout(900)
+    check(await pg.locator(f"#cat-{a}.fullpage", has_text="Pain").count() == 1, "la liste cachée ne s'ouvre plus dans son icône")
+    await pg.goto(base); await pg.wait_for_timeout(700); await pg.locator("#cachees button").click(); await pg.wait_for_timeout(300)
+    check(await pg.locator(f"#cat-{a}", has_text="Pain").count() == 1 and not await pg.locator("#cachees").is_visible(), "la liste ne revient pas")
     # appareil vierge : rien, puis la liste arrive en ligne (chez l'invité, puis chez son créateur)
     faux = (ROOT / "tests" / "faux-firebase.js").read_text(encoding="utf8")
     for owner, local in (("papa", "papa_liste"), ("moi1", "liste")):
