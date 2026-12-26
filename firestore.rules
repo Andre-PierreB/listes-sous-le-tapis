@@ -11,6 +11,10 @@ rules_version = '2';
 //                   acceptée une seule fois par quelqu'un d'autre, effacée
 //                   ensuite par qui a invité.
 //   essai_…       : les mêmes, pour la page d'essai (essai.html).
+//   recettes/<id>, recettes_photos/<id> : l'appli « Sur la nappe » (dépôt
+//                   sur-la-nappe). Un plat est lisible, modifiable et
+//                   supprimable par ses membres ; seul son créateur peut
+//                   changer les membres.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -82,6 +86,35 @@ service cloud.firestore {
       allow create: if canCreateInvite();
       allow update: if canAcceptInvite();
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+
+    // Sur la nappe : à la création, moi parmi les membres ; ensuite, le
+    // créateur ne change jamais et lui seul change les membres
+    function canCreateRecipe() { return canCreateList() && request.resource.data.members.size() <= 10; }
+    function canUpdateRecipe() {
+      return signedIn()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.owner == resource.data.owner
+        && (request.resource.data.members == resource.data.members || request.auth.uid == resource.data.owner);
+    }
+    function canDeleteRecipe() { return signedIn() && request.auth.uid in resource.data.members; }
+    // la photo : aussi posée la première fois par un membre qui n'a pas créé le plat
+    function canCreatePhoto(id) {
+      let r = get(/databases/$(database)/documents/recettes/$(id)).data;
+      return signedIn() && request.auth.uid in r.members
+        && request.resource.data.owner == r.owner && request.resource.data.members == r.members;
+    }
+    match /recettes/{id} {
+      allow read: if canReadList();
+      allow create: if canCreateRecipe();
+      allow update: if canUpdateRecipe();
+      allow delete: if canDeleteRecipe();
+    }
+    match /recettes_photos/{id} {
+      allow read: if canReadList();
+      allow create: if canCreatePhoto(id);
+      allow update: if canUpdateRecipe();
+      allow delete: if canDeleteRecipe();
     }
 
     match /essai_lists/{listId} {
