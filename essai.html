@@ -6,25 +6,26 @@
 <script>if(/essai/i.test(location.pathname)) document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "Essai tapis";</script>
 <link rel="apple-touch-icon" href="icon-faisan-v2-180.png">
 <link rel="icon" href="icon-faisan-v2-180.png">
-<link rel="manifest" href="manifest.webmanifest" id="manifestLink">
 <script>
+  // 11.65 : la fiche d'installation est posée ici, et jamais sur l'adresse d'une seule liste (?liste=…) : elle ramène
+  // toujours à l'accueil de l'appli. En 11.64, elle était dans la page puis retirée : l'iPhone pouvait déjà l'avoir lue.
+  const seuleListe = /[?&]liste=/.test(location.search);
+  if(!seuleListe) document.head.insertAdjacentHTML("beforeend", '<link rel="manifest" href="manifest.webmanifest" id="manifestLink">');
   // 8.21 : Android découpe lui-même l'icône (cercle, goutte…) et veut donc
   // une image pleine ; l'ordinateur reçoit l'icône déjà à la forme macOS.
-  if(/Android/i.test(navigator.userAgent)){
+  if(!seuleListe && /Android/i.test(navigator.userAgent)){
     document.getElementById("manifestLink").href = "manifest-android.webmanifest";
   }
   // 10.53 : le banc d'essai s'installe comme sa propre icône (sinon l'icône
   // ouvrirait la vraie appli)
-  if(/essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
-  // 11.64 : adresse d'une seule liste (?liste=…&nom=…) : icône à part. Sans fiche d'installation, l'iPhone garde
-  // l'adresse complète (la fiche, elle, ramène toujours à l'accueil de l'appli).
-  if(/[?&]liste=/.test(location.search)){
-    document.getElementById("manifestLink").remove();
+  if(!seuleListe && /essai/i.test(location.pathname)) document.getElementById("manifestLink").href = "manifest-essai.webmanifest";
+  // 11.64 : adresse d'une seule liste (?liste=…&nom=…) : son icône et son nom à elle
+  if(seuleListe){
     document.querySelector('link[rel="apple-touch-icon"]').href = "icon-courses-v1-180.png";
     document.querySelector('meta[name="apple-mobile-web-app-title"]').content = (new URLSearchParams(location.search).get("nom") || "Liste").slice(0, 30);
   }
 </script>
-<!-- Sous le tapis — version AUTONOME 11.64 -->
+<!-- Sous le tapis — version AUTONOME 11.65 -->
 <!--
   NOTE POUR LA SUITE (à lire avant toute modification, y compris par Claude
   dans une nouvelle conversation) :
@@ -4349,7 +4350,7 @@ body.has-fullpage .signets, body.no-tasks .signets{ display:none; }
       <button type="button" id="importBtn" class="backup-btn" data-tip="Restaurer à partir d'un fichier de sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>Restaurer</span></button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <span class="version-tag">v11.64</span>
+    <span class="version-tag">v11.65</span>
   </footer>
 
   <section class="section-block trash-block" id="trashPanel" hidden></section>
