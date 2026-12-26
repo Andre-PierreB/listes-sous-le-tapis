@@ -3,6 +3,9 @@
 Sorti du fichier de l'appli en 10.74 (grand ménage) pour l'alléger ; rien n'est perdu.
 Les entrées sont dans l'ordre où elles avaient été écrites (pas toujours chronologique).
 
+  - 11.66 : icône d'une seule liste : plus de flèche vers le reste de l'appli (« Se connecter » à sa place si la connexion
+    est coupée). « Cacher ici » dans les réglages d'un mémo : il ne s'affiche plus parmi les listes, reste dans son icône
+    et chez les autres (champ caches de la fiche « moi ») ; « Réafficher » en bas de page. Publiée sans la 11.63.
   - 11.65 : l'icône d'une seule liste ouvrait toute l'appli (vu sur iPhone) : l'iPhone garde la première fiche
     d'installation qu'il voit, même retirée ensuite. Elle n'est plus dans la page ; le script la pose une seule fois,
     directement la bonne, et jamais sur ?liste=… Numéro de version affiché dans les gestes d'installation. Publiée sans
